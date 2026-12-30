@@ -36,7 +36,7 @@ local vi for i,w in FLK.List do if w.Job=="Aubergiste" then vi=i end end
 do local e=V.new(300,3,-300) end
 run(50) act1("meditate") run(1) check("reprend la méditation",PA.at.Medite) run(70) check("la méditation guérit",sent.voie.Injury==0) run(30)
 -- percée réussie
-act1("percee") run(0.05) tr=sent.epreuve for _,b in tr.Beats do run(tr.At+b-T) act1("souffle",T) end run(2) check("percée réussie : "..CUL.Rank(last.Cult),last.Cult.Realm==2 and last.Cult.Stage==1 and last.Cult.Neigong=="Commun") check("royaume annoncé au joueur seul",sent.royaume==2) check("Qi maximum monte",PA.at.QiMax>=120) check("vie monte",h.MaxHealth>=115)
+act1("percee") run(0.05) tr=sent.epreuve for _,b in tr.Beats do run(tr.At+b-T) act1("souffle",T) end run(2) check("percée réussie : "..CUL.Rank(last.Cult),last.Cult.Realm==2 and last.Cult.Stage==1 and last.Cult.Neigong=="Commun") check("royaume annoncé au joueur seul",sent.royaume==2) check("Qi maximum monte",PA.pr.QiMax>=120) check("vie monte",h.MaxHealth>=115)
 check("neigong jamais appris refusé",not A("neigong","Culte") and not A("neigong",{}) and not A("neigong",nil))
 -- interrompue
 studio=true A("admin","pic") if not PA.at.Medite then act1("meditate") end run(1) act1("percee") run(1) act1("meditate") run(1) check("bouger ou être touché interrompt",has("interrompue") and last.Cult.Realm==2) run(1) check("déviation admin effacée",A("admin","deviation") and last.Cult.Injury==0)

@@ -197,6 +197,15 @@ function C.HpBonus(c)
 	local _, extra = C.Opened(c)
 	return math.floor(grow(c, "Hp") + extra * C.ExtraHp + C.NeigongFx(c, "Hp", 0))
 end
+-- Le royaume que l'on montre
+function C.Shown(c) return math.min(c.MaskedRealm or c.Realm, c.Realm) end
+-- La vie qu'aurait quelqu'un du royaume montré : c'est tout ce que les autres peuvent lire d'un souffle masqué
+function C.HpShown(c)
+	if C.Shown(c) >= c.Realm then return C.HpBonus(c) end
+	local fake = { Realm = C.Shown(c), Stage = c.Stage, Xp = 0, Neigong = c.Neigong, Meridians = {}, SwordMastery = 1 }
+	C.Open(fake)
+	return C.HpBonus(fake)
+end
 function C.Regen(c, outside) return grow(c, "Regen") * C.NeigongFx(c, "Regen", 1) * (outside and c.Realm >= 6 and 2 or 1) end
 function C.Force(c) return C.Realms[c.Realm].Force end
 function C.Speed(c) return c.Realm >= 4 and 1.05 or 1 end

@@ -7,9 +7,10 @@ return function(ctx)
 	local Config, now, tell, fxEvent = ctx.Config, ctx.now, ctx.tell, ctx.fxEvent
 	local rng = Random.new()
 
+	-- Les points de vie se comptent à l'échelle montrée (e.veil), voir applyBody
 	local function hurt(e, amount, floor) -- la douleur ne tue pas : elle s'arrête à une part de la vie
 		local low = e.hum.MaxHealth * floor
-		if e.hum.Health > low then e.hum.Health = math.max(low, e.hum.Health - amount) end
+		if e.hum.Health > low then e.hum.Health = math.max(low, e.hum.Health - amount * (e.veil or 1)) end
 	end
 	local function talent(p) return p.birth and Config.Talents[p.birth.Talent].Gain or 1 end
 	function voie.epiphany(p) return (p.epiphany or 0) > now() end
@@ -47,7 +48,7 @@ return function(ctx)
 			c.Xp -= C.Need(c)
 			c.Stage += 1
 			tell(player, "Ton souffle s'approfondit : " .. C.Rank(c))
-			fxEvent:FireAllClients("ring", e.root.Position, C.Realms[c.Realm].Color, 2, 14, 0.8)
+			fxEvent:FireAllClients("ring", e.root.Position, C.Realms[C.Shown(c)].Color, 2, 14, 0.8)
 			grown(player, p, e)
 		end
 		if c.Stage == 3 and c.Xp >= C.Need(c) then
@@ -81,7 +82,7 @@ return function(ctx)
 		c.Injury = math.min(100, c.Injury + C.TrialInjury(c) * Config.BodyFx(p, "Injury", 1))
 		c.Xp = math.max(0, c.Xp - C.Need(c) * 0.1)
 		p.qiSeal = now() + C.SealTime
-		hurt(e, e.hum.MaxHealth * 0.2, 0.1)
+		hurt(e, e.hum.MaxHealth / (e.veil or 1) * 0.2, 0.1)
 		ctx.stopMeditating(e)
 		fxEvent:FireClient(player, "epreuve", nil)
 		fxEvent:FireAllClients("deviation", e.model)
@@ -101,7 +102,7 @@ return function(ctx)
 		ctx.setQi(e, math.huge)
 		fxEvent:FireClient(player, "epreuve", nil)
 		-- Les autres voient la lumière, pas le nom du royaume
-		fxEvent:FireAllClients("percee", e.model, c.Realm == 4)
+		fxEvent:FireAllClients("percee", e.model, C.Shown(c) == 4)
 		fxEvent:FireClient(player, "royaume", c.Realm)
 		voie.show(player, p, e)
 	end
@@ -245,7 +246,7 @@ return function(ctx)
 			c.Stage, c.Xp = c.Stage + 1, 0
 		elseif c.Realm < C.MaxRealm then
 			c.Realm, c.Stage, c.Xp = c.Realm + 1, 1, 0
-			fxEvent:FireAllClients("percee", e.model, c.Realm == 4)
+			fxEvent:FireAllClients("percee", e.model, C.Shown(c) == 4)
 			fxEvent:FireClient(player, "royaume", c.Realm)
 			if not c.Neigong then c.Neigong = "Commun" end
 		end

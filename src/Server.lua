@@ -200,9 +200,16 @@ local function maxQi(e)
 	local p = e.player and profiles[e.player]
 	return Config.MaxQi + (p and p.elixir and Config.Elixir.Qi or 0) + (p and p.birth and p.birth.Origin == "Famille" and 10 or 0) + (p and Config.HasRead(p.read, "Qi") and Config.GrimoireQi or 0) + (p and Cultivation.QiBonus(p.cultivation) or 0) + Config.BodyFx(p, "Qi", 0)
 end
+-- Le Qi ne part qu'à son propriétaire : lisible de tous, son maximum trahirait un royaume masqué
+function town.qi(e)
+	local q, max = math.floor(e.qi), maxQi(e)
+	if q == e.qiSent and max == e.qiMaxSent then return end
+	e.qiSent, e.qiMaxSent = q, max
+	fxEvent:FireClient(e.player, "qi", q, max)
+end
 local function setQi(e, value)
 	e.qi = math.clamp(value, 0, maxQi(e))
-	if e.player then e.player:SetAttribute("Qi", math.floor(e.qi)) end
+	if e.player then town.qi(e) end
 end
 
 local function setStamina(e, value)
@@ -352,6 +359,7 @@ local function strike(a, b, damage, opts)
 			setQi(b, b.qi + 15)
 			stun(a, 1.1)
 			local back = bp and Config.ArtFx(bp.art, "Parry", 0) or 0
+			back = math.floor(back * (a.veil or 1) + 0.5)
 			if back > 0 and not a.static and a.hum.Health > back + 1 then
 				a.hum:TakeDamage(back)
 				pop(a, "Rendu  " .. back, "tech")
@@ -393,7 +401,7 @@ local function strike(a, b, damage, opts)
 	if ap then
 		if ap.art and b.hum.Health < b.hum.MaxHealth * 0.3 then damage *= Config.ArtFx(ap.art, "Edge") end
 		local leech = (ap.art and Config.ArtFx(ap.art, "Leech", 0) or 0) + Config.BodyFx(ap, "Leech", 0)
-		if leech > 0 and not b.static then a.hum.Health = math.min(a.hum.MaxHealth, a.hum.Health + damage * leech) end
+		if leech > 0 and not b.static then a.hum.Health = math.min(a.hum.MaxHealth, a.hum.Health + damage * leech * (a.veil or 1)) end
 	end
 	a.fought, b.fought = t, t
 	a.useAt, b.useAt = t, t
@@ -401,6 +409,7 @@ local function strike(a, b, damage, opts)
 		local armour = Config.Armours[bp.town.Armour]
 		if armour then damage *= 1 - armour.Guard end
 		town.wear(b, bp, damage)
+		damage *= b.veil or 1
 	end
 	damage = math.max(1, math.floor(damage + 0.5))
 	if b.static then
@@ -505,7 +514,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1) })
+		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -582,7 +591,7 @@ local function castTechnique(e, tech)
 	r.Damage = math.min(Config.DamageCap, r.Damage * Config.ArtFx(p.art, "Tech"))
 	r.Cooldown *= Config.ArtFx(p.art, "Cool")
 	setQi(e, e.qi - r.Cost)
-	if r.SelfDamage > 0 then e.hum.Health = math.max(1, e.hum.Health - r.SelfDamage) end
+	if r.SelfDamage > 0 then e.hum.Health = math.max(1, e.hum.Health - r.SelfDamage * (e.veil or 1)) end
 	tech.Ready = t + r.Cooldown
 	tech.CooldownTime = r.Cooldown
 	e.blocking = false
@@ -1375,10 +1384,18 @@ local function applyBody(e, heal)
 	local p = profiles[e.player]
 	if not p then return end
 	Cultivation.SyncSword(p.cultivation, Config.BodyFx(p, "SwordStep", 0))
-	e.hum.MaxHealth = Config.MaxHealth(p.body.Level) + (p.town.Manuals.Os and 10 or 0) + Cultivation.HpBonus(p.cultivation) + Config.BodyFx(p, "Hp", 0)
+	-- La vie d'un personnage est lisible de tous. Sous un masque, elle prend l'échelle du royaume montré, et les coups reçus comme les soins sont
+	-- réduits d'autant (e.veil) : on encaisse exactement pareil. Le joueur, lui, lit sa vraie vie.
+	local base = Config.MaxHealth(p.body.Level) + (p.town.Manuals.Os and 10 or 0) + Config.BodyFx(p, "Hp", 0)
+	local veil = (base + Cultivation.HpShown(p.cultivation)) / (base + Cultivation.HpBonus(p.cultivation))
+	local life = e.hum.Health / (e.veil or 1)
+	local moved = veil ~= (e.veil or 1)
+	e.veil = veil
+	e.hum.MaxHealth = base + Cultivation.HpShown(p.cultivation)
+	if moved and life > 0 then e.hum.Health = math.min(e.hum.MaxHealth, life * veil) end
 	if heal then e.hum.Health = e.hum.MaxHealth end
 	e.player:SetAttribute("Vitesse", nil) -- le bonus de vitesse part en privé (sendState) : visible de tous, il trahirait un royaume masqué
-	e.player:SetAttribute("QiMax", maxQi(e))
+	town.qi(e)
 	e.player:SetAttribute("Corps", p.body.Level)
 	e.player:SetAttribute("CorpsXp", p.body.Xp / Config.BodyNeed(p.body.Level))
 end
@@ -2070,6 +2087,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 				tell(player, "Aura masquée : tu parais « " .. Cultivation.Realms[target].Name .. " »")
 			end
 		end
+		applyBody(e, false)
 		town.glow(e, p)
 		saveSoon(p)
 		sendState(player)
@@ -2906,9 +2924,9 @@ while true do
 			voie.step(e.player, p, e, dt)
 			town.glow(e, p)
 			if e.meditating then birth.step(e.player, "Mediter", dt) end
-			if e.meditating then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + 4 * dt) end
+			if e.meditating then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + 4 * (e.veil or 1) * dt) end
 			local mend = Config.BodyFx(p, "HpRegen", 0)
-			if mend > 0 and now() > (e.fought or -math.huge) + 5 then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + mend * dt) end
+			if mend > 0 and now() > (e.fought or -math.huge) + 5 then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + mend * (e.veil or 1) * dt) end
 		end
 	end
 end

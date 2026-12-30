@@ -41,7 +41,7 @@ function I:LoadAnimation() return {Play=function() end,Stop=function() end,IsPla
 local Instance={new=function(c) return obj(c) end}
 local log={}
 local fx=obj("RemoteEvent") fx.FireAllClients=function(_,k,d) table.insert(log,k..(type(d)=="table" and d.Text and ":"..d.Text or type(d)=="string" and ":"..d or "")) end
-fx.FireClient=function(_,p,k,d) fx.FireAllClients(_,k,d) end
+fx.FireClient=function(_,p,k,d,x) if k=="qi" then p.pr={Qi=d,QiMax=x} return end fx.FireAllClients(_,k,d) end
 local last; local st=obj("RemoteEvent") st.FireClient=function(_,p,s) last=s end
 local act,ws=obj("RemoteEvent"),obj("RemoteFunction")
 local CONFIGMOD={} local BUILDMOD={} local STUB={}
@@ -121,7 +121,7 @@ local function visit(P,id) local rt=P.Character.ch.HumanoidRootPart local was=rt
 local hp=function() return dummy.ch.Humanoid.Health end
 act.OnServerEvent:Fire(P1,"key","L") run(1) check("coup léger touche le mannequin",hp()<200)
 run(4) log={} local before=hp() key(P1,"LLH") run(1.5) check("suite LLH lance la technique",has("cast")) check("la technique fait des dégâts",before-hp()>15)
-check("Qi dépensé",P1.at.Qi<100)
+check("Qi dépensé",P1.pr.Qi<100)
 log={} run(2) key(P1,"LLH") run(1) check("délai respecté",not has("cast"))
 run(10) act.OnServerEvent:Fire(P1,"weapon","Lance") run(1) log={} key(P1,"LLH") run(1) check("à réapprendre à la lance",has("Tu cherches") and not has("cast"))
 for i=1,7 do run(4) key(P1,"LLH") end run(1) check("apprise après 8 essais",has("apprise"))
@@ -212,7 +212,7 @@ check("couleurs",W(P5,"look",{Roof=2,Wall=3}) and last.Look.Roof==2 and not W(P5
 ok,msg=W(P5,"expand") check("terrain agrandi : "..msg,ok and last.Size==2 and last.Land.Half==58 and last.Land.X==300) check("hors limites avant, dedans maintenant",(W(P5,"piece",{Kind="Rocher",X=-50,Z=-50,Turn=0})))
 -- chantier pendant l'absence
 r5.Position=CFG.Carpenter assert(W(P5,"piece",{Kind="Meditation",X=-30,Z=-15,Turn=0})) local mu=last.Pieces[3].Uid ok,msg=W(P5,"hire",mu) assert(ok,msg) PL.PlayerRemoving:Fire(P5) run(400) PL.PlayerAdded:Fire(P5) run(4) check("le chantier avance hors ligne",last.Build.Meditation==1 and last.Build.Dojo==2 and last.Size==2 and last.Look.Wall==3)
-PL.PlayerRemoving:Fire(P8) run(1) check("métier sauvegardé",DB.Joueur_8.Craft.Level==5) P5.at.Qi=0
+PL.PlayerRemoving:Fire(P8) run(1) check("métier sauvegardé",DB.Joueur_8.Craft.Level==5) P5.pr.Qi=0
 -- terrain occupé : le voisin se place à côté sans perdre le sien
 local P6=obj("Player",{Name="F",UserId=6,DisplayName="F"}) P6.Character=rig("F",V.new(0,3,26)) DB.Joueur_6={Version=1,Seal=true,Techs={},Weapon="Epee",Color=1,Sect=DB.Joueur_5.Sect,Plot=3,Build={Dojo=99,Biblio=0/0},Res={Or=-5}}
 PL.PlayerAdded:Fire(P6) run(2) check("ancien terrain n° 3 repris, décalé car occupé : "..math.floor(last.Land.X)..", "..math.floor(last.Land.Z),V.new(last.Land.X-300,0,last.Land.Z+300).Magnitude>=125 and last.Build.Dojo==3 and last.Build.Biblio==0 and P6.at.Or==0)
@@ -221,12 +221,12 @@ PL.PlayerRemoving:Fire(P6) run(1) check("vrai terrain gardé en mémoire",DB.Jou
 run(5) local c5=P5.Character r5.Position=V.new(0,3,60) act.OnServerEvent:Fire(P5,"key","H") run(0.05) act.OnServerEvent:Fire(P5,"key","P") local early=c5.at.Garde run(1.2) check("garde tenue pendant un coup : se lève ensuite",not early and c5.at.Garde==true)
 act.OnServerEvent:Fire(P5,"release") check("garde relâchée",c5.at.Garde==false) run(1) check("et elle ne revient pas",c5.at.Garde==false)
 -- Escalade
-r5.Position=V.new(0,3,60) wallHit={Instance={IsA=function() return true end}} local qa=P5.at.Qi act.OnServerEvent:Fire(P5,"climb",true) check("escalade commencée",c5.at.Grimpe==true)
+r5.Position=V.new(0,3,60) wallHit={Instance={IsA=function() return true end}} local qa=P5.pr.Qi act.OnServerEvent:Fire(P5,"climb",true) check("escalade commencée",c5.at.Grimpe==true)
 for i=1,40 do r5.Position=r5.Position+V.new(0,2.5,0) run(0.25) end check("montagne : arts externes niveau "..P5.at.Corps.." après 100 studs",P5.at.Corps>=2 and P5.at.Corps<=4 and c5.ch.Humanoid.MaxHealth==100+2*P5.at.Corps)
-check("grimper use l'endurance, pas le Qi",P5.at.Endurance<90 and P5.at.Qi>=qa) run(0.1) local lv=P5.at.Corps r5.Position=r5.Position+V.new(0,5000,0) run(1) check("téléportation vers le haut : rien de gagné",P5.at.Corps-lv<=1)
-run(1) local q0=P5.at.Endurance local qi0=P5.at.Qi act.OnServerEvent:Fire(P5,"leap") check("saut de mur en mur : 6 d'endurance, pas de Qi",q0-P5.at.Endurance==6 and P5.at.Qi>=qi0 and c5.at.Grimpe==false) act.OnServerEvent:Fire(P5,"leap") check("pas de saut sans mur",q0-P5.at.Endurance==6) act.OnServerEvent:Fire(P5,"climb",true) wallHit=nil run(2) check("sans paroi, l'escalade s'arrête",c5.at.Grimpe==false)
+check("grimper use l'endurance, pas le Qi",P5.at.Endurance<90 and P5.pr.Qi>=qa) run(0.1) local lv=P5.at.Corps r5.Position=r5.Position+V.new(0,5000,0) run(1) check("téléportation vers le haut : rien de gagné",P5.at.Corps-lv<=1)
+run(1) local q0=P5.at.Endurance local qi0=P5.pr.Qi act.OnServerEvent:Fire(P5,"leap") check("saut de mur en mur : 6 d'endurance, pas de Qi",q0-P5.at.Endurance==6 and P5.pr.Qi>=qi0 and c5.at.Grimpe==false) act.OnServerEvent:Fire(P5,"leap") check("pas de saut sans mur",q0-P5.at.Endurance==6) act.OnServerEvent:Fire(P5,"climb",true) wallHit=nil run(2) check("sans paroi, l'escalade s'arrête",c5.at.Grimpe==false)
 -- Salle secrète
-gem.Lame.Triggered:Fire(P5) check("trésor refusé de loin",not last.Relic) r5.Position=V.new(0,35,-84) gem.Lame.Triggered:Fire(P5) gem.Elixir.Triggered:Fire(P5) check("épée et élixir obtenus",last.Relic and last.Elixir and P5.at.QiMax==115)
+gem.Lame.Triggered:Fire(P5) check("trésor refusé de loin",not last.Relic) r5.Position=V.new(0,35,-84) gem.Lame.Triggered:Fire(P5) gem.Elixir.Triggered:Fire(P5) check("épée et élixir obtenus",last.Relic and last.Elixir and P5.pr.QiMax==115)
 -- Bandits
 people=true r5.Position=V.new(CFG.Camps[1].X,3,CFG.Camps[1].Z) local gold=P5.at.Or run(20) check("les bandits apparaissent ("..#made..")",#made>=4)
 for _,m in made do if m.ch.Humanoid.MaxHealth==70 then m.ch.HumanoidRootPart.Position=r5.Position+V.new(0,0,-3) end end P5.Character.ch.Humanoid.Health=100 run(12) check("les bandits attaquent",P5.Character.ch.Humanoid.Health<100)
@@ -315,7 +315,7 @@ do
 	for i=1,11 do run(6) local best,bt=0,1 for t=0.5,5,0.01 do local s=CFG.ForgeScore(t,i) if s>best then best,bt=s,t end end assert(best==1) assert(Z("work",bt),msg) end check("épée forgée : ",#W().Blades==1 and W().Blades[1].Quality==90 and W().Hold==1 and W().Anvil==nil and r.Anchored==false)
 	Z("hold",0) Z("smith",{Metal=1,Shape=1,Color=1,Name="Oubli"}) run(90) check("l'enclume se libère",r.Anchored==false and W().Anvil~=nil and PT.Character.at.Forge==nil) go("Forge") Z("hold",1)
 	-- pas léger
-	run(60) act.OnServerEvent:Fire(PT,"light",true) check("pas léger",PT.Character.at.Leger==true) run(1) local q0=PT.at.Qi r.AssemblyLinearVelocity=V.new(30,0,0) run(5) check("il coûte du Qi : "..q0.." → "..PT.at.Qi,q0-PT.at.Qi>=13 and q0-PT.at.Qi<=16) act.OnServerEvent:Fire(PT,"light") check("on s'arrête",PT.Character.at.Leger==false) r.AssemblyLinearVelocity=V.new()
+	run(60) act.OnServerEvent:Fire(PT,"light",true) check("pas léger",PT.Character.at.Leger==true) run(1) local q0=PT.pr.Qi r.AssemblyLinearVelocity=V.new(30,0,0) run(5) check("il coûte du Qi : "..q0.." → "..PT.pr.Qi,q0-PT.pr.Qi>=13 and q0-PT.pr.Qi<=16) act.OnServerEvent:Fire(PT,"light") check("on s'arrête",PT.Character.at.Leger==false) r.AssemblyLinearVelocity=V.new()
 	check("plus de Qi, plus vite",CFG.LightSpeed(100,100)>CFG.LightSpeed(20,100) and CFG.LightSpeed(150,150)>CFG.LightSpeed(100,100) and CFG.LightSpeed(0,100)==CFG.RunSpeed)
 	-- ranger, dégainer, changer d'épée loin de la forge
 	do local C=PT.Character r.Position=V.new(4000,3,500) run(15) check("arme rangée après 10 s",C.at.Range~=nil) act.OnServerEvent:Fire(PT,"key","L") check("un coup dégaine aussitôt",C.at.Range==nil) run(8) check("pas trop tôt",C.at.Range==nil) run(4) check("rangée de nouveau : "..tostring(C.at.Range),C.at.Range==(W().Hold>0 and "Fourreau" or "Dos"))
@@ -325,7 +325,7 @@ do
 	-- techniques : places et suites
 	local tt={Name="Un",Weapon="Epee",Principle="Rapide",Flaw="Aucune",Seq="LLHL",Shape=1,Style=1,Stats={Puissance=3,Portee=2,Zone=2,Vitesse=2}} tt.Name="Suite" check("place 4 fermée",not Z("create",4,tt) and msg:find("8")~=nil and not Z("create",0/0,tt) and not Z("create",99,tt))
 	assert(Z("create",1,(function() local a=table.clone(tt) a.Name="Courte" a.Seq="LLH" return a end)()),msg) assert(Z("create",2,tt),msg) local av=table.clone(tt) av.Name="Avance" av.Start="Avant" check("même suite, autre départ",Z("create",3,av)) av.Name="Double" check("même suite, même départ refusée",not Z("create",2,av)) check("suite absurde",not Z("create",2,(function() local a=table.clone(tt) a.Seq="LLLLLLL" return a end)()) and not Z("create",2,(function() local a=table.clone(tt) a.Start="Haut" return a end)()))
-	local function play(seq,st,gap) run(12) PT.at.Qi=100 log={} for i=1,#seq do act.OnServerEvent:Fire(PT,"key",seq:sub(i,i),st) run(gap or 0.15) end run(0.5) local out={} for _,l in log do if l:sub(1,4)=="cast" then table.insert(out,l) end end return #out end
+	local function play(seq,st,gap) run(12) PT.pr.Qi=100 log={} for i=1,#seq do act.OnServerEvent:Fire(PT,"key",seq:sub(i,i),st) run(gap or 0.15) end run(0.5) local out={} for _,l in log do if l:sub(1,4)=="cast" then table.insert(out,l) end end return #out end
 	local casts={} local old=fx.FireAllClients fx.FireAllClients=function(a,k,d,...) if k=="cast" then table.insert(casts,d.Name) end return old(a,k,d,...) end
 	play("LLH","Neutre") check("courte seule : "..tostring(casts[#casts]),casts[#casts]=="Courte") play("LLHL","Neutre") check("longue : "..tostring(casts[#casts]),casts[#casts]=="Suite" and #casts==2) play("LLHL","Avant") check("en avançant : "..tostring(casts[#casts]),casts[#casts]=="Avance" and #casts==3) play("LLHH","Neutre") check("mauvaise suite : la courte part",casts[#casts]=="Courte" and #casts==4) fx.FireAllClients=old
 	studio=true Z("admin","stars") studio=false check("place ouverte par l'expérience : "..last.Martial,last.Slots>=5) assert(Z("create",4,(function() local a=table.clone(tt) a.Name="Quatre" a.Seq="HPLHPL" return a end)()),msg)

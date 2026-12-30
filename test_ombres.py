@@ -38,7 +38,7 @@ log={} go(PORTM.chief("Tang")+V.new(0,2,0)) local k=0 while k<200 and not has("D
 go(V.new(4000,3,900)) run(70) A("pardon","Tang")
 -- la Tortue
 act.OnServerEvent:Fire(PA,"tortue") run(1) check("mortel : refusé",has("royaume")) PL.PlayerRemoving:Fire(PA) run(2) DB.Joueur_11.Cultivation={Realm=4,Stage=1,Xp=0} DB.Joueur_11.Grudge={} DB.Joueur_11.Rep=60 PL.PlayerAdded:Fire(PA) run(2) log={}
-act.OnServerEvent:Fire(PA,"tortue") run(1) check("Tortue",PA.Character.at.Tortue==true) local q0=PA.at.Qi run(5) check("coûte du Qi : "..q0.." puis "..PA.at.Qi,PA.at.Qi<q0) r.AssemblyLinearVelocity=V.new(40,0,0) run(1.2) check("courir la coupe",PA.Character.at.Tortue==nil) r.AssemblyLinearVelocity=V.new()
+act.OnServerEvent:Fire(PA,"tortue") run(1) check("Tortue",PA.Character.at.Tortue==true) local q0=PA.pr.Qi run(5) check("coûte du Qi : "..q0.." puis "..PA.pr.Qi,PA.pr.Qi<q0) r.AssemblyLinearVelocity=V.new(40,0,0) run(1.2) check("courir la coupe",PA.Character.at.Tortue==nil) r.AssemblyLinearVelocity=V.new()
 act.OnServerEvent:Fire(PA,"tortue") run(1) k=0 while PA.Character.at.Tortue and k<400 do run(1) k+=1 end check("plus de Qi au bout de "..k.." s",k<400 and k>10) run(40)
 local function hold(cloak) log={} h.Health=1e6 if cloak then act.OnServerEvent:Fire(PA,"tortue") end go(PORTM.chief("Namgung")+V.new(0,2,0)) local k=0 while k<60 and not has("On t'a vu") do run(1) k+=1 end go(V.new(4000,3,900)) run(45) return k end
 local a,b=hold(false),hold(true) check("vu en "..a.." s à découvert, "..b.." s en Tortue",b>a)

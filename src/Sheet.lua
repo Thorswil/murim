@@ -64,7 +64,8 @@
 		me.title("Corps et souffle")
 		local function health()
 			local _, hum = myRoot()
-			return hum and hum.Health or 0, hum and hum.MaxHealth or 100
+			local veil = state.Veil or 1 -- sous un masque, le personnage montre une vie plus petite que la vraie
+			return hum and hum.Health / veil or 0, hum and math.floor(hum.MaxHealth / veil + 0.5) or 100
 		end
 		row("Vie", function()
 			local a, b = health()

@@ -1630,6 +1630,11 @@ function fx.leap(d) -- pas léger d'un garde
 	for _, pos in ipairs({ d.From, d.To }) do if near(pos) then fx.ring(pos - Vector3.new(0, 2.4, 0), PAPER, 1, 9, 0.35) end end
 end
 require(folder:WaitForChild("QiEcran")).Effects({ fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, arc = arc, fxFolder = fxFolder, player = player })
+-- Le Qi arrive en privé. Posé ici, l'attribut reste sur cet écran : ni le serveur ni les autres ne le voient.
+function fx.qi(q, max)
+	player:SetAttribute("Qi", q)
+	player:SetAttribute("QiMax", max)
+end
 fxEvent.OnClientEvent:Connect(function(kind, ...)
 	local f = fx[kind]
 	if f then f(...) end
@@ -1674,7 +1679,7 @@ RunService.Heartbeat:Connect(function()
 	local _, hum = myRoot()
 	local hp = hum and hum.Health / math.max(1, hum.MaxHealth) or 0
 	hpFill.Size = UDim2.new(hp, 0, 1, 0)
-	hpText.Text = hum and "Vie " .. math.ceil(hum.Health) .. " / " .. math.floor(hum.MaxHealth) or "Vie 0"
+	hpText.Text = hum and "Vie " .. math.ceil(hum.Health / (state.Veil or 1)) .. " / " .. math.floor(hum.MaxHealth / (state.Veil or 1) + 0.5) or "Vie 0"
 	local qi = player:GetAttribute("Qi") or 0
 	qiFill.Size = UDim2.new(math.min(1, qi / (player:GetAttribute("QiMax") or Config.MaxQi)), 0, 1, 0)
 	qiText.Text = "Qi " .. qi

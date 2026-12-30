@@ -53,6 +53,7 @@ return function(ctx)
 		local mult = brain.getResist(b, effectType)
 		if mult <= 0 then return end
 		if effectType == "Poison" and from and from.player then mult *= Config.BodyFx(ctx.profiles[from.player], "Dot", 1) end
+		mult *= b.veil or 1
 		-- L'arrondi se fait sur le total : une résistance compte même sur un poison qui ne retire qu'un point à la fois
 		local each = dmg * mult
 		if math.floor(each * ticks + 0.5) <= 0 then return end
@@ -77,7 +78,7 @@ return function(ctx)
 		if el.Slow then ctx.slow(b, el.Slow, q.Element) end
 		if el.Push then ctx.push(b, a.root.Position, el.Push) end
 		if el.Guard then a.reduce = math.max(a.reduce, now() + el.Guard) end
-		if el.Leech then a.hum.Health = math.min(a.hum.MaxHealth, a.hum.Health + el.Leech) end
+		if el.Leech then a.hum.Health = math.min(a.hum.MaxHealth, a.hum.Health + el.Leech * (a.veil or 1)) end
 		if el.Dot then brain.dot(b, q.Element, el.Dot, el.Ticks, el.Every, el.Word, a) end
 	end
 

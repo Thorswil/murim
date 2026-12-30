@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v25, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v26, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -11,10 +11,10 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v24 : Mont Hua pilote en 8 niveaux (3 973 pièces), IA de combat PNJ par rang (Qi + recharges), Qi visuel par faction (23)
 - c9fbb3f : résistances (`brain.getResist`, `brain.dot`), pilule de purge, dégâts d'aura et d'épée de Qi, serveur du masque d'aura et de l'intention meurtrière
 - v25 : 11 constitutions spéciales (`Corps.lua`, `Config.Constitutions`, `Config.BodyFx`, sauvées dans `town.Constitution`) : mythiques 2 %, légendaires 6 %, épiques 15 % par palier ; touches J (masque d'aura) et I (intention) ; l'attribut public `Vitesse` n'existe plus (`state.Speed`, privé)
+- v26 : le Qi et son maximum partent en privé (`town.qi`, événement `qi`) ; sous un masque, la vie publique prend l'échelle du royaume montré (`e.veil`, `C.HpShown`). Tout nouveau soin ou dégât en points sur un joueur doit être multiplié par `e.veil or 1`
 
 ## Restant / bugs connus
-- Non testé dans Studio : v18 à v25 (surtout fluidité, StreamingEnabled à cocher à la main)
-- `QiMax` (attribut) et la vie maximum restent publics et montent avec le royaume : un masque d'aura parfait demanderait de les cacher
+- Non testé dans Studio : v18 à v26 (surtout fluidité, StreamingEnabled à cocher à la main)
 - Contrôle d'épée des chefs absent
 - Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
 - Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma ; repaire de la Secte Hao
