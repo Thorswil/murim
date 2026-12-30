@@ -76,7 +76,7 @@ function Config.WallLeap(normal, move, look)
 end
 Config.LightQiMax = 200 -- au-delà, plus de Qi dure plus longtemps mais ne fait plus courir plus vite
 -- Touches : chacun peut les changer
-Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention", "Transmis", "Lignee", "Vide", "Vol", "Interdit", "Arcanes", "Tech1", "Tech2", "Tech3", "Escouade", "Formation", "Discret" }
+Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention", "Transmis", "Lignee", "Vide", "Vol", "Interdit", "Arcanes", "Tech1", "Tech2", "Tech3", "Escouade", "Formation", "Quetes", "Discret" }
 Config.KeyActions = {
 	L = { "Attaque légère", "Clic" }, H = { "Attaque lourde", "R" }, P = { "Parade", "F" }, Leger = { "Pas léger (maintenir)", "LeftShift" }, Esquive = { "Esquive", "Q" }, Cible = { "Verrouiller une cible", "Z" },
 	Mediter = { "Méditer", "G" }, Perso = { "Mon personnage", "C" }, Carte = { "Carte du monde", "M" }, Aide = { "Afficher l'aide", "H" }, Atelier = { "Atelier de techniques", "T" }, Secte = { "Secte", "Y" }, QG = { "Quartier général", "U" },
@@ -87,6 +87,7 @@ Config.KeyActions = {
 	Transmis = { "Art transmis par mon maître", "N" }, Lignee = { "Ma lignée et ma secte", "O" },
 	Vide = { "Pas du vide", "L" }, Vol = { "Vol sur l'épée", "P" }, Interdit = { "Technique secrète", "Eight" }, Arcanes = { "Mes techniques secrètes", "Nine" },
 	Tech1 = { "Lancer la technique 1", "Zero" }, Tech2 = { "Lancer la technique 2", "Minus" }, Tech3 = { "Lancer la technique 3", "Equals" },
+	Quetes = { "Journal des quêtes", "RightBracket" },
 	Formation = { "Former le cercle d'escouade", "Quote" },
 	Escouade = { "Escouade et discrétion", "Comma" }, Discret = { "Cacher ses couleurs", "Period" },
 }
@@ -592,7 +593,23 @@ Config.Missions = {
 	{ Id = "Bois", Name = "Bois pour les remparts", Text = "Rapporte 12 bois au bureau de l'Alliance.", Give = { Bois = 12 }, Need = 1, Gold = 55, Rep = 4 },
 	{ Id = "Culte", Name = "Fanal rouge au sud", Text = "Bats 6 fidèles du culte. Leurs avant-postes gardent le sentier du sud, au-delà du Yangtsé.", Need = 6, Gold = 110, Rep = 14 },
 	{ Id = "Defi", Name = "Montrer sa valeur", Text = "Demande audience à un maître, en haut de son bâtiment, puis bats-le à la stèle du défi.", Need = 1, Gold = 150, Rep = 18 },
+	-- Toujours ajouter à la fin : la sauvegarde retient le numéro du contrat. On : l'événement compté ; Sit : secondes assis dans R de At ; Time : minutes ; Fame : réputation demandée
+	{ Id = "Potiers", Name = "Glaise et sel", Text = "Porte ce sac de sel au Hameau des Potiers, à pied, au nord-est.", Need = 1, Gold = 70, Rep = 6, At = "@Hameau des Potiers" },
+	{ Id = "Express", Name = "Pli urgent", Text = "Un pli pour le Monastère Shaolin, avant six minutes. À pied, et vite.", Need = 1, Gold = 110, Rep = 8, At = "#Shaolin", Time = 6 },
+	{ Id = "Wudang", Name = "Lettre pour Wudang", Text = "Porte cette lettre au relais de Wudang, à pied, au sud-ouest.", Need = 1, Gold = 100, Rep = 9, At = "#Wudang", Fame = 15 },
+	{ Id = "Fer", Name = "Fer pour la garde", Text = "Rapporte 8 fer au bureau de l'Alliance.", Give = { Fer = 8 }, Need = 1, Gold = 90, Rep = 6 },
+	{ Id = "Cascade", Name = "Écouter la cascade", Text = "Médite 30 secondes à la Cascade du Dragon d'argent, et dis-nous ce que tu y entends.", Need = 30, Gold = 90, Rep = 8, At = "@Cascade du Dragon d'argent", R = 70, Sit = true },
+	{ Id = "Aube", Name = "La falaise de l'aube", Text = "Va jusqu'à la Falaise de l'Aube. Quelqu'un y allume un feu, la nuit.", Need = 1, Gold = 130, Rep = 10, At = "@Falaise de l'Aube", Fame = 20 },
+	{ Id = "Grotte", Name = "Le souffle ancien", Text = "Médite 45 secondes dans la Grotte du Souffle ancien. Ressors.", Need = 45, Gold = 160, Rep = 14, At = "@Grotte du Souffle ancien", R = 70, Sit = true, Fame = 40 },
+	{ Id = "Battue", On = "Bandit", Name = "Grande battue", Text = "Bats 12 bandits. Les caravanes attendent.", Need = 12, Gold = 120, Rep = 12, Fame = 20 },
+	{ Id = "Maitres", On = "Defi", Name = "Trois maîtres", Text = "Bats trois maîtres à la stèle du défi, dans les domaines de ton choix.", Need = 3, Gold = 400, Rep = 40, Fame = 60 },
+	{ Id = "Purge", On = "Culte", Name = "Éteindre les fanaux", Text = "Bats 15 fidèles du Culte sur le sentier du sud.", Need = 15, Gold = 280, Rep = 30, Fame = 60 },
 }
+do
+	local AT = { Bandit = "%Bandit", Chef = "%Chef", Culte = "%Culte", Battue = "%Bandit", Purge = "%Culte" }
+	Config.MissionKinds = { { "Combat", { "Bandit", "Chef", "Culte", "Battue", "Purge" } }, { "Livraisons", { "Shaolin", "Village", "Bois", "Potiers", "Express", "Wudang", "Fer" } }, { "Duels", { "Defi", "Maitres" } }, { "Exploration", { "Cascade", "Aube", "Grotte" } } }
+	for _, m in ipairs(Config.Missions) do m.At = m.At or AT[m.Id] end
+end
 Config.MealCost, Config.TeaCost = 3, 2
 Config.RestCost, Config.RestTime, Config.RestGain = 6, 600, 1.25 -- une nuit à l'auberge : techniques 25 % plus vite pendant 10 min
 Config.HealCost = 3
@@ -616,6 +633,7 @@ Config.Outfits = {
 @@ARCANES@@
 @@CARTE@@
 @@TRAITES@@
+@@QUETES@@
 Config.TrialRest = 600 -- secondes avant de regagner la récompense d'un même domaine
 Config.MendCost = 5
 Config.NeatRep = 2 -- réputation en plus par mission avec une tenue propre
@@ -765,6 +783,7 @@ Config.AdminActions = {
 	{ Id = "transcender", Name = "Royaume Transcendant (vol et Pas du vide)" },
 	{ Id = "arcanes", Name = "Toutes les techniques secrètes" },
 	{ Id = "epiphanie", Name = "Épiphanie (1 minute)" },
+	{ Id = "quete", Name = "Histoire : étape suivante" },
 	{ Id = "foudre", Name = "Tribulation : voir la foudre céleste" },
 	{ Id = "meridien", Name = "Méridien : abîmer / guérir" },
 	{ Id = "deviation", Name = "Déviation et toxicité : oui / non" },

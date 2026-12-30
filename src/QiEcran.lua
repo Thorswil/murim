@@ -23,8 +23,7 @@ end
 
 function Q.Effects(ctx)
 	local fx, make, near, fxPart, fade, arc, folder, player = ctx.fx, ctx.make, ctx.near, ctx.fxPart, ctx.fade, ctx.arc, ctx.fxFolder, ctx.player
-	local small = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled -- téléphone : moitié moins de tout
-	local LIMIT = small and 140 or 300
+	local Q = require(script.Parent:WaitForChild("Qualite")) -- Q.Low : qualité légère. Les débits continus sont réduits là-bas, les gerbes ici
 	local rng = Random.new()
 	local function attr(id) return id and Config.QiAttr[id] or nil end
 	local function soulOf(model) return model and attr(model:GetAttribute("Souffle")) end
@@ -45,12 +44,12 @@ function Q.Effects(ctx)
 			Size = curve(0, size * 0.4, 0.4, size, 1, size * 1.3), Transparency = curve(0, 0.35, 0.6, 0.6, 1, 1),
 			Speed = NumberRange.new(speed * 0.4, speed), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, up, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-70, 70),
 		}, host)
-		emitter:Emit(small and math.ceil(count / 2) or count)
+		emitter:Emit(Q.Low and math.ceil(count / 2) or count)
 		Debris:AddItem(host, life + 0.2)
 	end
 	-- Petits éclats qui partent, tournent et retombent
 	local function chips(at, r, count, size, a, b, seconds, lift, material)
-		if small then count = math.ceil(count / 2) end
+		if Q.Low then count = math.ceil(count / 2) end
 		for i = 1, count do
 			local dir = at * CFrame.Angles(0, i / count * math.pi * 2 + rng:NextNumber(0, 0.8), 0)
 			local start = dir * CFrame.new(0, rng:NextNumber(-0.6, 1.2), -0.6) * CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), 0)
@@ -110,7 +109,7 @@ function Q.Effects(ctx)
 		puff(at, r * 0.5, 6 * n, SPARK, q.Second, q.Main, 0.5, 1, -3, 0.9, 3)
 	end
 	local function spill(q, at, r, n)
-		if not q or not near(at.Position) or #folder:GetChildren() > LIMIT then return end
+		if not q or not near(at.Position) or #folder:GetChildren() > (Q.Low and 140 or 300) then return end
 		matter[q.Kind](at, r, n, q)
 	end
 	-- Les cercles du taiji sous les pieds : pour les Qi en ruban
@@ -220,7 +219,7 @@ function Q.Effects(ctx)
 			table.insert(items, make("Beam", { Attachment0 = a, Attachment1 = b, Color = ColorSequence.new(q.Second, q.Main), LightEmission = 1, FaceCamera = true, Width0 = 0.7, Width1 = 0.15, Transparency = curve(0, 0.35, 1, 0.1), Segments = 1 }, hand))
 			table.insert(items, make("ParticleEmitter", {
 				Texture = (q.Kind == "Flamme" or q.Kind == "Fumee" or q.Kind == "Vapeur") and SMOKE or SPARK, Color = ColorSequence.new(q.Main, q.Second), LightEmission = q.Kind == "Fumee" and 0 or 0.6,
-				Rate = small and 5 or 12, Lifetime = NumberRange.new(0.4, 0.8), Speed = NumberRange.new(0.5, 2), SpreadAngle = Vector2.new(180, 180), Size = curve(0, 0.35, 1, 0), Transparency = curve(0, 0.3, 1, 1),
+				Rate = 12, Lifetime = NumberRange.new(0.4, 0.8), Speed = NumberRange.new(0.5, 2), SpreadAngle = Vector2.new(180, 180), Size = curve(0, 0.35, 1, 0), Transparency = curve(0, 0.3, 1, 1),
 			}, b))
 		end
 		return items
@@ -256,7 +255,7 @@ function Q.Effects(ctx)
 		Feuilles = { Size = Vector3.new(0.5, 0.05, 0.28), Color = { Color3.fromRGB(126, 158, 84), Color3.fromRGB(176, 156, 82) }, Fall = 2.6, Drift = 3.6 },
 		Cendres = { Size = Vector3.new(0.16, 0.05, 0.16), Color = { Color3.fromRGB(70, 62, 64), Color3.fromRGB(190, 60, 44) }, Fall = 1.2, Drift = 2.4 },
 	}
-	local COUNT, REACH = small and 16 or 40, 42
+	local COUNT, REACH = 40, 42
 	local homes = {}
 	for _, d in ipairs(Config.Domains) do
 		if attr(d.Id) and attr(d.Id).Air then table.insert(homes, { Air = AIR[attr(d.Id).Air], At = Config.DomainPoint(d, 0, 0, 0) }) end
@@ -269,7 +268,7 @@ function Q.Effects(ctx)
 	end
 	local mist = fxPart({ Name = "Brume", Size = Vector3.new(110, 1, 110), Transparency = 1, CFrame = CFrame.new(0, -500, 0) })
 	local haze = make("ParticleEmitter", {
-		Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(236, 238, 244)), LightEmission = 0.1, LightInfluence = 1, Rate = small and 2 or 4, Lifetime = NumberRange.new(8, 12), Enabled = false,
+		Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(236, 238, 244)), LightEmission = 0.1, LightInfluence = 1, Rate = 4, Lifetime = NumberRange.new(8, 12), Enabled = false,
 		Size = curve(0, 12, 1, 20), Transparency = curve(0, 1, 0.3, 0.93, 0.7, 0.93, 1, 1), Speed = NumberRange.new(0.3, 1), RotSpeed = NumberRange.new(-6, 6), Rotation = NumberRange.new(0, 360),
 	}, mist)
 	local function fresh(f, eye, high)
@@ -337,7 +336,7 @@ function Q.Effects(ctx)
 			if n < 10 and not smokes[part] and (part.Position - eye).Magnitude < 130 then
 				n += 1
 				smokes[part] = make("ParticleEmitter", {
-					Name = "FumeeEncens", Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(226, 224, 222)), LightEmission = 0.1, Rate = small and 2 or 4, Lifetime = NumberRange.new(3, 5),
+					Name = "FumeeEncens", Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(226, 224, 222)), LightEmission = 0.1, Rate = 4, Lifetime = NumberRange.new(3, 5),
 					Size = curve(0, 0.3, 1, 3), Transparency = curve(0, 0.65, 0.5, 0.85, 1, 1), Speed = NumberRange.new(1.5, 2.5), SpreadAngle = Vector2.new(8, 8), Acceleration = Vector3.new(0.5, 0.3, 0.2), RotSpeed = NumberRange.new(-20, 20),
 				}, part)
 			end
@@ -349,7 +348,7 @@ function Q.Effects(ctx)
 		end
 		table.sort(list, function(x, y) return x.D < y.D end)
 		local keep = {}
-		for i = 1, math.min(#list, small and 8 or 18) do
+		for i = 1, math.min(#list, Q.Low and 8 or 18) do
 			local part = list[i].Part
 			keep[part] = cloths[part] or part.CFrame
 		end
@@ -381,7 +380,7 @@ function Q.Effects(ctx)
 			f.X += (air.Drift + math.sin(t * 1.3 + f.Phase) * 1.6) * dt
 			f.Z += math.cos(t * 0.9 + f.Phase) * 1.8 * dt
 			if f.Y < eye.Y - 14 or math.abs(f.X - eye.X) > REACH or math.abs(f.Z - eye.Z) > REACH then fresh(f, eye, true) end
-			frames[i] = covered and CFrame.new(0, -500, 0) or CFrame.new(f.X, f.Y, f.Z) * CFrame.Angles(t * f.Spin + f.Phase, f.Phase, t * f.Spin * 0.7)
+			frames[i] = (covered or Q.Low and i > 16) and CFrame.new(0, -500, 0) or CFrame.new(f.X, f.Y, f.Z) * CFrame.Angles(t * f.Spin + f.Phase, f.Phase, t * f.Spin * 0.7)
 		end
 		Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end)

@@ -82,7 +82,7 @@ local Enum=setmetatable({},{__index=function(s,k) local t=setmetatable({},{__ind
 local function sig() local h={} return {Connect=function(_,f) table.insert(h,f) end,Fire=function(_,...) for _,f in h do f(...) end end} end
 local UserInputService={InputBegan=sig(),JumpRequest=sig(),GetFocusedTextBox=function() return nil end,GetLastInputType=function() return "UserInputType.Keyboard" end}
 local RunService={PreSimulation=sig()} local at={Endurance=100,Corps=0} local player={GetAttribute=function(_,k) return at[k] end,CharacterAdded=sig()} local Players={GetPlayers=function() return {} end} local fighters={}
-local RaycastParams={new=function() return {} end} local walls={} -- { x, normale } : murs perpendiculaires à X
+local task={spawn=function() end} local RaycastParams={new=function() return {} end} local walls={} -- { x, normale } : murs perpendiculaires à X
 local Workspace={Raycast=function(_,from,dir) local best for _,w in walls do local d=(w.X-from.X)/(dir.X~=0 and dir.X or 1e-9) if dir.X~=0 and d>0 and d<=1 then local hit={Normal=V.new(w.N,0,0),Position=from+dir*d,Distance=(dir*d).Magnitude} if not best or hit.Distance<best.Distance then best=hit end end end return best end}
 local root={Position=V.new(),AssemblyLinearVelocity=V.new()} root.CFrame=CFrame.lookAt(V.new(),V.new(0,0,-1)) local hum={FloorMaterial="Material.Grass",MoveDirection=V.new(),ChangeState=function() end}
 local function myRoot() return root,hum end local flag={panel=false,placing=false} local function stunned() return false end local sent={} local actionEvent={FireServer=function(_,k,v) table.insert(sent,k..tostring(v)) end}

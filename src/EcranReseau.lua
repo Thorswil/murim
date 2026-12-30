@@ -3,6 +3,8 @@ return function(S)
 local Config, stateEvent, fxEvent, workshop, arena, state, fx, qiFill, drawGoal = S.Config, S.stateEvent, S.fxEvent, S.workshop, S.arena, S.state, S.fx, S.qiFill, S.drawGoal
 local drawTechs, redrawHelp, drawBanners, placeBeacon = S.drawTechs, S.redrawHelp, S.drawBanners, S.placeBeacon
 
+local Qualite = require(S.folder:WaitForChild("Qualite"))
+Qualite.Start(S.onTouch())
 -- Tout ce qui arrive du serveur : l'état du joueur et les effets
 stateEvent.OnClientEvent:Connect(function(s)
 	table.clear(state) -- la même table pour tous les modules, remplie à neuf
@@ -14,6 +16,7 @@ stateEvent.OnClientEvent:Connect(function(s)
 	drawBanners()
 	placeBeacon()
 	drawGoal()
+	if s.Discret then Qualite.Load(s.Discret.Qualite) end
 	-- Ce que l'on a déjà pris disparaît de la salle secrète, pour soi seulement
 	local secret = arena:FindFirstChild("Secret")
 	for _, d in ipairs(secret and secret:GetChildren() or {}) do

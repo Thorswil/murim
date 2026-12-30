@@ -128,7 +128,7 @@ end
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or flag.capturing or UserInputService:GetFocusedTextBox() then return end
 	if input.KeyCode == Enum.KeyCode.K and player:GetAttribute("Admin") and not flag.placing then return setPanel("admin") end
-	for id, run in pairs(ACTIONS) do if pressed(input, id) then return run() end end
+	for id, run in pairs(ACTIONS) do if Config.KeyActions[id] and pressed(input, id) then return run() end end
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if pressed(input, "P") then release() end
@@ -136,39 +136,17 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 UserInputService.WindowFocusReleased:Connect(function() flag.light = false end)
 
--- Boutons pour téléphone
-if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-	local function touch(text, x, y, size, color, down, up)
-		local b = button({
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, x, 1, y), Size = UDim2.new(0, size, 0, size),
-			Text = text, BackgroundColor3 = color, BackgroundTransparency = 0.15, TextSize = 13,
-		}, gui)
-		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-		stroke(b, INK, 3)
-		b.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch then down() end end)
-		if up then b.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch then up() end end) end
-	end
-	touch("Légère", -170, -60, 70, KEYCOLOR.L, function() press("L") end)
-	touch("Lourde", -165, -140, 66, KEYCOLOR.H, function() press("H") end)
-	touch("Parade", -90, -165, 66, KEYCOLOR.P, function() press("P") end, release)
-	touch("Esquive", -245, -50, 58, GREY, dodge)
-	touch("Cible", -245, -118, 50, GREY, function() ACTIONS.Cible() end)
-	touch("Qi", -240, -118, 48, GREY, function() actionEvent:FireServer("meditate") end)
-	touch("Secte", -92, -240, 48, GREY, function() setPanel("sect") end)
-	touch("QG", -92, -300, 48, GREY, function() setPanel("hq") end)
-	touch("Arme", -30, -215, 48, GREY, function()
-		local i = table.find(Config.WeaponOrder, state.Weapon) or 1
-		actionEvent:FireServer("weapon", Config.WeaponOrder[i % #Config.WeaponOrder + 1])
-	end)
-	touch("Léger", -300, -90, 52, GREY, function() flag.light = not flag.light end)
-	touch("Moi", -30, -272, 48, GREY, function() setPanel("me") end)
-	comboRow.Position = UDim2.new(0.5, -40, 1, -70)
-else
+-- Au doigt : les coups en arc autour du bouton Saut de Roblox, les techniques au-dessus, tout le reste dans le menu
+local onInput = require(script.Parent:WaitForChild("Tactile"))(S, { press = press, release = release, dodge = dodge })
+do
 	-- Deux petits boutons discrets, pour qui ne connaît pas les touches
+	local list = {}
 	for i, b in ipairs({ { "?", "Aide" }, { "人", "Perso" } }) do
-		local q = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12 - (i - 1) * 42, 1, -12), Size = UDim2.new(0, 36, 0, 36), Text = b[1], TextSize = 17, BackgroundColor3 = INK, BackgroundTransparency = 0.25 }, gui)
+		local q = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12 - (i - 1) * 42, 1, -12), Size = UDim2.new(0, 36, 0, 36), Text = b[1], TextSize = 17, BackgroundColor3 = INK, BackgroundTransparency = 0.3 }, gui)
 		q.Activated:Connect(function() ACTIONS[b[2]]() end)
+		list[i] = q
 	end
+	onInput(function(touch) for _, q in ipairs(list) do q.Visible = not touch end end)
 end
 
 S.ringed, S.faceNearest, S.slide, S.stunned, S.release, S.setPanel = ringed, faceNearest, slide, stunned, release, setPanel

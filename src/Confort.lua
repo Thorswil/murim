@@ -20,7 +20,7 @@ return function(ctx)
 	function confort.unpack(p, data)
 		p.fog, p.fogText = F.Unpack(data.Fog), nil
 		local d = type(data.Discret) == "table" and data.Discret or {}
-		p.discret = { Tenue = d.Tenue == true or nil, Embleme = d.Embleme == true or nil }
+		p.discret = { Tenue = d.Tenue == true or nil, Embleme = d.Embleme == true or nil, Qualite = (d.Qualite == "Legere" or d.Qualite == "Complete") and d.Qualite or nil }
 		-- Une partie d'avant la mini-carte : autour des relais déjà trouvés, on connaît
 		if type(data.Fog) ~= "string" then
 			for i, relay in ipairs(Config.Relays) do if p.seen[i] then reveal(p, relay.X, relay.Z, 320) end end
@@ -59,6 +59,13 @@ return function(ctx)
 	-- Discrétion. Le déguisement d'un espion reste un déguisement ; les gardes connaissent les papiers, pas l'habit.
 	--------------------------------------------------------------
 	local WORDS = { Tenue = { "Uniforme caché : tu portes une tenue de voyage", "Tu montres ton uniforme" }, Embleme = { "Emblème et nom de secte cachés", "Tu montres ton emblème" } }
+	-- Qualité des effets : un réglage d'écran, gardé avec le reste
+	function confort.quality(player, p, what)
+		if not p.loaded or what ~= "Auto" and what ~= "Legere" and what ~= "Complete" then return end
+		p.discret.Qualite = what ~= "Auto" and what or nil
+		p.dirty = true
+		ctx.sendState(player)
+	end
 	function confort.discret(player, p, what)
 		if not p.loaded then return end
 		local d = p.discret

@@ -232,7 +232,9 @@ function E.Effects(ctx)
 		local faces = {}
 		for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
 			local g = make("SurfaceGui", { Face = face, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0, MaxDistance = 130 }, plate)
-			table.insert(faces, make("ImageLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Image = image, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit }, g))
+			local face2 = make("ImageLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Image = image, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit }, g)
+			make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, face2)
+			table.insert(faces, face2)
 		end
 		return { Id = id, Plate = plate, Faces = faces, Born = os.clock() }
 	end
@@ -249,6 +251,7 @@ function E.Effects(ctx)
 		local host = fxPart({ Name = "EmblemePalier", Size = V3(1, 1, 1), Transparency = 1, CFrame = CFrame.new(root.Position + V3(0, 3, 0)) })
 		local bb = make("BillboardGui", { Size = UDim2.new(3, 0, 3, 0), LightInfluence = 0, MaxDistance = 320, Adornee = host }, host)
 		local pic = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Image = image, ImageTransparency = 0.6, Rotation = -14, ScaleType = Enum.ScaleType.Fit }, bb)
+		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, pic)
 		TweenService:Create(bb, TweenInfo.new(0.9, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(13, 0, 13, 0) }):Play()
 		TweenService:Create(pic, TweenInfo.new(0.7), { ImageTransparency = 0.1, Rotation = 0 }):Play()
 		TweenService:Create(host, TweenInfo.new(3.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { CFrame = CFrame.new(root.Position + V3(0, 11, 0)) }):Play()

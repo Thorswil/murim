@@ -243,6 +243,25 @@ do
 		-- Espace gardé appuyé contre un mur : on grimpe
 		if not climbing and airSince and t - pressedAt > 0.3 and t - airSince > 0.12 and t - endedAt > 0.45 then start() end
 	end)
+	-- Au doigt : garder le bouton Saut appuyé contre un mur, comme Espace
+	task.spawn(function()
+		local pad = player:WaitForChild("PlayerGui"):WaitForChild("TouchGui", 30)
+		pad = pad and pad:WaitForChild("TouchControlFrame", 30)
+		local jump = pad and pad:WaitForChild("JumpButton", 30)
+		if not jump then return end
+		local held = 0
+		jump.InputBegan:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.Touch then return end
+			held += 1
+			local mine = held
+			while held == mine and input.UserInputState ~= Enum.UserInputState.End do
+				task.wait(0.1)
+				local t = os.clock()
+				if held == mine and input.UserInputState ~= Enum.UserInputState.End and not climbing and airSince and t - pressedAt > 0.3 and t - airSince > 0.12 and t - endedAt > 0.45 then start() end
+			end
+		end)
+		jump.InputEnded:Connect(function() held += 1 end)
+	end)
 	player.CharacterAdded:Connect(function() climbing, vaulting, flight, leaps, wish = false, false, nil, 0, nil end)
 end
 end

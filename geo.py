@@ -1,5 +1,5 @@
 import re
-inst=open('/home/user/murim/murim_v35b.lua').read()
+inst=open('/home/user/murim/murim_v36.lua').read()
 build=open('/home/user/murim/src/Build.lua').read()
 from cfg import cfg as _c
 cfg=_c()

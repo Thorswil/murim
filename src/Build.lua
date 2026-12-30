@@ -77,6 +77,9 @@ function Build.write(target, text, face, color, image)
 		local pic = Instance.new("ImageLabel")
 		pic.Name, pic.AnchorPoint, pic.Position, pic.Size = "Embleme", Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.94, 0, 0.94, 0)
 		pic.BackgroundTransparency, pic.Image, pic.ScaleType = 1, image, Enum.ScaleType.Fit
+		local square, mask = Instance.new("UIAspectRatioConstraint"), Instance.new("UICorner") -- toujours carré, donc un masque bien rond
+		mask.CornerRadius = UDim.new(0.5, 0)
+		square.Parent, mask.Parent = pic, pic
 		pic.Parent, g.Parent = g, target
 		return pic
 	end

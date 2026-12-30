@@ -60,7 +60,7 @@ function E.Panels(ctx)
 	player.CharacterAdded:Connect(function() for _, a in pairs(ails) do a.Until = 0 end end)
 
 	-- Les compagnons, sous la vie : un nom, une barre
-	local mates = make("Frame", { Name = "Escouade", Position = v2(14, 270), Size = v2(170, 130), BackgroundTransparency = 1 }, ctx.gui)
+	local mates = make("Frame", { Name = "Escouade", Position = v2(0, 256), Size = v2(170, 130), BackgroundTransparency = 1 }, ctx.hud)
 	make("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, mates)
 	local lines = {}
 	for i = 1, Config.Band.Max - 1 do
@@ -136,8 +136,20 @@ function E.Panels(ctx)
 	local function hidden(k) return (S().Discret or {})[k] end
 	ctx.big(ui, function() return "Uniforme : " .. (hidden("Tenue") and "caché" or "montré") end, ctx.OFF, function() ctx.send("discret", "Tenue") end)
 	ctx.big(ui, function() return "Emblème et nom de secte : " .. (hidden("Embleme") and "cachés" or "montrés") end, ctx.OFF, function() ctx.send("discret", "Embleme") end)
-	ui.title("Mini-carte")
-	ctx.big(ui, function() return E.On and "Affichée" or "Cachée" end, ctx.OFF, function()
+	ui.title("Affichage")
+	local Q = require(script.Parent:WaitForChild("Qualite"))
+	local NAMES, NEXT = { Auto = "automatique", Legere = "légère", Complete = "complète" }, { Auto = "Legere", Legere = "Complete", Complete = "Auto" }
+	local function quality()
+		Q.Set(NEXT[Q.Choice])
+		ctx.send("qualite", Q.Choice)
+		return "Effets : qualité " .. NAMES[Q.Choice]
+	end
+	function ctx.ACTIONS.Qualite() fx.tell(quality()) end
+	ctx.big(ui, function() return "Effets (auras, fumées, particules) : " .. NAMES[Q.Choice] .. (Q.Choice == "Auto" and (Q.Low and "   ·   légère ici" or "   ·   complète ici") or "") end, ctx.OFF, function()
+		quality()
+		ui.refresh()
+	end)
+	ctx.big(ui, function() return "Mini-carte : " .. (E.On and "affichée" or "cachée") end, ctx.OFF, function()
 		E.On = not E.On
 		ui.refresh()
 	end)
@@ -236,7 +248,7 @@ function E.Map(ctx)
 	table.insert(E.Watch, function() if drawn and ctx.frame.Visible then veil() end end)
 
 	-- La petite : des dalles que l'on déplace au lieu d'en créer, sous un cadre qui rogne
-	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local touch = Workspace.CurrentCamera.ViewportSize.Y < 500
 	local SIDE, SPAN, TILE = touch and 84 or 100, 640, 80
 	local scale = SIDE / SPAN
 	local N = math.ceil(SPAN / TILE) + 1
@@ -260,6 +272,8 @@ function E.Map(ctx)
 	end
 	local home = spot(Color3.fromRGB(70, 170, 95), 5)
 	home.Rotation = 45
+	local goal = spot(Color3.fromRGB(255, 205, 80), 7)
+	goal.Name, goal.Size, goal.Rotation = "RepereQuete", v2(9, 9), 45
 	local allies = {}
 	for i = 1, Config.Band.Max - 1 do
 		allies[i] = spot(ALLY, 6)
@@ -319,6 +333,7 @@ function E.Map(ctx)
 		stale = false
 		local land = S().Land
 		if type(land) == "table" and land.X then pin(home, land.X, land.Z, at) else home.Visible = false end
+		if E.Goal then pin(goal, E.Goal.X, E.Goal.Z, at) else goal.Visible = false end -- la quête suivie
 		for i, f in ipairs(allies) do
 			local m = E.Band[i]
 			local other = m and Players:GetPlayerByUserId(m.Id)

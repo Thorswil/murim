@@ -22,6 +22,10 @@ local placeSub = label({
 	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 290), Size = UDim2.new(0.8, 0, 0, 24), Text = "", TextSize = 17,
 	TextXAlignment = Enum.TextXAlignment.Center, TextStrokeColor3 = INK, TextTransparency = 1, TextStrokeTransparency = 1,
 }, gui)
+S.onSize(function(small)
+	placeName.Position, placeName.TextSize = UDim2.new(0.5, 0, 0, small and 140 or 240), small and 28 or 40
+	placeSub.Position, placeSub.TextSize = UDim2.new(0.5, 0, 0, small and 178 or 290), small and 14 or 17
+end)
 local function announce(name, sub)
 	placeName.Text, placeSub.Text = name, sub
 	for _, l in ipairs({ placeName, placeSub }) do

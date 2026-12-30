@@ -17,6 +17,7 @@ local function newPanel(titleText, footer)
 		BackgroundColor3 = INK, BorderSizePixel = 0, Visible = false, ZIndex = 10,
 	}, gui)
 	make("UISizeConstraint", { MaxSize = Vector2.new(620, 720) }, frame)
+	S.onSize(function(small) frame.Size = small and UDim2.new(0.97, 0, 0.98, 0) or UDim2.new(0.94, 0, 0.88, 0) end)
 	round(frame, 8)
 	stroke(frame, RED, 3)
 	label({ Position = UDim2.new(0, 18, 0, 10), Size = UDim2.new(1, -80, 0, 32), Text = titleText, TextSize = 24 }, frame)

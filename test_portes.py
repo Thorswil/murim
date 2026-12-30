@@ -3,7 +3,7 @@ src=open('/home/user/murim/test.py').read().replace("open('/tmp/t.lua','w').writ
 ns={};exec(src,ns);m=ns['mock'];m=m[:m.index('local hp=function()')]
 m+=r'''
 people=true
-local PA=obj("Player",{Name="V",UserId=11,DisplayName="V"}) PA.Character=rig("V",V.new(4000,3,900)) DB.Joueur_11={Version=1,Rep=0,Birth={Origin="Orphelin",Talent="Ordinaire"},Techs={},Weapon="Epee",Color=1,Res={Or=100},Passes={Peng=1e18,Zzz=5,Tang="x"},Met={Peng=1}} PL.PlayerAdded:Fire(PA) run(2) PL.GetPlayers=function() return {PA} end
+local PA=obj("Player",{Name="V",UserId=11,DisplayName="V"}) PA.Character=rig("V",V.new(4000,3,900)) DB.Joueur_11={Version=1,Quetes={Passe=(function() local t={} for k in CFG.Entries do t[k]=true end return t end)()},Rep=0,Birth={Origin="Orphelin",Talent="Ordinaire"},Techs={},Weapon="Epee",Color=1,Res={Or=100},Passes={Peng=1e18,Zzz=5,Tang="x"},Met={Peng=1}} PL.PlayerAdded:Fire(PA) run(2) PL.GetPlayers=function() return {PA} end
 P1.Character.ch.HumanoidRootPart.Position=V.new(-900,3,900) P2.Character.ch.HumanoidRootPart.Position=V.new(-900,3,900)
 local r,h=PA.Character.ch.HumanoidRootPart,PA.Character.ch.Humanoid h.MaxHealth=1e6 h.Health=1e6
 local says,plaques={},0 local a0=fx.FireAllClients fx.FireAllClients=function(s,k,d,...) if k=="folk" then for _,q in d do if q.Say then table.insert(says,q.Say) end end end return a0(s,k,d,...) end

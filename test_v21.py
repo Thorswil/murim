@@ -4,7 +4,7 @@ ns={};exec(src,ns);m=ns['mock'];m=m[:m.index('local hp=function()')]
 m+=r'''
 people=true I.Destroy=function(s) s.gone=true end
 local every={} local mk0=PL.CreateHumanoidModelFromDescriptionAsync PL.CreateHumanoidModelFromDescriptionAsync=function(...) local m=mk0(...) table.insert(every,m) return m end local PA=obj("Player",{Name="V",UserId=11,DisplayName="V"}) PA.Character=rig("V",V.new(5200,40,900)) local far=V.new(5200,40,900)
-DB.Joueur_11={Version=1,Rep=30,Birth={Origin="Orphelin",Talent="Genie"},Weapon="Epee",Color=1,Res={Or=500},Keys={P="V"}} PL.PlayerAdded:Fire(PA) run(2)
+DB.Joueur_11={Version=1,Quetes={Passe=(function() local t={} for k in CFG.Entries do t[k]=true end return t end)()},Rep=30,Birth={Origin="Orphelin",Talent="Genie"},Weapon="Epee",Color=1,Res={Or=500},Keys={P="V"}} PL.PlayerAdded:Fire(PA) run(2)
 P1.Character.ch.HumanoidRootPart.Position=V.new(-900,3,900) P2.Character.ch.HumanoidRootPart.Position=V.new(-900,3,900)
 local sent={} local f0=fx.FireClient fx.FireClient=function(s,p,k,d,...) if p==PA then sent[k]=d==nil and false or d end return f0(s,p,k,d,...) end
 local r,h=PA.Character.ch.HumanoidRootPart,PA.Character.ch.Humanoid local function A(k,a) run(1) return ws.OnServerInvoke(PA,k,a) end

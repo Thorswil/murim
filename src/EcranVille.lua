@@ -49,6 +49,7 @@ do
 	end
 	require(folder:WaitForChild("ConfortEcran")).Panels(screen)
 	require(folder:WaitForChild("SecretsEcran")).Panels(screen)
+	require(folder:WaitForChild("JournalEcran")).Panels(screen)
 	require(folder:WaitForChild("VoieEcran"))(screen)
 	require(folder:WaitForChild("QiEcran")).Panels(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")
@@ -89,10 +90,19 @@ do
 	end)
 	big(alliance, function() return state.Mission and "Rendre la mission" or nil end, RED, function() ask(alliance, "mission", "rendre") end)
 	big(alliance, function() return state.Mission and "Abandonner" or nil end, OFF, function() ask(alliance, "mission", "laisser") end)
-	for i, mission in ipairs(Config.Missions) do
-		big(alliance, function()
-			return not state.Mission and mission.Name .. "   (+" .. mission.Gold .. " or, +" .. mission.Rep .. " réputation)\n" .. mission.Text or nil
-		end, OFF, function() ask(alliance, "mission", i) end)
+	for _, kind in ipairs(Config.MissionKinds) do
+		local head = alliance.title(kind[1])
+		alliance.onRefresh(function() head.Visible = not state.Mission end)
+		for _, id in ipairs(kind[2]) do
+			local i, mission
+			for k, m in ipairs(Config.Missions) do if m.Id == id then i, mission = k, m end end
+			local b = big(alliance, function()
+				if state.Mission then return nil end
+				local short = (state.Rep or 0) < (mission.Fame or 0)
+				return mission.Name .. "   (+" .. mission.Gold .. " or, +" .. mission.Rep .. " réputation)\n" .. (short and "Il faut " .. mission.Fame .. " de réputation" or mission.Text)
+			end, OFF, function() ask(alliance, "mission", i) end)
+			b.Size = UDim2.new(1, -4, 0, 52)
+		end
 	end
 end
 

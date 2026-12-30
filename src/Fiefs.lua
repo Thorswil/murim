@@ -109,6 +109,8 @@ return function(ctx)
 			if p.wanted > 0 then return false, "« Ta tête est affichée à Luoyang. Reviens quand ton nom sera propre. »" end
 			if p.rep < F.JoinFame then return false, "« On ne te connaît pas. » Il faut " .. F.JoinFame .. " de réputation." end
 		end
+		local open, why = ctx.journal.entry(player, p, id)
+		if not open then return false, why end
 		p.faction = { Id = id, Merit = 0, Rank = 1, Day = 0 }
 		if id == "Culte" then
 			for _, o in ipairs(F.Orthodox) do p.grudge[o] = math.max(p.grudge[o] or 0, 30) end

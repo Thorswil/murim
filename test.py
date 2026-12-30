@@ -7,7 +7,7 @@ def rooms(): # les planchers intérieurs, relevés par geo.py
 # Assemble un faux Roblox minimal + Config + Server et joue des scénarios
 import sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg as _c
-PARTS=(('Loi', 'Law'), ('Defis', 'Sects'), ('Metiers', 'Trades'), ('Tenue', 'Tenue'), ('Chantiers', 'Chantiers'), ('Services', 'Services'), ('Essais', 'Essais'), ('Adversaires', 'Adversaires'), ('Escouade', 'Escouade'), ('Confort', 'Confort'), ('Formations','Formations'), ('Maitres','Maitres'), ('Meridiens','Meridiens'), ('Manuscrits','Manuscrits'))
+PARTS=(('Loi', 'Law'), ('Defis', 'Sects'), ('Metiers', 'Trades'), ('Tenue', 'Tenue'), ('Chantiers', 'Chantiers'), ('Services', 'Services'), ('Essais', 'Essais'), ('Adversaires', 'Adversaires'), ('Escouade', 'Escouade'), ('Confort', 'Confort'), ('Formations','Formations'), ('Maitres','Maitres'), ('Meridiens','Meridiens'), ('Manuscrits','Manuscrits'), ('Journal','Journal'))
 cfg=_c(); rd=lambda f:open('/home/user/murim/src/'+f).read(); lx=open('/home/user/murim/src/Lieux.lua').read(); srv=open('/home/user/murim/src/Server.lua').read(); flk=open('/home/user/murim/src/Folk.lua').read(); sty=open('/home/user/murim/src/Style.lua').read()
 mock=r'''
 local T=0
@@ -241,7 +241,7 @@ PL.PlayerRemoving:Fire(P5) run(1) check("tout est sauvegardé",DB.Joueur_5.Relic
 -- Admin
 local P7=obj("Player",{Name="G",UserId=7,DisplayName="G"}) P7.Character=rig("G",V.new(0,3,26)) PL.PlayerAdded:Fire(P7) run(2)
 ok,msg=ws.OnServerInvoke(P7,"admin","seal") check("admin refusé aux autres : "..msg,not ok and not last.Seal and not P7.at.Admin) check("téléport refusé aux autres",not ws.OnServerInvoke(P7,"goto",2))
-studio=true for _,a in CFG.AdminActions do if a.Id~="reset" and not a.Id:find("naitre") then run(1) ok,msg=ws.OnServerInvoke(P7,"admin",a.Id) assert(ok,msg) end end
+studio=true for _,a in CFG.AdminActions do if a.Id~="reset" and a.Id~="quete" and not a.Id:find("naitre") then run(1) ok,msg=ws.OnServerInvoke(P7,"admin",a.Id) assert(ok,msg) end end
 check("admin : tout débloqué",last.Seal and last.Relic and last.Body.Level==2 and P7.at.Or==540 and last.Techs[1].Mastery.Lance.Stars==12)
 run(1) ok,msg=ws.OnServerInvoke(P7,"sect",nil,sp) check("pas de secte avant la naissance : "..msg,not ok) run(1) ok,msg=ws.OnServerInvoke(P7,"admin","naitreFamille") check("naissance : "..msg,ok and last.Birth.Origin=="Famille" and last.Birth.Family~=nil and P7.at.Or==620 and P7.Character.ch.HumanoidRootPart.Anchored and has("birth")) act.OnServerEvent:Fire(P7,"key","L") check("rien pendant le songe",P7.Character.ch.HumanoidRootPart.Anchored) act.OnServerEvent:Fire(P7,"woke") check("réveil sur la route",P7.Character.ch.HumanoidRootPart.Anchored==false and P7.Character.ch.HumanoidRootPart.Position.X==CFG.Arrival.X) run(1) ws.OnServerInvoke(P7,"admin","naitreMarchand") check("rejouer ne redonne pas d'or",P7.at.Or==620) run(75) check("réveil de secours",P7.Character.ch.HumanoidRootPart.Anchored==false) check("réputation admin",last.Rep==50) run(1) check("secte sans battre le maître",(ws.OnServerInvoke(P7,"sect",nil,sp))) run(1) check("téléport",(ws.OnServerInvoke(P7,"goto",2)) and P7.Character.ch.HumanoidRootPart.Position.Z==250)
 check("action admin inconnue refusée",not ws.OnServerInvoke(P7,"admin","__index") and not ws.OnServerInvoke(P7,"goto",50)) run(2)
@@ -326,7 +326,7 @@ do
 	do local C=PT.Character r.Position=V.new(4000,3,500) run(15) check("arme rangée après 10 s",C.at.Range~=nil) act.OnServerEvent:Fire(PT,"key","L") check("un coup dégaine aussitôt",C.at.Range==nil) run(8) check("pas trop tôt",C.at.Range==nil) run(4) check("rangée de nouveau : "..tostring(C.at.Range),C.at.Range==(W().Hold>0 and "Fourreau" or "Dos"))
 	local h0=W().Hold check("changer d'épée partout",Z("hold",1) and W().Hold==1 and C.at.Range==nil and Z("hold",0) and not Z("hold",7)) act.OnServerEvent:Fire(PT,"weapon","Epee") check("même touche : épée suivante",last.Town.Hold==1) go("Forge") Z("hold",h0) end
 	-- touches
-	check("touches",Z("keys",{Esquive="LeftBracket",Leger="Q"}) and last.Keys.Esquive=="LeftBracket" and not Z("keys",{Esquive="R"})) check("touches réservées ignorées",Z("keys",{H="W",P="Space",L={},Aide="<b>"}) and next(last.Keys)==nil) Z("keys",{H="R",P="RightBracket"}) check("touche gardée",last.Keys.P=="RightBracket")
+	check("touches",Z("keys",{Esquive="LeftBracket",Leger="Q"}) and last.Keys.Esquive=="LeftBracket" and not Z("keys",{Esquive="R"})) check("touches réservées ignorées",Z("keys",{H="W",P="Space",L={},Aide="<b>"}) and next(last.Keys)==nil) Z("keys",{H="R",P="BackSlash"}) check("touche gardée",last.Keys.P=="BackSlash")
 	-- techniques : places et suites
 	local tt={Name="Un",Weapon="Epee",Principle="Rapide",Flaw="Aucune",Seq="LLHL",Shape=1,Style=1,Stats={Puissance=3,Portee=2,Zone=2,Vitesse=2}} tt.Name="Suite" check("place 4 fermée",not Z("create",4,tt) and msg:find("8")~=nil and not Z("create",0/0,tt) and not Z("create",99,tt))
 	assert(Z("create",1,(function() local a=table.clone(tt) a.Name="Courte" a.Seq="LLH" return a end)()),msg) assert(Z("create",2,tt),msg) local av=table.clone(tt) av.Name="Avance" av.Start="Avant" check("même suite, autre départ",Z("create",3,av)) av.Name="Double" check("même suite, même départ refusée",not Z("create",2,av)) check("suite absurde",not Z("create",2,(function() local a=table.clone(tt) a.Seq="LLLLLLL" return a end)()) and not Z("create",2,(function() local a=table.clone(tt) a.Start="Haut" return a end)()))
@@ -337,7 +337,7 @@ do
 	check("reprendre l'ancienne",Z("hold",0) and not Z("hold",2) and Z("hold",1)) check("fondre",(go("Forge") or true) and Z("melt",1) and #W().Blades==0 and W().Hold==0 and not Z("melt",1))
 	-- dormir
 	r.Position=V.new(4000,4,3) h.Health=5 g=gold() bedP.Triggered:Fire(PT) check("au lit",gold()==g-6 and r.Anchored==true) bedP.Triggered:Fire(PT) check("un seul paiement",gold()==g-6) run(6) check("reposé",r.Anchored==false and h.Health==h.MaxHealth and last.Rested>T)
-	last.Body.Xp=0.91 PL.PlayerRemoving:Fire(PT) run(2) PL.PlayerAdded:Fire(PT) run(2) check("expérience du corps gardée avec ses décimales",math.abs(last.Body.Xp-0.91)<0.001 and PT.at.Sauve>0) PL.PlayerRemoving:Fire(PT) run(2) check("ville sauvegardée",DB.Joueur_21.Town.Bank==1020 and DB.Joueur_21.Town.Manuals.Os==true and DB.Joueur_21.Town.Outfit=="Disciple" and DB.Joueur_21.Keys.P=="RightBracket" and DB.Joueur_21.Slots>=5 and DB.Joueur_21.Techs["3"].Start=="Avant")
+	last.Body.Xp=0.91 PL.PlayerRemoving:Fire(PT) run(2) PL.PlayerAdded:Fire(PT) run(2) check("expérience du corps gardée avec ses décimales",math.abs(last.Body.Xp-0.91)<0.001 and PT.at.Sauve>0) PL.PlayerRemoving:Fire(PT) run(2) check("ville sauvegardée",DB.Joueur_21.Town.Bank==1020 and DB.Joueur_21.Town.Manuals.Os==true and DB.Joueur_21.Town.Outfit=="Disciple" and DB.Joueur_21.Keys.P=="BackSlash" and DB.Joueur_21.Slots>=5 and DB.Joueur_21.Techs["3"].Start=="Avant")
 	local d=0 for i=1,11 do for t=0,20,0.05 do local x=CFG.ForgeAt(t,i) assert(x>=0 and x<=1) end assert(CFG.ForgeZone(i)>0.13 and CFG.ForgeZone(i)<0.87) end check("curseur borné",true)
 end
 -- Défis des domaines

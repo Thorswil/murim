@@ -56,6 +56,35 @@ local function button(props, parent)
 end
 
 local gui = make("ScreenGui", { Name = "MurimHUD", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+-- Au doigt ? Une tablette avec clavier et une manette comptent comme un ordinateur ; ça peut changer en cours de partie
+local function onTouch()
+	local ok, input = pcall(function() return UserInputService.PreferredInput end)
+	if ok and input then return input == Enum.PreferredInput.Touch end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+-- Petit écran : tout ce qui a une taille fixe rétrécit d'un même facteur ; les menus, eux, prennent presque toute la place
+pcall(function() player.PlayerGui.ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor end)
+local shrink, fitted, watchers = 1, {}, {}
+local function measure()
+	local size = S.camera.ViewportSize
+	shrink = math.clamp(math.min(size.Y / 560, size.X / 900), 0.62, 1)
+	for o, scale in pairs(fitted) do
+		if o.Parent then scale.Scale = shrink else fitted[o] = nil end
+	end
+	for _, f in ipairs(watchers) do f(shrink < 0.9, shrink) end
+end
+local function fit(o)
+	if fitted[o] or not o:IsA("GuiObject") or o.Size.X.Offset < 160 or o:FindFirstChildOfClass("UIScale") then return end
+	fitted[o] = make("UIScale", { Scale = shrink }, o)
+end
+gui.ChildAdded:Connect(fit)
+S.camera:GetPropertyChangedSignal("ViewportSize"):Connect(measure)
+measure()
+-- f(petit écran ?, facteur) : tout de suite, puis à chaque changement de taille
+local function onSize(f)
+	table.insert(watchers, f)
+	f(shrink < 0.9, shrink)
+end
 -- Le corps du joueur, s'il est en vie
 local function myRoot()
 	local c = player.Character
@@ -66,5 +95,5 @@ local function myRoot()
 end
 
 S.make, S.keyOf, S.keyName, S.keyed, S.round, S.stroke, S.label, S.button, S.gui = make, keyOf, keyName, keyed, round, stroke, label, button, gui
-S.myRoot = myRoot
+S.myRoot, S.onTouch, S.onSize = myRoot, onTouch, onSize
 end

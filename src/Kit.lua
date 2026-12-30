@@ -118,6 +118,7 @@ do
 			k.Shown = true
 			cylinder(0.8, size * 0.56, cf * ANG(math.pi / 2, 0, 0), C.Gold, M.Metal, m)
 			local plate = raw(m, "Part", V3(size * 0.74, size * 0.74, 1), cf, DARK, M.Wood, QUIET)
+			plate.Transparency = 1 -- l'image est ronde : seul le disque d'or se voit derrière elle
 			for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do Build.write(plate, "", face, nil, k.Seal) end
 		end
 		-- Une goutte plate et nette : un disque et sa pointe. cf : centre du disque, face vers -Z ; r : rayon ; h : du centre à la pointe

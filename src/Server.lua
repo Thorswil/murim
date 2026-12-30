@@ -574,7 +574,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
+		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Quests = p.quests, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -1028,7 +1028,7 @@ local function unpackData(player, p, data)
 	end
 	for i = 1, #Config.Relays do p.seen[i] = type(data.Seen) == "table" and data.Seen[i] == true end
 	if type(data.Mission) == "table" and int(data.Mission.Id, 1, #Config.Missions) == data.Mission.Id then
-		p.mission = { Id = data.Mission.Id, N = int(data.Mission.N, 0, 99) or 0 }
+		p.mission = { Id = data.Mission.Id, N = int(data.Mission.N, 0, 99) or 0, Until = int(data.Mission.Until, 0, os.time() + 3600) }
 	end
 	for _, d in ipairs(Config.Domains) do
 		local won = type(data.Arts) == "table" and data.Arts[d.Id]
@@ -1195,7 +1195,7 @@ local function onPlayer(player)
 		res = table.clone(Config.StartRes), build = { Dojo = 0, Biblio = 0, Meditation = 0 }, dummies = {}, models = {},
 		pieces = {}, nextUid = 1, size = 1, look = { Roof = 1, Wall = 1 }, craft = { Level = 0, Xp = 0 }, cleared = {},
 		body = { Level = 0, Xp = 0 }, relic = false, elixir = false, tuto = 1, tutoN = 0,
-		rep = 0, mission = nil, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
+		rep = 0, mission = nil, quests = { Fil = 1, N = 0, Faits = 0, Passe = {}, Suivi = "Fil" }, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
 		wanted = 0, crimes = 0, jail = nil, grudge = {},
 		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, spy = { Trust = 0, Breath = 0 }, arcanes = {}, arcaneAt = {}, discret = {}, fog = {},
 		loaded = false, canSave = false, dirty = false,
@@ -1268,6 +1268,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 	if not allow(player, "action", 12, 14) then return end
 	if e.forging or e.asleep then return end
 	if kind == "formation" then return town.formations.toggle(player, p, e) end
+	if kind == "qualite" then return town.confort.quality(player, p, arg) end
 	if kind == "discret" then return town.confort.discret(player, p, arg) end
 	if kind == "voler" then return town.eveil.fly(player, p, e, arg) end
 	if e.air == "Epee" and (kind == "key" or kind == "climb" or kind == "leap" or kind == "weapon" or kind == "transmis" or kind == "interdit" or kind == "light") then return end -- debout sur son épée, on ne se bat pas
@@ -1648,7 +1649,9 @@ do
 	ctx.maitres = town.maitres
 	town.meridiens = require(script:WaitForChild("Meridiens"))(ctx)
 	town.scrolls = require(script:WaitForChild("Manuscrits"))(ctx)
-	town.lots = { town.formations, town.maitres, town.meridiens, town.scrolls }
+	town.journal = require(script:WaitForChild("Journal"))(ctx)
+	ctx.journal = town.journal
+	town.lots = { town.formations, town.maitres, town.meridiens, town.scrolls, town.journal }
 	function ctx.ail(b, kind, seconds)
 		town.confort.ail(b, kind, seconds)
 		if kind == "Poison" then town.meridiens.poison(b) end

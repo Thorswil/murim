@@ -226,7 +226,16 @@ return function(ctx)
 		end
 		return d.Name .. "\n" .. (F.Outlaw[viewed] and "On vit du tribut des villages, et on ne demande pas ton passé. Les autres sectes, si." or "On protège les villages alentour. Il faut " .. F.JoinFame .. " de réputation et un nom propre.")
 	end)
-	big(reg, function() return not mine() and "Écrire mon nom : " .. F.RankName(viewed, 1) or nil end, RED, function() ask(reg, "join", viewed) end)
+	big(reg, function()
+		if mine() then return nil end
+		local s = ctx.state()
+		local q = s.Quests
+		if not q or not Config.Entries[viewed] or q.Passe[viewed] or (s.Arts or {})[viewed] then return "Écrire mon nom : " .. F.RankName(viewed, 1) end
+		local e = q.Entree
+		if not e or e.Id ~= viewed then return "Demander l'épreuve d'entrée" end
+		local step = Config.Entries[viewed][e.Step]
+		return step and step.Do == "Donner" and "Donner : " .. Config.CostText(step.Give) or step and "Épreuve en cours : " .. step.Text or "Écrire mon nom : " .. F.RankName(viewed, 1)
+	end, RED, function() ask(reg, "join", viewed) end)
 	big(reg, function() local f = mine() return f and f.Id == viewed and "Toucher ma solde du jour   (+" .. F.Wage[f.Rank] .. " or)" or nil end, OFF, function() ask(reg, "wage") end)
 	big(reg, function() local f = mine() return f and f.Id == viewed and "Appeler mes hommes" .. (f.Rank < 4 and "   (au rang de " .. F.RankName(f.Id, 4) .. ")" or "") or nil end, OFF, function() ask(reg, "call") end)
 	big(reg, function() return (mine() and mine().Id == viewed or ctx.state().Sect) and "Disciples directs et affiliation" or nil end, OFF, function() fx.lignee(viewed) end)
@@ -281,7 +290,7 @@ return function(ctx)
 		local band = make("Frame", { Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(1, -20, 1, -20), BackgroundColor3 = house.Color:Lerp(Color3.fromRGB(30, 20, 16), 0.6), BorderSizePixel = 0, ZIndex = 6 }, card)
 		round(band, 10)
 		label({ Position = UDim2.new(0, 0, 0, 12), Size = UDim2.new(1, 0, 0, 84), Text = Config.EmblemImage(d.Id) and "" or house.Glyph, TextSize = 70, TextColor3 = GOLD, TextXAlignment = MID, ZIndex = 7 }, band)
-		if Config.EmblemImage(d.Id) then make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.new(0, 84, 0, 84), BackgroundTransparency = 1, Image = Config.EmblemImage(d.Id), ScaleType = Enum.ScaleType.Fit, ZIndex = 7 }, band) end
+		if Config.EmblemImage(d.Id) then make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.new(0, 84, 0, 84), BackgroundTransparency = 1, Image = Config.EmblemImage(d.Id), ScaleType = Enum.ScaleType.Fit, ZIndex = 7 }, band)) end
 		label({ Position = UDim2.new(0, 6, 0, 104), Size = UDim2.new(1, -12, 0, 36), Text = house.Name, TextSize = 14, TextWrapped = true, TextXAlignment = MID, ZIndex = 7 }, band)
 		label({ Position = UDim2.new(0, 6, 0, 144), Size = UDim2.new(1, -12, 0, 24), Text = F.RankName(d.Id, d.Rank), TextSize = 16, TextColor3 = GOLD, TextXAlignment = MID, ZIndex = 7 }, band)
 		label({ Position = UDim2.new(0, 6, 0, 176), Size = UDim2.new(1, -12, 0, 22), Text = player.DisplayName, TextSize = 14, Font = Enum.Font.Gotham, TextXAlignment = MID, ZIndex = 7 }, band)

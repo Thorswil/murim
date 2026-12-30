@@ -593,6 +593,10 @@ for _, m in ipairs({
 @@QIECRAN@@]==] },
 	{ "SecretsEcran", [==[
 @@SECRETSECRAN@@]==] },
+	{ "JournalEcran", [==[
+@@JOURNALECRAN@@]==] },
+	{ "Qualite", [==[
+@@QUALITE@@]==] },
 	{ "ConfortEcran", [==[
 @@CONFORTECRAN@@]==] },
 	{ "EveilEcran", [==[
@@ -646,6 +650,8 @@ for _, m in ipairs({
 @@MANUSCRITS@@]==] },
 	{ "Confort", [==[
 @@CONFORT@@]==] },
+	{ "Journal", [==[
+@@JOURNAL@@]==] },
 	{ "Eveil", [==[
 @@EVEIL@@]==] },
 	{ "Lignee", [==[
@@ -671,6 +677,8 @@ for _, m in ipairs({
 @@ECRANAFFICHAGE@@]==] },
 	{ "Commandes", [==[
 @@ECRANCOMMANDES@@]==] },
+	{ "Tactile", [==[
+@@ECRANTACTILE@@]==] },
 	{ "Menus", [==[
 @@ECRANMENUS@@]==] },
 	{ "Atelier", [==[
@@ -703,5 +711,5 @@ for _, m in ipairs({
 end
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v35b")
-print("Arène murim v35b installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v36")
+print("Arène murim v36 installée ! Appuie sur Play.")

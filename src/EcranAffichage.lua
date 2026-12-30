@@ -50,7 +50,7 @@ end
 
 -- Objectif du tuto, puis identité une fois né
 local goalBox = label({
-	Size = UDim2.new(0, 330, 0, 44), Position = UDim2.new(0, 0, 0, 120), BackgroundTransparency = 0.2, BackgroundColor3 = INK, TextSize = 14, Text = "", Visible = false,
+	Size = UDim2.new(0, 330, 0, 48), Position = UDim2.new(0, 0, 0, 118), BackgroundTransparency = 0.2, BackgroundColor3 = INK, TextSize = 14, Text = "", Visible = false,
 	TextXAlignment = Enum.TextXAlignment.Center,
 }, hud)
 round(goalBox, 6)
@@ -109,14 +109,15 @@ local function drawGoal()
 	local goal = Config.Tuto[n or 0]
 	goalBox.Visible = n ~= nil and (n > 0 or state.Mission ~= nil) -- identité et talent sont dans « Mon personnage »
 	goalBox.TextColor3 = n == 0 and PAPER or Color3.fromRGB(255, 215, 110)
+	goalBox.TextSize = n == 0 and 12 or 14
 	if goal then
 		goalBox.Text = "Tuto " .. n .. " / " .. #Config.Tuto .. " : " .. keyed(goal.Text) .. (goal.Need > 1 and "   " .. (player:GetAttribute("TutoN") or 0) .. " / " .. goal.Need or "")
 	elseif n and n > 0 then
 		goalBox.Text = "Tuto fini : franchis la Porte du murim, dans la cour du dojo"
 	elseif state.Birth then
-		local m = state.Mission
-		local info = m and Config.Missions[m.Id]
-		goalBox.Text = info and "Mission : " .. info.Name .. (info.Give and "" or "   " .. m.N .. " / " .. info.Need) or ""
+		local q = Config.QuestTracked(state)
+		goalBox.Visible = q ~= nil
+		goalBox.Text = q and q.Name .. (q.Need > 1 and not q.Done and "   " .. q.N .. " / " .. q.Need or "") .. "\n" .. keyed(q.Text) or ""
 	end
 	-- Le voile de la porte s'allume quand on peut la franchir
 	local gate = arena:FindFirstChild("PorteMurim")
@@ -189,6 +190,11 @@ local tellBox = label({
 round(tellBox, 8)
 make("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }, tellBox)
 make("UISizeConstraint", { MaxSize = Vector2.new(620, 90) }, tellBox)
+S.onSize(function(small)
+	tellBox.Position = UDim2.new(0.5, 0, 0, small and 112 or 196)
+	tellBox.TextSize = small and 14 or 18
+	techList.Position = UDim2.new(1, -14, 0, small and 104 or 204)
+end)
 local tellId = 0
 local function tell(text)
 	tellId += 1
@@ -208,7 +214,7 @@ local helpOn = false
 local function showHelp(on)
 	helpOn = on
 	techList.Visible = on
-	help.Visible = on and not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+	help.Visible = on and not S.onTouch()
 	help.Text = keyed("[L] : légère   ·   [H] : lourde   ·   [P] : parade   ·   [Esquive] : esquive   ·   [Cible] : verrouiller   ·   [Leger] maintenu : pas léger   ·   [Mediter] : méditer   ·   [Epee] [Poing] [Lance] : arme\n[Perso] : mon personnage   ·   [Atelier] : techniques   ·   [Secte] : secte   ·   [QG] : QG   ·   Espace contre un mur : grimper   ·   [Aide] : cacher")
 end
 local function redrawHelp() if helpOn then showHelp(true) end end

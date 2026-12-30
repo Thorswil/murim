@@ -372,7 +372,7 @@ do
 					local image = domain and not place.Hidden and Config.EmblemImage(domain.Id)
 					if image then
 						glyph.Text = ""
-						make("ImageLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 34 }, mark)
+						make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, make("ImageLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 34 }, mark))
 					end
 				end
 			end
@@ -440,13 +440,17 @@ do
 	label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.008, 0), Size = UDim2.new(0.5, 0, 0.034, 0), Text = "Carte du Murim", TextScaled = true, TextColor3 = INK, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 36 }, frame)
 	local band = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.new(1, 0, 0.036, 0), BackgroundColor3 = PARCH, BorderSizePixel = 0, ZIndex = 35 }, frame)
 	info = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0.96, 0, 0.72, 0), Text = LEGEND, TextScaled = true, TextColor3 = BROWN, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 36 }, band)
+	local Confort = require(folder:WaitForChild("ConfortEcran"))
 	local painted = false
 	home = dot(frame, 0, 0, 0.022, Color3.fromRGB(70, 170, 95), 35)
 	home.Rotation = 45
+	local goal = dot(frame, 0, 0, 0.024, Color3.fromRGB(255, 205, 80), 36) -- la quête suivie
+	goal.Name, goal.Rotation, goal.Visible = "RepereQuete", 45, false
+	stroke(goal, INK, 2)
 	arrow = label({ AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0.05, 0, 0.05, 0), Text = "▲", TextScaled = true, TextColor3 = RED, TextStrokeColor3 = PAPER, TextStrokeTransparency = 0, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 36 }, frame)
 	local function showMap(on)
 		if on and (flag.panel or flag.placing) then return end
-		frame.Visible = on
+		frame.Visible, flag.map = on, on
 		if not on then return end
 		if not painted then
 			painted = true
@@ -471,6 +475,12 @@ do
 				arrow.Rotation = math.deg(math.atan2(look.X, -look.Z))
 				local land = state.Land
 				home.Visible = type(land) == "table" and s.Test(land.X) or false
+				local q = Confort.Goal
+				goal.Visible = q ~= nil and s.Test(q.X)
+				if goal.Visible then
+					local gx, gy = s.At(q.X, q.Z)
+					goal.Position = UDim2.new(gx, 0, gy, 0)
+				end
 				if home.Visible then
 					local hx, hy = s.At(land.X, land.Z)
 					home.Position = UDim2.new(hx, 0, hy, 0)
@@ -481,7 +491,7 @@ do
 	-- La mini-carte et le brouillard : module ConfortEcran
 	require(folder:WaitForChild("ConfortEcran")).Map({ fx = fx, make = make, label = label, stroke = stroke, gui = gui, player = player, myRoot = myRoot, sheets = sheets, frame = frame, middle = MIDDLE, half = HALF, state = function() return state end, open = function() ACTIONS.Carte() end })
 	-- Sur téléphone : un doigt sur la carte la referme
-	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+	if UserInputService.TouchEnabled then
 		frame.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch then showMap(false) end end)
 	end
 end

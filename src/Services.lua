@@ -143,8 +143,9 @@ return function(S)
 	-- Services de Luoyang et missions
 	function site.mission(player, id)
 		local p = profiles[player]
+		if p and p.loaded and town.journal then town.journal.event(player, p, id) end
 		local mission = p and p.mission and Config.Missions[p.mission.Id]
-		if not mission or mission.Id ~= id or p.mission.N >= mission.Need then return end
+		if not mission or (mission.On or mission.Id) ~= id or p.mission.N >= mission.Need then return end
 		p.mission.N += 1
 		p.dirty = true
 		tell(player, mission.Name .. " : " .. p.mission.N .. " / " .. mission.Need .. (p.mission.N >= mission.Need and ". Va chercher ta récompense à l'Alliance !" or ""))
@@ -162,6 +163,7 @@ return function(S)
 				return false, "Ce n'est pas encore fait."
 			end
 			p.mission = nil
+			p.quests.Faits += 1
 			local neat = p.town.Outfit and Config.WearText(p.town.Owned[p.town.Outfit]) == "propre" and Config.NeatRep or 0
 			p.rep += mission.Rep + neat
 			addRes(player, "Or", mission.Gold)
@@ -176,7 +178,10 @@ return function(S)
 		end
 		if not whole(id, 1, #Config.Missions) then return false, "Mission inconnue." end
 		if p.mission then return false, "Finis d'abord ta mission en cours." end
-		p.mission = { Id = id, N = 0 }
+		local wish = Config.Missions[id]
+		if p.rep < (wish.Fame or 0) then return false, "« Pas pour un débutant. » Il faut " .. wish.Fame .. " de réputation." end
+		p.mission = { Id = id, N = 0, Until = wish.Time and os.time() + wish.Time * 60 or nil }
+		p.quests.Suivi = "Contrat"
 		saveSoon(p)
 		sendState(player)
 		return true, Config.Missions[id].Text
@@ -249,6 +254,7 @@ return function(S)
 					end
 					local mission = p.mission and Config.Missions[p.mission.Id]
 					if mission and mission.X and p.mission.N == 0 and flat(e.root.Position, Vector3.new(mission.X, 0, mission.Z)) < 60 then
+						p.mission.Until = nil -- arrivé : le temps ne compte plus
 						site.mission(player, mission.Id)
 					end
 				end

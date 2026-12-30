@@ -21,7 +21,7 @@ local pl=node("Player") local PLS={GetPlayers=function() return {pl} end} local 
 local game={GetService=function(_,n) return ({TweenService={Create=function(_,o,i,g) assert(o and g) return {Play=function() end} end},RunService={Heartbeat={Connect=function(_,f) beat=f end}},Workspace=WS,Players=PLS,CollectionService={GetTagged=function(_,t) return tags[t] end},Debris=Debris,UserInputService={TouchEnabled=touch,KeyboardEnabled=not touch}})[n] end}
 local Config=(function() '''+cfg()+r'''
 end)()
-local Q=(function() local script={Parent={WaitForChild=function() return 1 end}} local require=function() return Config end '''+rd('QiEcran.lua')+r'''
+local Q=(function() local script={Parent={WaitForChild=function(_,n) return n end}} local require=function(n) return n=="Qualite" and {Low=TOUCH} or Config end '''+rd('QiEcran.lua')+r'''
 end)()
 local function make(c,p,par) return node(c,p,par) end local folder=make("Folder",{Name="MurimEffets"},WS)
 local function fxPart(p) return make("Part",p,folder) end local function fade(p,s) assert(s>0) Debris:AddItem(p,s) end local arcs=0

@@ -223,8 +223,11 @@ function People.Crest(part, glyph, image)
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.MaxDistance = "Embleme", Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(100, 100), 1, 90
 	if image then
+		part.Transparency, part.CastShadow = 1, false -- pas de carré de tissu derrière un emblème rond
 		local pic = Instance.new("ImageLabel")
 		pic.Size, pic.BackgroundTransparency, pic.Image, pic.ScaleType = UDim2.new(0, 100, 0, 100), 1, image, Enum.ScaleType.Fit
+		local mask = Instance.new("UICorner")
+		mask.CornerRadius, mask.Parent = UDim.new(0.5, 0), pic
 		pic.Parent, g.Parent = g, part
 		return g
 	end
