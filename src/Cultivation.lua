@@ -23,7 +23,7 @@ C.Realms = {
 	{ Name = "Pic", Sub = "Maître", Xp = { 3200, 4300, 5600 }, Hp = 95, Qi = 130, Regen = 1.75, Force = 1.15, Color = Color3.fromRGB(170, 110, 240),
 		Text = "On se tait quand tu entres.", Gifts = { { "Coups chargés de Qi : +15 % de dégâts", true }, { "Épée de Qi (Ganggi)", false }, { "Marcher sur l'eau et les murs", false }, { "Sens du Qi étendu", false } } },
 	{ Name = "Transcendant", Sub = "Porte des Trois Fleurs", Xp = { 7500, 9500, 12000 }, Hp = 140, Qi = 200, Regen = 2.1, Force = 1.2, Color = Color3.fromRGB(240, 150, 200),
-		Text = "Trois fleurs s'ouvrent au-dessus de ta tête. Le ciel et toi respirez ensemble.", Gifts = { { "Force de la Nature : le souffle revient deux fois plus vite dehors", true }, { "Lames de Qi projetées", false }, { "Épées volantes", false }, { "Marcher dans les airs", false } } },
+		Text = "Trois fleurs s'ouvrent au-dessus de ta tête. Le ciel et toi respirez ensemble.", Gifts = { { "Force de la Nature : le souffle revient deux fois plus vite dehors", true }, { "Lames de Qi projetées", false }, { "Vol sur l'épée : le contrôle de l'épée te porte", true }, { "Pas du vide : marcher dans l'air", true } } },
 	{ Name = "Vie et Mort", Sub = "Divin", Xp = { 15000, 20000, 26000 }, Hp = 200, Qi = 300, Regen = 2.5, Force = 1.25, Color = Color3.fromRGB(255, 214, 110),
 		Text = "Il n'y a plus d'épée. Il n'y a plus de main. Il y a l'intention.", Gifts = { { "Coups chargés de Qi : +25 % de dégâts", true }, { "Domaine de l'épée", false }, { "Corps de Diamant", false }, { "Lame Sans Forme", false } } },
 }
@@ -233,9 +233,28 @@ end
 ------------------------------------------------------------------
 C.SpotQi = { Sources = 2, Ginkgo = 2.2, Bambous = 1.4, Pics = 1.5 }
 C.DomainQi = 1.25
+-- Yin et Yang : le souffle d'une maison a son heure. La nuit est courte, son bonus est plus fort. Sans penchant : un peu à toute heure.
+C.Pole = {
+	Shaolin = "Yang", Peng = "Yang", Namgung = "Yang", Culte = "Yang", Demon = "Yang", Kongtong = "Yang", Soleil = "Yang", Bete = "Yang", ForetVerte = "Yang", Qingcheng = "Yang",
+	Tang = "Yin", Murong = "Yin", Kunlun = "Yin", Emei = "Yin", Glace = "Yin", Sang = "Yin", HallMort = "Yin", CoursDeau = "Yin", Hao = "Yin",
+}
+C.TideGain = { Yin = 1.5, Yang = 1.15, None = 1.1 }
+-- place : penchant du lieu. Renvoie le multiplicateur et le pôle de l'heure.
+function C.Tide(c, place, night)
+	local pole = night and "Yin" or "Yang"
+	local mine, m = C.Pole[c.Neigong or ""], 1
+	if mine == pole then m *= C.TideGain[pole] elseif not mine then m *= C.TideGain.None end
+	if place == pole then m *= C.TideGain[pole] elseif place == "Deux" then m *= C.TideGain.Yang end
+	return math.floor(m * 100 + 0.5) / 100, pole
+end
+C.NightStealth = 0.75 -- la nuit, on se cache comme si l'on avait presque un royaume de plus
 function C.Zone(pos)
-	local best, name = 1, nil
-	local function offer(mult, text) if mult > best then best, name = mult, text end end
+	local best, name, pole = 1, nil, nil
+	local function offer(mult, text, kind) if mult > best then best, name, pole = mult, text, kind end end
+	-- Chutes, falaises et grottes de Qi : il faut être assis au bon endroit
+	for _, h in ipairs(Config.Havens) do
+		if math.abs(pos.Y - h.At.Y) < h.High and (pos.X - h.At.X) ^ 2 + (pos.Z - h.At.Z) ^ 2 < h.R ^ 2 then offer(h.Qi, h.Name, h.Pole) end
+	end
 	local x, z = pos.X - Config.Plains.X, pos.Z
 	for _, s in ipairs(Config.Spots) do
 		local k = C.SpotQi[s.Kind]
@@ -252,17 +271,17 @@ function C.Zone(pos)
 	for _, d in ipairs(Config.Domains) do
 		if (x - d.X) ^ 2 + (z - d.Z) ^ 2 < d.R ^ 2 then offer(C.DomainQi, d.Name) end
 	end
-	return name, math.floor(best * 100 + 0.5) / 100
+	return name, math.floor(best * 100 + 0.5) / 100, pole
 end
 
 ------------------------------------------------------------------
 -- Vitesse de cultivation, en XP par seconde de méditation
--- o : { Talent = 1.15, Hall = 0 à 3, Zone = 2, Crane = true, Epiphany = true }
+-- o : { Talent = 1.15, Hall = 0 à 3, Zone = 2, Tide = 1.5, Crane = true, Epiphany = true }
 ------------------------------------------------------------------
 C.Hall = { [0] = 1, 1.25, 1.5, 2 } -- niveau de la salle de méditation du QG
 C.CraneGain, C.EpiphanyGain, C.EpiphanyTime = 1.15, 5, 60
 function C.Rate(c, o)
-	local r = (o.Talent or 1) * (C.Hall[o.Hall or 0] or 1) * (o.Zone or 1) * C.NeigongFx(c, "Speed", 1)
+	local r = (o.Talent or 1) * (C.Hall[o.Hall or 0] or 1) * (o.Zone or 1) * (o.Tide or 1) * C.NeigongFx(c, "Speed", 1)
 	if o.Crane then r *= C.CraneGain end
 	if o.Epiphany then r *= C.EpiphanyGain end
 	if c.Injury >= C.InjuryBad then r *= 0.5 end
@@ -307,11 +326,11 @@ function C.PillPower(toxicity) return toxicity >= C.ToxicPoison and 0 or toxicit
 C.SectSense = { Kunlun = 0.5, Zhuge = 0.5, HallMort = 0.5, Mendiants = 0.3, Bete = 0.5, Hao = 0.5 } -- bonus de secte
 C.StealthPower = 2
 function C.Detection(c, sect) return c.Realm + (c.Stage - 1) / 3 + c.Perception * 0.25 + (sect and C.SectSense[sect] or 0) end
-function C.Stealth(c)
+function C.Stealth(c, night)
 	local mask = (c.MaskedRealm and c.MaskedRealm < c.Realm) and (c.Realm - c.MaskedRealm) * 0.5 or 0
-	return c.Realm + (c.Stage - 1) / 3 + c.Tortoise * 0.25 + (c.StealthActive and C.StealthPower or 0) + mask
+	return c.Realm + (c.Stage - 1) / 3 + c.Tortoise * 0.25 + (c.StealthActive and C.StealthPower or 0) + mask + (night and C.NightStealth or 0)
 end
-function C.Senses(a, sectA, b) return C.Detection(a, sectA) > C.Stealth(b) end
+function C.Senses(a, sectA, b, night) return C.Detection(a, sectA) > C.Stealth(b, night) end
 -- Ce que a comprend de b : { Kind, Text, Realm, Masked }
 function C.Gauge(a, b)
 	local gap = a.Realm - b.Realm

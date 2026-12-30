@@ -45,6 +45,7 @@ return function(ctx)
 			local parts = {}
 			if live.Peak then table.insert(parts, "Au bord de la percée") elseif live.Rate then table.insert(parts, math.floor(live.Xp) .. " / " .. need .. "   (+" .. num(live.Rate) .. " par seconde)") end
 			if live.Zone and sitting then table.insert(parts, live.Zone .. " ×" .. num(live.Mult)) end
+			if sitting and (live.Tide or 1) > 1 then table.insert(parts, (live.Pole == "Yin" and "Yin de la nuit ×" or "Yang du jour ×") .. (string.gsub(string.format("%.2f", live.Tide), "%.", ","))) end
 			if sick ~= "" then table.insert(parts, sick) end
 			under.Text = table.concat(parts, "   ·   ")
 		end

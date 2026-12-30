@@ -999,6 +999,7 @@ do
 	}
 	require(folder:WaitForChild("OmbresEcran"))(screen)
 	require(folder:WaitForChild("LigneeEcran"))(screen)
+	require(folder:WaitForChild("EveilEcran")).Panels(screen)
 	require(folder:WaitForChild("VoieEcran"))(screen)
 	require(folder:WaitForChild("QiEcran")).Panels(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")
@@ -1650,6 +1651,10 @@ require(folder:WaitForChild("Duel")).Start({
 	fighters = fighters, myRoot = myRoot, ringed = ringed, tell = tell, face = faceNearest,
 	busy = function(model) return holds[model] ~= nil or (sitting[model] or 0) > 0 end, closed = function() return panelOpen or placing ~= nil and placing ~= false end,
 }, duel)
+require(folder:WaitForChild("EveilEcran")).Effects({
+	fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, fxFolder = fxFolder, player = player, posing = posing, relax = relax, applyPose = applyPose, fighters = fighters, myRoot = myRoot,
+	state = function() return state end, send = function(...) actionEvent:FireServer(...) end, closed = function() return panelOpen or placing ~= nil and placing ~= false end,
+})
 -- Le Qi arrive en privé. Posé ici, l'attribut reste sur cet écran : ni le serveur ni les autres ne le voient.
 function fx.qi(q, max)
 	player:SetAttribute("Qi", q)
@@ -1892,7 +1897,7 @@ do
 		root.AssemblyLinearVelocity = push or Vector3.zero
 	end
 
-	local function barred() return panelOpen or placing or stunned() or player:GetAttribute("Medite") or (player:GetAttribute("Prison") or 0) > 0 end
+	local function barred() return panelOpen or placing or stunned() or player:GetAttribute("Medite") or (player:GetAttribute("Prison") or 0) > 0 or player.Character ~= nil and player.Character:GetAttribute("Vol") == "Epee" end
 	local function ignore()
 		local ignored = { fighters }
 		for _, p in ipairs(Players:GetPlayers()) do if p.Character then table.insert(ignored, p.Character) end end

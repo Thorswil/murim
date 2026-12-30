@@ -87,7 +87,7 @@ return function(ctx)
 		local w, right = quarters.shop(player, "Alchimie")
 		if not w then return false, "Le chaudron est trop loin." end
 		if not right then return false, "L'alchimiste te barre la route : il faut une plaque ou un laissez-passer." end
-		if p.brew or p.trial or e.forging or p.jail then return false, "Pas maintenant." end
+		if p.brew or p.trial or p.lift or e.forging or p.jail then return false, "Pas maintenant." end
 		if now() < (e.fought or 0) + 5 then return false, "Tu sors d'un combat : reprends ton souffle d'abord." end
 		if p.town.Pills[id] >= Config.MaxPills then return false, "Ta bourse à pilules est pleine." end
 		if not ctx.pay(player, price(id)) then return false, "Il te faut " .. Config.CostText(price(id)) .. "." end

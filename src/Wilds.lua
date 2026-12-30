@@ -126,9 +126,114 @@ do
 		k.pavilion(0, 0, 0, 13)
 		for i = -5, 5 do if i ~= 0 then k.lantern(i % 2 == 0 and 7 or -7, 0, i * 24) end end
 	end
+	-- La stèle où dort une technique secrète
+	local function stele(k, s)
+		for i, h in ipairs(Config.Havens) do
+			if h.Name == s.Name then
+				k.put(5, 1.2, 3.4, h.Stele * CF(0, 0.6, 0), STONE, M.Slate)
+				k.egg(5, 2.4, 1.8, h.Stele * CF(0, 8.6, 0), rgb(92, 90, 96), M.Slate)
+				local m = Build.model(arena, "Stele" .. i, true)
+				local slab = part(V3(3.8, 7.6, 1), h.Stele * CF(0, 4.9, 0), rgb(92, 90, 96), M.Slate, { Name = "Table" }, m)
+				Build.write(slab, "秘", Enum.NormalId.Front, Color3.fromRGB(230, 190, 110))
+				Build.prompt(slab, "Lire", "Stèle ancienne", 2.5, 11)
+			end
+		end
+	end
+	local ROCK, WET = rgb(124, 120, 116), rgb(92, 92, 96)
+	-- Une paroi, un voile d'eau, un bassin, et une pierre plate juste sous la chute
+	function draw.Cascade(k, s)
+		k.box(66, 46, 18, 0, -1, 49, ROCK, M.Rock) k.box(40, 14, 14, 0, 45, 51, ROCK, M.Rock)
+		for i = 0, 15 do
+			local x = -36 + i % 8 * 10.3
+			if math.abs(x) > 9 or i > 7 then k.egg(17 + i % 3 * 3, 22 + i % 4 * 5, 13, k.At(x, i < 8 and 8 + i % 3 * 4 or 33 + i % 3 * 5, i < 8 and 40 or 42) * rad(0, 0, i * 13 % 17 - 8), i % 2 == 0 and ROCK or WET, M.Rock) end
+		end
+		for _, x in ipairs({ -28, -15, 15, 28 }) do k.tree("Pin", x, math.abs(x) > 20 and 44 or 58, 51, 1.1) end
+		local BLUE, FOAM = rgb(150, 206, 222), rgb(236, 246, 250)
+		k.box(15, 61, 1, 0, 1, 34, BLUE, M.Glass, 0, { CanCollide = false, CanQuery = false, Transparency = 0.35, CastShadow = false }):AddTag("Cascade")
+		for i = -2, 2 do k.box(1.1, 60, 0.4, i * 2.9 + (i % 2) * 0.6, 1.4, 33.4, FOAM, M.SmoothPlastic, 0, { CanCollide = false, CanQuery = false, Transparency = 0.45, CastShadow = false }) end
+		k.disc(1.4, 25, 0, -0.5, 19, rgb(116, 110, 104), M.Rock) k.disc(0.4, 22.5, 0, 0.75, 19, rgb(86, 156, 176), M.Glass)
+		k.disc(0.3, 9, 0, 1, 31, FOAM, M.SmoothPlastic).Transparency = 0.5
+		for i = 0, 17 do local a = i / 18 * 6.28 if math.sin(a) > -0.94 then k.egg(5 + i % 3, 3.4, 4.6, k.At(math.cos(a) * 24, 0.8, 19 + math.sin(a) * 24), i % 2 == 0 and ROCK or WET, M.Rock) end end
+		k.disc(1.6, 4.6, 0, 0.4, 27, rgb(150, 146, 140), M.Slate)
+		for i = 0, 3 do k.disc(1.5, 2, i % 2 * 1.6 - 0.8, 0.2, 1 + i * 5.4, rgb(150, 146, 140), M.Slate) end
+		k.pavilion(30, 0, -12, 13)
+		for i = 0, 9 do local a = 2.6 + i * 0.42 k.tree(i % 3 == 0 and "Saule" or "Pin", math.cos(a) * 56, 0, math.sin(a) * 52, 1.3) end
+		for i = -1, 1, 2 do k.lantern(i * 8, 0, -26) end
+		stele(k, s)
+	end
+	-- Trois rochers en escalier de géant : on grimpe, ou l'on saute
+	function draw.Falaise(k, s)
+		local function mesa(x, z, h, r)
+			k.spike(x, z, h - 4, r)
+			k.disc(6, r - 1, x, h - 5.4, z, ROCK, M.Rock) k.disc(0.4, r - 2, x, h + 0.3, z, rgb(120, 150, 92), M.Grass)
+		end
+		mesa(0, 18, 62, 16) mesa(-32, 0, 20, 9) mesa(-34, 32, 42, 9)
+		k.disc(0.5, 5, 0, 62.6, 14, rgb(170, 162, 150), M.Marble) k.disc(0.6, 3.6, 0, 62.6, 14, rgb(226, 178, 92), M.Marble)
+		k.tree("Pin", 8, 62.6, 27, 1.5) k.tree("Pin", -34, 42.5, 36, 0.9)
+		k.lantern(9, 62.6, 9)
+		k.pavilion(28, 0, -20, 12)
+		for i = 0, 9 do local a = 3 + i * 0.42 k.tree("Pin", math.cos(a) * 58, 0, math.sin(a) * 52, 1.4) end
+		for i = 0, 6 do k.egg(6 + i % 3 * 2, 5, 6, k.At(-46 + i * 15, 1, -8 - i % 2 * 9), i % 2 == 0 and ROCK or WET, M.Rock) end
+		stele(k, s)
+	end
+	-- Un dôme de roche où le Qi a poussé en cristaux
+	function draw.Grotte(k, s)
+		local gem = s.X > 0 and { rgb(120, 230, 210), rgb(90, 190, 220) } or { rgb(200, 150, 255), rgb(150, 110, 240) }
+		k.disc(0.8, 33, 0, -0.1, 8, rgb(104, 98, 98), M.Slate)
+		for i = 0, 11 do
+			local a = math.rad(i * 30)
+			local x, z = math.sin(a) * 30, 8 - math.cos(a) * 30
+			if i ~= 0 then
+				k.box(17, 23, 7, x, 0, z, ROCK, M.Rock, -i * 30)
+				k.egg(20, 24 + i % 3 * 5, 13, k.At(math.sin(a) * 34, 7, 8 - math.cos(a) * 34) * rad(0, -i * 30, i % 2 * 8 - 4), i % 2 == 0 and ROCK or WET, M.Rock)
+				if i % 2 == 0 then k.egg(5, 9, 5, k.At(math.sin(a) * 25, 2, 8 - math.cos(a) * 25), WET, M.Slate) end
+			end
+			k.egg(2, 5 + i % 4 * 2, 2, k.At(math.sin(a * 1.7) * 17, 21, 8 + math.cos(a * 2.3) * 16), WET, M.Slate, Q)
+		end
+		k.box(17, 9, 7, 0, 14, -22, ROCK, M.Rock) k.disc(7, 34, 0, 22, 8, ROCK, M.Rock) k.egg(60, 22, 58, k.At(0, 27, 8), ROCK, M.Rock) k.egg(48, 14, 44, k.At(2, 34, 10), rgb(104, 128, 72), M.Grass)
+		k.disc(0.7, 7, 0, 0.6, 8, rgb(150, 142, 140), M.Marble) k.disc(0.1, 6.2, 0, 1.26, 8, gem[2], M.Neon, 0) k.disc(0.2, 5.7, 0, 1.26, 8, rgb(196, 186, 184), M.Marble)
+		for i = 0, 9 do
+			local a = i / 10 * 6.28 + 0.3
+			local x, z = math.sin(a) * 20, 8 - math.cos(a) * 20
+			if math.abs(x) > 6 or z > 0 then
+				local c = k.put(1.4, 5 + i % 3 * 2.4, 1.4, k.At(x, 2.4, z) * rad(i * 47 % 30 - 15, i * 40, i * 31 % 30 - 15), i % 2 == 0 and gem[1] or rgb(236, 230, 255), M.Neon, Q)
+				if i % 4 == 0 then k.glow(c, gem[2], 30, 0.55) end
+			end
+		end
+		for i = -1, 1, 2 do k.lantern(i * 12, 0, -34) end
+		for i = 0, 11 do local a = i * 0.5 + 2.4 k.tree(i % 3 == 0 and "Erable" or "Pin", math.cos(a) * 58, 0, 6 + math.sin(a) * 54, 1.3) end
+		stele(k, s)
+	end
+	-- La cour où l'on forge le corps : mannequins, haltères de pierre, bains d'herbes sous un toit
+	function draw.Corps(k, s)
+		k.box(92, 0.5, 60, 0, -0.1, -8, rgb(176, 166, 148), M.Cobblestone)
+		k.hall(0, 0, 40, 0, 56, 22, { H = 12, Sign = "Corps de Fer", Inside = function() end })
+		for i = 0, 7 do Build.dummy(fighters, k.At(8 + i % 4 * 9, 0.4, -16 + math.floor(i / 4) * 14), "Mannequin", false) end
+		for i, l in ipairs(Config.Yard.Lifts) do
+			local w = Config.Weights[l.Weight]
+			local m = Build.model(arena, "Haltere" .. i, true)
+			part(V3(9, 0.5, 6), l.CF * CF(0, 0.2, 0), rgb(120, 112, 104), M.Slate, nil, m)
+			local bar = part(V3(5.4, 0.45, 0.45), l.CF * CF(0, w.Size / 2 + 0.5, -1.6), DARK, M.Wood, { Name = "Table" }, m)
+			for _, q in ipairs({ -1, 1 }) do cylinder(1.1, w.Size / 2, l.CF * CF(q * 2.7, w.Size / 2 + 0.5, -1.6) * rad(0, 0, 90), rgb(134, 128, 120), M.Rock, m) end
+			Build.prompt(bar, "Soulever", w.Name, 0, 9)
+		end
+		for i = 0, 2 do k.rack(k.At(-20 + i * 14, 0.4, 14, 180)) end
+		for i = -1, 1, 2 do k.lantern(i * 44, 0, -34) k.tree("Pin", i * 52, 0, 10, 1.4) k.tree("Erable", i * 50, 0, -22, 1.3) end
+		for i = 0, 3 do k.box(0.5, 9, 0.5, -45 + i * 30, 0, -39, DARK, M.Wood) k.box(0.2, 5, 2.6, -45 + i * 30, 4, -37.6, RED, M.Fabric, 0, Q) end
+	end
 
 	for _, s in ipairs(Config.Spots) do
 		draw[s.Kind](Kit.new("Lieu", CF(P.X + s.X, s.Y + 0.2, s.Z) * CFrame.Angles(0, math.rad(s.Turn or 0), 0), PAL), s)
+	end
+
+	-- Les cuves d'herbes, dans la cour du corps et aux Sources de la Grue
+	for i, at in ipairs(Config.Yard.Baths) do
+		local m = Build.model(arena, "Bain" .. i, true)
+		cylinder(2.6, 3.4, at * CF(0, 1.3, 0), rgb(116, 78, 50), M.WoodPlanks, m) cylinder(0.3, 3.55, at * CF(0, 2.1, 0), rgb(70, 62, 54), M.Metal, m)
+		local water = cylinder(0.2, 3.05, at * CF(0, 2.66, 0), rgb(84, 120, 62), M.Glass, m)
+		water.Name = "Table"
+		water:AddTag("Encens")
+		Build.prompt(water, "Se plonger", "Bain d'herbes", 0, 10)
 	end
 
 	-- Bords de route : tous les cent pas, quelque chose à voir

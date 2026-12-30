@@ -42,7 +42,16 @@ do
 		{ Kind = "Hameau", Name = "Hameau de la Brume", Sub = "On y ferme sa porte la nuit", X = -870, Z = 2130, Y = 16, R = 120, Turn = 180 },
 		{ Kind = "Hameau", Name = "Port de la Mer du Sud", Sub = "Le poisson ment moins que les hommes", X = 1000, Z = 2600, Y = 8, R = 120, Turn = 180 },
 		{ Kind = "Hameau", Name = "Oasis de Turfan", Sub = "La route de la soie boit ici", X = -2150, Z = -1340, Y = 32, R = 120 },
+		-- Lieux spirituels et cour du corps : ils regardent Luoyang. Arcane : la technique gravée sur leur stèle
+		{ Kind = "Cascade", Name = "Cascade du Dragon d'argent", Sub = "La lune s'y baigne", X = -1050, Z = -750, Y = 32, R = 70, Arcane = "Tonnerre" },
+		{ Kind = "Cascade", Name = "Chute des Neuf Brumes", Sub = "On y compte jusqu'à huit", X = -2475, Z = 425, Y = 104, R = 70, Arcane = "Brumes" },
+		{ Kind = "Falaise", Name = "Falaise de l'Aube", Sub = "Le soleil y monte avant toi", X = -350, Z = -1950, Y = 28, R = 70, Arcane = "Ciel" },
+		{ Kind = "Falaise", Name = "Rocher du Corbeau d'or", Sub = "Pas d'escalier. C'est voulu.", X = 1450, Z = -1250, Y = 8, R = 70, Arcane = "Sang" },
+		{ Kind = "Grotte", Name = "Grotte du Souffle ancien", Sub = "Quelqu'un y respire encore", X = 950, Z = 2050, Y = 12, R = 70, Arcane = "Meridiens" },
+		{ Kind = "Grotte", Name = "Grotte des Cent Veines", Sub = "La pierre a un pouls", X = -1525, Z = 1550, Y = 32, R = 70, Arcane = "Dernier" },
+		{ Kind = "Corps", Name = "Cour du Corps de Fer", Sub = "La pierre ne se soulève pas toute seule", X = 770, Z = -480, Y = 12, R = 70 },
 	}
+	for _, s in ipairs(Config.Spots) do if s.Kind == "Cascade" or s.Kind == "Falaise" or s.Kind == "Grotte" or s.Kind == "Corps" then s.Turn = math.deg(math.atan2(s.X, s.Z)) end end
 	-- Monts nommés de la carte : hauteur et rayon
 	Config.Mounts = {
 		{ Name = "Mont Taibai", X = -1390, Z = 200, H = 300, R = 210 }, { Name = "Mont Tai", X = 2030, Z = -330, H = 330, R = 250 }, { Name = "Mont Heng du Nord", X = -100, Z = -1560, H = 300, R = 270 },

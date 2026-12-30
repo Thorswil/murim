@@ -76,7 +76,7 @@ function Config.WallLeap(normal, move, look)
 end
 Config.LightQiMax = 200 -- au-delà, plus de Qi dure plus longtemps mais ne fait plus courir plus vite
 -- Touches : chacun peut les changer
-Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention", "Transmis", "Lignee" }
+Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention", "Transmis", "Lignee", "Vide", "Vol", "Interdit", "Arcanes" }
 Config.KeyActions = {
 	L = { "Attaque légère", "Clic" }, H = { "Attaque lourde", "R" }, P = { "Parade", "F" }, Leger = { "Pas léger (maintenir)", "LeftShift" }, Esquive = { "Esquive", "Q" }, Cible = { "Verrouiller une cible", "Z" },
 	Mediter = { "Méditer", "G" }, Perso = { "Mon personnage", "C" }, Carte = { "Carte du monde", "M" }, Aide = { "Afficher l'aide", "H" }, Atelier = { "Atelier de techniques", "T" }, Secte = { "Secte", "Y" }, QG = { "Quartier général", "U" },
@@ -85,6 +85,7 @@ Config.KeyActions = {
 	Percee = { "Percée et respiration", "B" }, Jauger = { "Jauger quelqu'un", "V" }, Tortue = { "Respiration de la Tortue", "X" },
 	Masque = { "Masquer son aura", "J" }, Intention = { "Intention meurtrière", "I" },
 	Transmis = { "Art transmis par mon maître", "N" }, Lignee = { "Ma lignée et ma secte", "O" },
+	Vide = { "Pas du vide", "L" }, Vol = { "Vol sur l'épée", "P" }, Interdit = { "Technique secrète", "Eight" }, Arcanes = { "Mes techniques secrètes", "Nine" },
 }
 Config.KeyTaken = { "W", "A", "S", "D", "Up", "Down", "Left", "Right", "Space", "Escape", "Slash", "Tab", "K", "E", "Unknown", "Return", "LeftSuper", "RightSuper" }
 Config.LearnNeeded = 8 -- essais pour réapprendre une technique avec une autre arme
@@ -609,6 +610,7 @@ Config.Outfits = {
 @@EMBLEMES@@
 @@QIATTR@@
 @@CORPS@@
+@@ARCANES@@
 Config.TrialRest = 600 -- secondes avant de regagner la récompense d'un même domaine
 Config.MendCost = 5
 Config.NeatRep = 2 -- réputation en plus par mission avec une tenue propre
@@ -755,6 +757,8 @@ Config.AdminActions = {
 	{ Id = "arts", Name = "Gagner tous les arts et neigong des domaines" },
 	{ Id = "stade", Name = "Cultivation : stade suivant" },
 	{ Id = "pic", Name = "Cultivation : au bord de la percée" },
+	{ Id = "transcender", Name = "Royaume Transcendant (vol et Pas du vide)" },
+	{ Id = "arcanes", Name = "Toutes les techniques secrètes" },
 	{ Id = "epiphanie", Name = "Épiphanie (1 minute)" },
 	{ Id = "deviation", Name = "Déviation et toxicité : oui / non" },
 	{ Id = "corps", Name = "Constitution suivante" },
@@ -791,6 +795,13 @@ Config.AdminPlaces = {
 for i, d in ipairs(Config.Domains) do
 	local at = Config.DomainPoint(d, 0, 5, -d.Front - 20)
 	table.insert(Config.AdminPlaces, #Config.AdminPlaces, { Name = d.Name, X = at.X, Y = at.Y, Z = at.Z })
+end
+
+for _, s in ipairs(Config.Spots) do
+	if s.Kind == "Cascade" or s.Kind == "Falaise" or s.Kind == "Grotte" or s.Kind == "Corps" then
+		local at = (Config.SpotFrame(s) * CFrame.new(0, 5, -44)).Position
+		table.insert(Config.AdminPlaces, #Config.AdminPlaces, { Name = s.Name, X = at.X, Y = at.Y, Z = at.Z })
+	end
 end
 
 Config.KeyNames = { L = "Légère", H = "Lourde", P = "Parade" }

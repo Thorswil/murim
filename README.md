@@ -17,7 +17,7 @@ Le jeu tient dans `src/`. `build.py` part de `src/Installer.lua` et remplace cha
 À la racine :
 
 - `build.py` assemble le jeu et `comp.py` vérifie que tout compile.
-- `t.sh` lance `test.py`, `test_rancune.py`, `test_v21.py`, `test_ecran.py`, `test_portes.py`, `test_ombres.py`, `test_combat.py`, `test_qi.py`, `test_corps.py` et `test_duel.py`. Le Qi des maisons est dans `QiAttr.lua`, ses effets dans `QiEcran.lua`, les constitutions spéciales dans `Corps.lua`. `terr_test.py`, `folk.py` et `inwall.py` vérifient le terrain et les habitants.
+- `t.sh` lance `test.py`, `test_rancune.py`, `test_v21.py`, `test_ecran.py`, `test_portes.py`, `test_ombres.py`, `test_combat.py`, `test_qi.py`, `test_corps.py` `test_duel.py`, `test_lignee.py` et `test_eveil.py` (position, vol, techniques secrètes, exercices du corps). Le Qi des maisons est dans `QiAttr.lua`, ses effets dans `QiEcran.lua`, les constitutions spéciales dans `Corps.lua`. `terr_test.py`, `folk.py` et `inwall.py` vérifient le terrain et les habitants.
 - `cycle.sh` et `geo.py` recalculent la géométrie, puis `lieux.py` replace les habitants.
 - Les autres scripts Python dessinent des aperçus.
 

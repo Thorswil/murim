@@ -208,6 +208,7 @@ do
 			local fight = os.clock() - lastFight < 9
 			beat += 1
 			if beat % 4 == 1 then river = water(pos) end
+			for _, h in ipairs(Config.Havens) do if h.Kind == "Cascade" then river = math.max(river, math.clamp((95 - (pos - h.At).Magnitude) / 60, 0, 1)) end end
 			if domain and (domain.Id == "Murong" or domain.Id == "Zhuge") then river = math.max(river, 0.6) end
 			local cult = domain and domain.Id == "Culte"
 			local dream = Workspace:FindFirstChild("SongeNaissance") ~= nil

@@ -108,7 +108,7 @@ return function(ctx)
 		local gap = rank + (C.SectSense[id] or 0) - C.Stealth(p.cultivation)
 		local speed = Vector3.new(e.root.AssemblyLinearVelocity.X, 0, e.root.AssemblyLinearVelocity.Z).Magnitude
 		local hour = Config.Hour(now())
-		return math.clamp((0.16 + 0.05 * gap) * (speed > 22 and 1.8 or speed < 4 and 0.45 or 1) * ((hour > 21 or hour < 5) and 0.6 or 1), 0.01, 0.6)
+		return math.clamp((0.16 + 0.05 * gap) * (speed > 22 and 1.8 or speed < 4 and 0.45 or 1) * ((hour > 21 or hour < 5) and 0.5 or 1), 0.01, 0.6)
 	end
 	-- Chaque seconde, pour chaque joueur en vie
 	function portes.step(player, p, e, t)

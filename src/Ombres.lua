@@ -322,8 +322,8 @@ return function(ctx)
 	function ombres.gauged(player, p, other, q, b)
 		if not q.spy then return nil end
 		local a = plate(q)
-		if q.cultivation.StealthActive and not C.Senses(p.cultivation, p.faction and p.faction.Id, q.cultivation) then return "Tu ne sens personne. Pourtant…" end
-		if a and p.faction and p.faction.Id == a.Id and C.Senses(p.cultivation, p.faction.Id, q.cultivation) then
+		if q.cultivation.StealthActive and not C.Senses(p.cultivation, p.faction and p.faction.Id, q.cultivation, Config.Night(now())) then return "Tu ne sens personne. Pourtant…" end
+		if a and p.faction and p.faction.Id == a.Id and C.Senses(p.cultivation, p.faction.Id, q.cultivation, Config.Night(now())) then
 			q.heat = math.min(S.Caught, (q.heat or 0) + 50)
 			tell(other, player.DisplayName .. " regarde ta plaque de trop près")
 			return "Sa plaque est fausse !"

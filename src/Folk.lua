@@ -413,7 +413,13 @@ do
 	end
 	-- Les hameaux : on y cuisine, on y bêche, les enfants courent autour du puits
 	for n, s in ipairs(Config.Spots) do
-		if s.Kind == "Hameau" then
+		if s.Kind == "Corps" then
+			local F = Config.SpotFrame(s)
+			local function face(x, z, tx, tz) return CFrame.lookAt((F * CFrame.new(x, 0.35, z)).Position, (F * CFrame.new(tx, 0.35, tz)).Position) end
+			for i = 0, 3 do add("Disciple", { Acts = { "Repos" }, Free = true }, { Fixed = face(8 + i * 9, -21 + i % 2 * 14, 8 + i * 9, 0), Drill = true, From = 6, To = 21, Night = "Boit" }) end
+			add("Ancien", { Acts = { "Parle", "Regarde", "Crie" }, Free = true }, { Fixed = face(-4, 2, 12, -10), Still = true, Cycle = { "Regarde", "Crie", "Regarde", "Parle" }, Night = "Boit" })
+			add("Habitant", { Acts = { "Balaye" }, Free = true }, { Fixed = face(-14, 16, 0, 0), Kind = "Balaye", Still = true, Night = "Adosse" })
+		elseif s.Kind == "Hameau" then
 			local function at(x, z) return Vector3.new(P.X + s.X + x, s.Y + 0.2, s.Z + z) end
 			local KINDS = { "Cuisine", "Boit", "Parle", "Jeu", "Affute", "Balaye", "Mange", "Parle", "Lit" }
 			for i = 0, 8 do

@@ -19,12 +19,12 @@ check("jauge exacte",CUL.Gauge(who(4),who(2)).Kind=="Exact") check("jauge insond
 check("détection et tortue",CUL.Senses(who(3),nil,who(2)) and not CUL.Senses(who(3),nil,who(2,{StealthActive=true})))
 check("sauvegarde folle",(function() local x=CUL.Unpack({Realm=99,Stage=0/0,Xp=-5,Injury="x",Toxicity=1e9,Neigong="Culte",MaskedRealm=9},function() return false end) return x.Realm==7 and x.Stage==1 and x.Xp==0 and x.Injury==0 and x.Toxicity==100 and x.Neigong==nil and x.MaskedRealm==nil end)())
 local z,zm=CUL.Zone(CFG.Plains+V.new(-1250,40,1480)) check("Sources de la Grue x2 : "..tostring(z),zm==2) z,zm=CUL.Zone(CFG.Plains+V.new(-2780,300,2480)) check("haut du Qomolangma "..zm,zm==2.2) z,zm=CUL.Zone(CFG.Plains+V.new(-2780,20,2480)) check("en bas, rien",zm==1)
-check("vitesse bornée",CFG.LightSpeed(400,400)<=53.1) check("touche nouvelle en conflit déplacée : "..tostring(last.Keys.Jauger),last.Keys.P=="V" and last.Keys.Jauger=="L")
+check("vitesse bornée",CFG.LightSpeed(400,400)<=53.1) check("touche nouvelle en conflit déplacée : "..tostring(last.Keys.Jauger),last.Keys.P=="V" and last.Keys.Jauger~="V" and last.Keys.Jauger~=nil)
 -- la Porte et le filet
 check("la Porte dépose au-dessus du sol",math.abs(CFG.Arrival.Y-CFG.Ground(CFG.Arrival.X,CFG.Arrival.Z)-4)<0.01) groundY=0 r.Position=gateP and V.new(-55,4,0) gateP.Triggered:Fire(PA) run(1) check("Porte franchie",r.Position.X==4000 and r.Position.Y>=13)
 r.Position=V.new(4000,-60,560) run(3) check("sous la carte : remonté",r.Position.Y>=13) groundY=0
 -- méditer
-go(far) check("mortel au départ",last.Cult.Realm==1 and last.Cult.Stage==1) act1("meditate") run(1) check("médite",PA.at.Medite==true) run(20) check("XP avec le talent ("..sent.voie.Xp..")",sent.voie.Xp>24 and sent.voie.Xp<29) check("rien dans les attributs publics",(function() for k in PA.at do if k:find("Realm") or k:find("Royaume") or k:find("Cult") then return false end end return true end)())
+go(far) check("mortel au départ",last.Cult.Realm==1 and last.Cult.Stage==1) act1("meditate") run(1) check("médite",PA.at.Medite==true) run(20) check("XP avec le talent ("..sent.voie.Xp..")",sent.voie.Xp>26.4 and sent.voie.Xp<31.9) check("rien dans les attributs publics",(function() for k in PA.at do if k:find("Realm") or k:find("Royaume") or k:find("Cult") then return false end end return true end)())
 run(30) check("deuxième stade",last.Cult.Stage==2) act1("percee") run(0.5) check("percée refusée avant le Pic",PA.at.Medite and has("remplir le stade du Pic"))
 run(200) check("bloqué au Pic",last.Cult.Stage==3 and last.Cult.Realm==1 and sent.voie.Peak==true and sent.voie.Xp==120)
 -- percée ratée

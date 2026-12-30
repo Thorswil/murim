@@ -18,13 +18,13 @@ return function(ctx)
 	function voie.sealed(p) return (p.qiSeal or 0) > now() end
 	-- Une salle de méditation ne sert que si l'on médite chez soi
 	local function options(p, e, zone)
-		return { Talent = talent(p) * Config.BodyFx(p, "Cultiv", 1), Hall = ctx.atHQ(e) and math.min(3, p.build.Meditation) or 0, Zone = zone, Crane = p.town.Manuals.Grue, Epiphany = voie.epiphany(p) }
+		return { Talent = talent(p) * Config.BodyFx(p, "Cultiv", 1), Hall = ctx.atHQ(e) and math.min(3, p.build.Meditation) or 0, Zone = zone, Tide = e and e.tide, Crane = p.town.Manuals.Grue, Epiphany = voie.epiphany(p) }
 	end
 	-- Ce que l'écran du joueur montre. Cela ne part qu'à lui : son vrai royaume n'est jamais visible des autres.
 	function voie.show(player, p, e, zoneName, zone)
 		local c = p.cultivation
 		fxEvent:FireClient(player, "voie", {
-			Realm = c.Realm, Stage = c.Stage, Xp = c.Xp, Injury = c.Injury, Toxicity = c.Toxicity, Zone = zoneName, Mult = zone,
+			Realm = c.Realm, Stage = c.Stage, Xp = c.Xp, Injury = c.Injury, Toxicity = c.Toxicity, Zone = zoneName, Mult = zone, Tide = e and e.tide, Pole = e and e.pole,
 			Rate = e and e.meditating and p.birth and C.Rate(c, options(p, e, zone or 1)) or nil, Epiphany = p.epiphany, Seal = p.qiSeal, Peak = C.AtPeak(c), Trial = p.trial ~= nil,
 		})
 	end
@@ -50,6 +50,7 @@ return function(ctx)
 			c.Stage += 1
 			tell(player, "Ton souffle s'approfondit : " .. C.Rank(c))
 			fxEvent:FireAllClients("ring", e.root.Position, C.Realms[C.Shown(c)].Color, 2, 14, 0.8)
+			ctx.eveil.rise(player, p, e)
 			grown(player, p, e)
 		end
 		if c.Stage == 3 and c.Xp >= C.Need(c) then
@@ -105,6 +106,7 @@ return function(ctx)
 		-- Les autres voient la lumière, pas le nom du royaume
 		fxEvent:FireAllClients("percee", e.model, C.Shown(c) == 4)
 		fxEvent:FireClient(player, "royaume", c.Realm)
+		ctx.eveil.rise(player, p, e)
 		voie.show(player, p, e)
 	end
 	function voie.breakthrough(player, p, e)
@@ -162,7 +164,11 @@ return function(ctx)
 			return
 		end
 		if e.meditating then
-			if second or not e.zone then e.zoneName, e.zone = C.Zone(e.root.Position) end
+			if second or not e.zone then
+				local place
+				e.zoneName, e.zone, place = C.Zone(e.root.Position)
+				e.tide, e.pole = C.Tide(c, place, Config.Night(t))
+			end
 			if p.birth then
 				voie.addXp(player, p, e, C.Rate(c, options(p, e, e.zone)) * dt)
 				if second then chance(player, p, e.zone / 1500) end
@@ -171,7 +177,7 @@ return function(ctx)
 			c.Toxicity = math.max(0, c.Toxicity - C.Purge * C.NeigongFx(c, "Poison", 1) * Config.BodyFx(p, "Purge", 1) * dt)
 			if second then voie.show(player, p, e, e.zoneName, e.zone) end
 		else
-			e.zone = nil
+			e.zone, e.tide = nil, nil
 			if c.Injury > 0 then c.Injury = math.max(0, c.Injury - 0.08 * dt) end
 			if c.Injury >= C.InjuryBad then hurt(e, (1 + c.Injury / 40) * dt, 0.3) end
 			if c.Toxicity >= C.ToxicPoison then hurt(e, 2.5 * dt, 0.3) end
@@ -252,6 +258,7 @@ return function(ctx)
 			fxEvent:FireClient(player, "royaume", c.Realm)
 			if not c.Neigong then c.Neigong = "Commun" end
 		end
+		ctx.eveil.rise(player, p, e)
 		C.Open(c)
 		ctx.applyBody(e, true)
 		return C.Rank(c) .. "."

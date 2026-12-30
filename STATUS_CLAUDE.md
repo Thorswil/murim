@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v32, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v33, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -19,15 +19,16 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v31 : `Emblemes.lua` (table `Config.Emblems` : `EmblemId` par secte, vide = signe peint ; `Config.EmblemImage(id)` ; bannières, portes, stèle du défi, dos des membres, plaque, carte) ; Culte (3 986 pièces) : logo de la Flamme en gouttes nettes (`k.drop`), feux vivants (`k.fire` : flammes, braises, lumière marquée `Braise` animée par `QiEcran`), huit vrais fidèles à genoux (`Folk.lua`), Salle des lames remplie
 - v31b : les 24 `EmblemId` sont remplis (médaillons `emblemes/<Cle>.png`, envoyés sur le compte Roblox de Lionel le 2026-12-30). Studio n'accepte pas les adresses GitHub pour l'envoi.
 - v32 (Lot C) : saut mural direct (`Client.lua`, `Config.Leaps` : 3 au départ ; le serveur vérifie le mur avec `town.walled`) ; Espace gardé = grimper. `Lignee.lua` (serveur) et `LigneeEcran.lua` : `p.line` (maître, disciples directs, affiliation, prime de joueur), `line.reborn` à la renaissance, `F.Secret` / `F.Demonic` dans `Factions.lua`. `Folk.Voice` : la voix des 24 maisons. Une prime de joueur (`p.line.Prize`) est séparée de celle de la garde (`p.wanted`). Tests : `test_lignee.py`.
+- v33 (Lot D) : dernière position sauvée (`At`, relue par `Eveil.back`, qui cherche une place libre et le sol du jour). `Arcanes.lua` (données) : 6 lieux spirituels avec pôle Yin/Yang (`Config.Havens`), Cour du Corps de Fer (haltères, mannequins), bains, `Config.Air`, 6 techniques secrètes à 3 paliers. `Eveil.lua` (serveur) et `EveilEcran.lua` (écran) : Pas du vide [L] dès le royaume 6, vol sur l'épée [P] dès la maîtrise 4, technique secrète [8], choix [9], emblèmes (jamais sous le masque), gestes d'entraînement. `C.Tide` et `C.Stealth(c, nuit)`. Coup sur un méditant ×1,8. Un nouveau lieu de `Config.Spots` doit rester à plus de 100 studs d'un chemin ou d'un fleuve, sinon le relief déborde (vérifier l'écart de hauteur sur 60 studs). `Server.lua` assemblé : 198 ko sur 200, sortir du code avant d'y ajouter quoi que ce soit. test_eveil.py.
 
 ## Règle d'architecture (Lionel, 2026-12-30)
 - L'infrastructure d'une secte refaite est proportionnelle à sa renommée et à sa puissance : une petite secte a moins de bâtiments, moins hauts et moins riches qu'une grande. 4 000 pièces est un plafond réservé aux plus grandes, pas un but.
 
 ## Restant / bugs connus
-- Non testé dans Studio : v18 à v32 (sauf ce que Lionel a validé en jeu) (surtout fluidité, StreamingEnabled à cocher à la main)
+- Non testé dans Studio : v18 à v33 (sauf ce que Lionel a validé en jeu) (surtout fluidité, StreamingEnabled à cocher à la main)
 - Contrôle d'épée des chefs absent
-- Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
-- Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma
+- Pas codés : Respiration/capacités avancées (marche sur l'eau, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
+- Absents : Palais Impérial, tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma
 - Invitations dans la secte : pas faites
 - Autres sectes à refaire comme le Mont Hua (étape 2, reste : Zhuge, Murong, Peng, Kunlun, Emei et les autres)
 - Zhuge : un escalier intérieur passe à 3 studs de large mais pas à 4 (à reprendre avec sa refonte)

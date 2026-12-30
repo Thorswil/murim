@@ -57,7 +57,7 @@ return { Choose = choose, Start = function(ctx, duel)
 		local weapon = weaponOf(model)
 		if model:GetAttribute("Garde") then hot[model] = os.clock() end
 		local want = not model:GetAttribute("Range") and not model:GetAttribute("Leger") and not model:GetAttribute("Grimpe") and not model:GetAttribute("Medite")
-			and not model:GetAttribute("Genou") and not model:GetAttribute("Forge") and (weapon ~= "Poing" or os.clock() - (hot[model] or -99) < 6)
+			and not model:GetAttribute("Genou") and not model:GetAttribute("Forge") and model:GetAttribute("Vol") ~= "Epee" and not model:GetAttribute("Haltere") and not model:GetAttribute("Bain") and (weapon ~= "Poing" or os.clock() - (hot[model] or -99) < 6)
 		local k = stance[model]
 		if not k then
 			if not want then return end
