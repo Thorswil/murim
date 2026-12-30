@@ -111,6 +111,8 @@ return function(S)
 		p.brew = nil
 		town.eveil.unpack(p, {}, function() end)
 		town.confort.unpack(p, { Fog = "" })
+		for _, m in ipairs(town.lots) do if m.unpack then m.unpack(p, {}, function() end) end end
+		p.blocked, p.torn = nil, nil
 		town.confort.show(player, p)
 		town.eveil.land(e)
 		p.birth, p.tuto, p.tutoN = nil, 1, 0

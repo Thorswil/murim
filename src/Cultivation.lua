@@ -17,9 +17,9 @@ C.Realms = {
 	{ Name = "Troisième Classe", Sub = "Éveil du dantian", Xp = { 180, 260, 360 }, Hp = 15, Qi = 20, Regen = 1.15, Force = 1, Color = Color3.fromRGB(150, 200, 170),
 		Text = "Une braise s'allume sous le nombril. Elle ne s'éteindra plus.", Gifts = { { "Neigong : un art du souffle à faire circuler", true }, { "Jauger la force d'un autre", true }, { "Respiration de la Tortue : ni aura, ni nom, ni bruit de pas", true } } },
 	{ Name = "Deuxième Classe", Sub = "Douze méridiens principaux", Xp = { 500, 700, 950 }, Hp = 35, Qi = 45, Regen = 1.3, Force = 1.05, Color = Color3.fromRGB(110, 180, 230),
-		Text = "Le Qi quitte le ventre et court dans tes membres.", Gifts = { { "Les douze méridiens s'ouvrent un à un : +2 Qi chacun", true }, { "Pas léger plus rapide", true }, { "Coups chargés de Qi : +5 % de dégâts", true } } },
+		Text = "Le Qi quitte le ventre et court dans tes membres.", Gifts = { { "Les douze méridiens principaux à ouvrir : +2 Qi chacun", true }, { "Pas léger plus rapide", true }, { "Coups chargés de Qi : +5 % de dégâts", true } } },
 	{ Name = "Première Classe", Sub = "Huit méridiens extraordinaires", Xp = { 1300, 1800, 2400 }, Hp = 60, Qi = 80, Regen = 1.5, Force = 1.1, Color = Color3.fromRGB(90, 130, 240),
-		Text = "La moelle est lavée. Ce qui sort de toi est noir, ce qui reste est neuf.", Gifts = { { "Purification de la Moelle : les impuretés sortent, +5 % de vitesse", true }, { "Les huit méridiens extraordinaires : +5 Qi et +3 vie chacun", true }, { "Coups chargés de Qi : +10 % de dégâts", true }, { "Aura de surface sur la lame", false } } },
+		Text = "La moelle est lavée. Ce qui sort de toi est noir, ce qui reste est neuf.", Gifts = { { "Purification de la Moelle : les impuretés sortent, +5 % de vitesse", true }, { "Les huit méridiens extraordinaires à ouvrir : +5 Qi et +3 vie chacun", true }, { "Coups chargés de Qi : +10 % de dégâts", true }, { "Aura de surface sur la lame", false } } },
 	{ Name = "Pic", Sub = "Maître", Xp = { 3200, 4300, 5600 }, Hp = 95, Qi = 130, Regen = 1.75, Force = 1.15, Color = Color3.fromRGB(170, 110, 240),
 		Text = "On se tait quand tu entres.", Gifts = { { "Coups chargés de Qi : +15 % de dégâts", true }, { "Épée de Qi (Ganggi)", false }, { "Marcher sur l'eau et les murs", false }, { "Sens du Qi étendu", false } } },
 	{ Name = "Transcendant", Sub = "Porte des Trois Fleurs", Xp = { 7500, 9500, 12000 }, Hp = 140, Qi = 200, Regen = 2.1, Force = 1.2, Color = Color3.fromRGB(240, 150, 200),
@@ -31,7 +31,7 @@ C.MaxRealm = #C.Realms
 C.SwordNames = { "Physique", "Aura", "Ganggi", "Contrôle", "Sans forme" }
 
 ------------------------------------------------------------------
--- Méridiens : ils s'ouvrent d'eux-mêmes en avançant dans les royaumes 3 et 4
+-- Méridiens : les royaumes 3 et 4 les mettent à portée, un à un ; c'est au joueur de les ouvrir
 ------------------------------------------------------------------
 C.Main = { "Poumon", "Gros intestin", "Estomac", "Rate", "Cœur", "Intestin grêle", "Vessie", "Rein", "Maître du cœur", "Triple réchauffeur", "Vésicule", "Foie" }
 C.Extra = { "Du Mai", "Ren Mai", "Chong Mai", "Dai Mai", "Yin Qiao", "Yang Qiao", "Yin Wei", "Yang Wei" }
@@ -124,7 +124,7 @@ end
 ------------------------------------------------------------------
 function C.Fresh()
 	return {
-		Realm = 1, Stage = 1, Xp = 0, Neigong = nil, Meridians = {}, Injury = 0, Toxicity = 0, SwordMastery = 1,
+		Realm = 1, Stage = 1, Xp = 0, Neigong = nil, Meridians = {}, Torn = {}, Paths = 2, Injury = 0, Toxicity = 0, SwordMastery = 1, -- Torn : [méridien abîmé] = secondes de guérison ; Paths : sauvegarde d'après la v35
 		StealthActive = false, MaskedRealm = nil, KillingIntent = false,
 		Perception = 0, Tortoise = 0, -- maîtrises qui entrent dans la détection
 	}
@@ -143,7 +143,17 @@ function C.Unpack(data, knows)
 	local masked = int(data.MaskedRealm, 1, C.MaxRealm)
 	c.MaskedRealm = masked and masked < c.Realm and masked or nil
 	if type(data.Neigong) == "string" and C.Neigong[data.Neigong] and knows(data.Neigong, c) then c.Neigong = data.Neigong end
-	C.Open(c) -- les méridiens se déduisent du chemin parcouru
+	if data.Paths == 2 and type(data.Meridians) == "table" then
+		local main, extra = C.Allowed(c)
+		for i = 1, main do if data.Meridians[C.Main[i]] == true then c.Meridians[C.Main[i]] = true end end
+		for i = 1, extra do if data.Meridians[C.Extra[i]] == true then c.Meridians[C.Extra[i]] = true end end
+		for id, left in pairs(type(data.Torn) == "table" and data.Torn or {}) do
+			if c.Meridians[id] and num(left, 1, 3600) then c.Torn[id] = num(left, 1, Config.Tear.Time) end
+		end
+		C.SyncSword(c)
+	else
+		C.Open(c) -- les anciennes parties gardent tout ce que leur chemin avait ouvert
+	end
 	return c
 end
 
@@ -167,11 +177,60 @@ local function grow(c, key)
 end
 local function count(c, list)
 	local n = 0
-	for _, id in ipairs(list) do if c.Meridians[id] then n += 1 end end
+	for _, id in ipairs(list) do if c.Meridians[id] and not (c.Torn and c.Torn[id]) then n += 1 end end
+	return n
+end
+-- Combien sont à portée : principaux, extraordinaires
+function C.Allowed(c)
+	local p = C.Progress(c)
+	return c.Realm > 3 and 12 or c.Realm == 3 and math.floor(p * 12) or 0, c.Realm > 4 and 8 or c.Realm == 4 and math.floor(p * 8) or 0
+end
+-- Le prochain à ouvrir et son prix en Qi, ou nil
+function C.NextMeridian(c)
+	local main, extra = C.Allowed(c)
+	for i = 1, main do if not c.Meridians[C.Main[i]] then return C.Main[i], 30 + 4 * i end end
+	for i = 1, extra do if not c.Meridians[C.Extra[i]] then return C.Extra[i], 90 + 8 * i end end
+	return nil
+end
+function C.Blocked(c) -- à portée, mais encore fermés
+	local main, extra = C.Allowed(c)
+	local n = 0
+	for i = 1, main do if not c.Meridians[C.Main[i]] then n += 1 end end
+	for i = 1, extra do if not c.Meridians[C.Extra[i]] then n += 1 end end
+	return n
+end
+-- Abîme le dernier méridien ouvert encore sain. Renvoie son nom.
+function C.Tear(c, rule)
+	local torn = 0
+	for _ in pairs(c.Torn) do torn += 1 end
+	if torn >= rule.Max then return nil end
+	for _, list in ipairs({ C.Extra, C.Main }) do
+		for i = #list, 1, -1 do
+			if c.Meridians[list[i]] and not c.Torn[list[i]] then
+				c.Torn[list[i]] = rule.Time
+				return list[i]
+			end
+		end
+	end
+	return nil
+end
+function C.Mend(c, seconds)
+	local healed = {}
+	for id, left in pairs(c.Torn) do
+		left -= seconds
+		c.Torn[id] = left > 0 and left or nil
+		if left <= 0 then table.insert(healed, id) end
+	end
+	table.sort(healed)
+	return healed
+end
+function C.TornCount(c)
+	local n = 0
+	for _ in pairs(c.Torn or {}) do n += 1 end
 	return n
 end
 function C.Opened(c) return count(c, C.Main), count(c, C.Extra) end
--- Ouvre les méridiens mérités. Renvoie la liste de ceux qui viennent de s'ouvrir.
+-- Ouvre d'un coup tout ce qui est à portée : anciennes parties, menu d'essai, mesures. Renvoie la liste de ceux qui viennent de s'ouvrir.
 function C.Open(c)
 	local new = {}
 	local function upTo(list, n)
@@ -182,9 +241,9 @@ function C.Open(c)
 			end
 		end
 	end
-	local p = C.Progress(c)
-	upTo(C.Main, c.Realm > 3 and 12 or c.Realm == 3 and math.floor(p * 12) or 0)
-	upTo(C.Extra, c.Realm > 4 and 8 or c.Realm == 4 and math.floor(p * 8) or 0)
+	local main, extra = C.Allowed(c)
+	upTo(C.Main, main)
+	upTo(C.Extra, extra)
 	C.SyncSword(c)
 	return new
 end
@@ -196,7 +255,8 @@ function C.SyncSword(c, ahead) -- ahead : niveaux d'avance d'un corps fait pour 
 end
 function C.QiBonus(c)
 	local main, extra = C.Opened(c)
-	return math.floor(grow(c, "Qi") + main * C.MainQi + extra * C.ExtraQi + C.NeigongFx(c, "Qi", 0))
+	local all = grow(c, "Qi") + main * C.MainQi + extra * C.ExtraQi + C.NeigongFx(c, "Qi", 0)
+	return math.floor(all - C.TornCount(c) * Config.Tear.Loss * (Config.MaxQi + all)) -- un méridien abîmé fuit
 end
 function C.HpBonus(c)
 	local _, extra = C.Opened(c)
@@ -279,6 +339,7 @@ end
 -- o : { Talent = 1.15, Hall = 0 à 3, Zone = 2, Tide = 1.5, Crane = true, Epiphany = true }
 ------------------------------------------------------------------
 C.Hall = { [0] = 1, 1.25, 1.5, 2 } -- niveau de la salle de méditation du QG
+function C.StormOf(realm) return Config.Storm.Bolts[realm] end -- coups de foudre qui saluent l'entrée dans ce royaume
 C.CraneGain, C.EpiphanyGain, C.EpiphanyTime = 1.15, 5, 60
 function C.Rate(c, o)
 	local r = (o.Talent or 1) * (C.Hall[o.Hall or 0] or 1) * (o.Zone or 1) * (o.Tide or 1) * C.NeigongFx(c, "Speed", 1)

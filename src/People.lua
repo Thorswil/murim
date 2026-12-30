@@ -26,6 +26,10 @@ local BLACK, BROWN, GREY, WHITE = rgb(26, 22, 28), rgb(58, 38, 30), rgb(138, 136
 
 -- Ce qu'impose le métier ; le reste est tiré au sort
 local JOBS = {
+	["Vieux balayeur"] = { Sex = "M", Age = 2, Tall = 0.94, Outfit = "Ample", Set = 5, Hair = "Chauve", Beard = "Longue" },
+	["Vieil ermite"] = { Sex = "M", Age = 2, Outfit = "Ample", Set = 12, Hair = "Chignon", Beard = "Longue" },
+	["Vieux gardien"] = { Sex = "M", Age = 2, Wide = 1.08, Outfit = "Gilet", Set = 14, Hair = "Queue", Beard = "Pleine", Scar = true },
+	["Vieux joueur de go"] = { Sex = "M", Age = 2, Outfit = "Noble", Set = 11, Hair = "Chignon", Beard = "Bouc" },
 	Aubergiste = { Sex = "M", Age = 1, Wide = 1.24, Outfit = "Tablier", Set = 2, Beard = "Moustache", Hat = "Bonnet", Prop = "Plateau" },
 	Forgeron = { Sex = "M", Age = 1, Wide = 1.26, Tall = 1.07, Outfit = "Torse", Set = 10, Hair = "Chauve", Beard = "Pleine", Hat = "Bandeau", Prop = "Marteau", Skin = 4 },
 	Palefrenier = { Sex = "M", Age = 0, Outfit = "Gilet", Set = 5, Hair = "Court", Prop = "Fourche" },

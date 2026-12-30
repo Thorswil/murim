@@ -38,7 +38,7 @@ local buckets = {}
 -- Ce que le joueur possède en ville : tenue, armure, pilules, coffre, manuels, épées forgées
 local town = {}
 function town.fresh()
-	return { Owned = {}, Armours = { false, false, false }, Armour = 0, Pills = { Sang = 0, Qi = 0, Tigre = 0, Purge = 0 }, Bank = 0, BankDay = 0, Manuals = {}, PayDay = 0, SearchAt = 0, Blades = {}, Hold = 0, Smith = 0 }
+	return { Owned = {}, Armours = { false, false, false }, Armour = 0, Pills = { Sang = 0, Qi = 0, Tigre = 0, Purge = 0 }, Pure = {}, Bank = 0, BankDay = 0, Manuals = {}, PayDay = 0, SearchAt = 0, Blades = {}, Hold = 0, Smith = 0 }
 end
 function town.unpack(data, int)
 	local w = town.fresh()
@@ -50,6 +50,7 @@ function town.unpack(data, int)
 	w.Armour = int(data.Armour, 0, #Config.Armours) or 0
 	if not w.Armours[w.Armour] then w.Armour = 0 end
 	for _, id in ipairs(Config.PillOrder) do w.Pills[id] = int(map(data.Pills)[id], 0, Config.MaxPills) or 0 end
+	for _, id in ipairs(Config.PillOrder) do w.Pure[id] = int(map(data.Pure)[id], 0, w.Pills[id]) end
 	w.Bank, w.BankDay = int(data.Bank, 0, Config.MaxBank) or 0, int(data.BankDay, 0, 1e6) or 0
 	w.PayDay, w.SearchAt = int(data.PayDay, 0, 1e6) or 0, int(data.SearchAt, 0, os.time() + Config.SearchDelay) or 0
 	for _, m in ipairs(Config.Manuals) do w.Manuals[m.Id] = map(data.Manuals)[m.Id] == true or nil end
@@ -429,6 +430,7 @@ local function strike(a, b, damage, opts)
 		damage *= Config.CounterPower
 	end
 	if t < b.reduce then damage *= 0.5 end
+	if bp then damage *= town.formations.guard(b) end
 	if bp then damage *= Config.ArtFx(bp.art, "Taken") end
 	if bp and not opts.Tech then damage *= Config.BodyFx(bp, "Taken", 1) end
 	local ap = a.player and profiles[a.player]
@@ -572,7 +574,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
+		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -944,7 +946,7 @@ local function pack(p, release)
 			Stats = tech.Stats, Shape = tech.Shape, Style = tech.Style, Mastery = tech.Mastery,
 		}
 	end
-	return {
+	local out = {
 		Version = 1, Techs = techs, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal or false,
 		Res = table.clone(p.res), Pieces = site.pack(p), Size = p.size, Look = table.clone(p.look), Craft = table.clone(p.craft),
 		Land = p.wantedLand or p.land,
@@ -955,6 +957,8 @@ local function pack(p, release)
 		Wanted = p.wanted, Jail = p.jail, Crimes = p.crimes, Grudge = table.clone(p.grudge),
 		Lock = not release and { Job = game.JobId, Time = os.time() } or nil,
 	}
+	for _, m in ipairs(town.lots or {}) do if m.pack then m.pack(p, out) end end
+	return out
 end
 
 local function save(player, p, release)
@@ -975,7 +979,7 @@ local function save(player, p, release)
 end
 
 local function unpackData(player, p, data)
-	while not ombres.unpack or not quarters.unpack or not town.line or not town.eveil or not town.confort do task.wait() end
+	while not ombres.unpack or not quarters.unpack or not town.line or not town.eveil or not town.confort or not town.lots do task.wait() end
 	if Config.Weapons[data.Weapon] then p.weapon = data.Weapon end
 	if Config.Colors[data.Color] then p.color = data.Color end
 	p.seal = data.Seal == true
@@ -1038,6 +1042,7 @@ local function unpackData(player, p, data)
 	town.line.unpack(player, p, data, int)
 	town.eveil.unpack(p, data, int)
 	town.confort.unpack(p, data)
+	for _, m in ipairs(town.lots) do if m.unpack then m.unpack(p, data, int) end end
 	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) if id == "Commun" then return c.Realm >= 2 end return voie.knows(p, id) end)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
@@ -1142,7 +1147,15 @@ local function onCharacter(player, character)
 	end
 	hum.Died:Once(function()
 		ents[character] = nil
-		if profiles[player] then profiles[player].fell = true end
+		local p = profiles[player]
+		if p then
+			p.fell = true
+			if town.lots then
+				if p.band and p.band.List[1] == player then town.formations.close(p.band, "Le meneur tombe : le cercle se rompt") end
+				town.meridiens.fell(player, p, e)
+				town.scrolls.fell(player, p, e)
+			end
+		end
 	end)
 	-- Après une défaite, on se réveille à son QG
 	local p = profiles[player]
@@ -1157,7 +1170,10 @@ local function onCharacter(player, character)
 		task.wait(0.2)
 		if alive(e) then character:PivotTo(goal) end
 	end
-	if p and p.loaded then town.eveil.back(player, p, e) end
+	if p and p.loaded then
+		town.meridiens.back(player, p)
+		town.eveil.back(player, p, e)
+	end
 	character.Destroying:Once(function() ents[character] = nil end)
 end
 
@@ -1251,6 +1267,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 	end
 	if not allow(player, "action", 12, 14) then return end
 	if e.forging or e.asleep then return end
+	if kind == "formation" then return town.formations.toggle(player, p, e) end
 	if kind == "discret" then return town.confort.discret(player, p, arg) end
 	if kind == "voler" then return town.eveil.fly(player, p, e, arg) end
 	if e.air == "Epee" and (kind == "key" or kind == "climb" or kind == "leap" or kind == "weapon" or kind == "transmis" or kind == "interdit" or kind == "light") then return end -- debout sur son épée, on ne se bat pas
@@ -1297,7 +1314,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 	elseif kind == "percee" then
 		voie.breakthrough(player, p, e)
 	elseif kind == "souffle" then
-		if p.lift then town.eveil.beat(player, p, arg) elseif p.brew then quarters.beat(player, p, arg) else voie.beat(player, p, arg) end
+		if p.lesson then town.maitres.beat(player, p, arg) elseif p.lift then town.eveil.beat(player, p, arg) elseif p.brew then quarters.beat(player, p, arg) else voie.beat(player, p, arg) end
 	elseif kind == "jauger" then
 		voie.gauge(player, p, e)
 	elseif kind == "transmis" then
@@ -1623,7 +1640,19 @@ do
 	ctx.eveil = town.eveil
 	town.band = require(script:WaitForChild("Escouade"))(ctx)
 	town.confort = require(script:WaitForChild("Confort"))(ctx)
-	ctx.ail = town.confort.ail
+	ctx.portes, ctx.voie = portes, voie
+	ctx.mates = town.band.mates
+	town.formations = require(script:WaitForChild("Formations"))(ctx)
+	ctx.formations = town.formations
+	town.maitres = require(script:WaitForChild("Maitres"))(ctx)
+	ctx.maitres = town.maitres
+	town.meridiens = require(script:WaitForChild("Meridiens"))(ctx)
+	town.scrolls = require(script:WaitForChild("Manuscrits"))(ctx)
+	town.lots = { town.formations, town.maitres, town.meridiens, town.scrolls }
+	function ctx.ail(b, kind, seconds)
+		town.confort.ail(b, kind, seconds)
+		if kind == "Poison" then town.meridiens.poison(b) end
+	end
 	ctx.portes, ctx.fiefs, ctx.ombres, ctx.brain, ctx.quarters = portes, fiefs, ombres, brain, quarters
 	for k, f in pairs(require(script:WaitForChild("Combat"))(ctx)) do brain[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Quartiers"))(ctx)) do quarters[k] = f end
@@ -1698,6 +1727,7 @@ while true do
 			voie.step(e.player, p, e, dt)
 			town.eveil.step(p, e, dt)
 			town.confort.step(e.player, p, e, dt)
+			for _, m in ipairs(town.lots) do if m.step then m.step(e.player, p, e, dt) end end
 			town.glow(e, p)
 			if e.meditating then birth.step(e.player, "Mediter", dt) end
 			if e.meditating then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + 4 * (e.veil or 1) * dt) end

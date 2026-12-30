@@ -90,6 +90,7 @@ return function(S)
 		if duel then return end -- pendant un défi, les spectateurs s'écartent tout seuls
 		if p.ent then p.ent.fought = t end
 		fxEvent:FireAllClients("spark", { Pos = pos })
+		if who.Hermit then return town.maitres.struck(player, p, who.Hermit, pos) end
 		if who.House then return law.affront(player, p, i, cf, damage) end
 		if Folk.IsGuard(who) then
 			-- Un garde ne se laisse pas faire : il dégaine

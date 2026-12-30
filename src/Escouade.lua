@@ -24,6 +24,7 @@ return function(ctx)
 	function band.leave(player, p, how)
 		local b = p.band
 		if not b then return end
+		if b.circle and (b.List[1] == player or #b.List <= 2) then ctx.formations.close(b, "Le cercle se rompt") end
 		p.band = nil
 		table.remove(b.List, table.find(b.List, player))
 		local t = now() + R.Truce

@@ -9,15 +9,15 @@ Le jeu tient dans `src/`. `build.py` part de `src/Installer.lua` et remplace cha
 | --- | --- |
 | Assemblage | `Installer` |
 | Règles et données communes | `Config`, `Terre` (carte), `Carte` (brouillard, maux, escouade), `Relief`, `Sectes`, `Lieux` (calculé par `lieux.py`) |
-| Serveur | `Server` (cœur), `Tenue` (habits), `Chantiers`, `Services`, `Essais` (admin), `Adversaires`, `Trades` (métiers), `Sects` (défis), `Law` (loi et gardes), `Escouade`, `Confort` (zones parcourues, discrétion), `Voie` (cultivation), `Fiefs` (factions et villages), `Portes` (laissez-passer), `Ombres` (espionnage), `Combat` (techniques des PNJ), `Quartiers` (manuels, alchimie, forge de secte) |
-| Écran du joueur | `Client`, `World` (carte et sons), `Town`, `Sheet` (personnage), `Smithy` (forge), `VoieEcran`, `ConfortEcran` (mini-carte, escouade), `Birth` (naissance) |
+| Serveur | `Server` (cœur), `Tenue` (habits), `Chantiers`, `Services`, `Essais` (admin), `Adversaires`, `Trades` (métiers), `Sects` (défis), `Law` (loi et gardes), `Escouade`, `Confort` (zones parcourues, discrétion), `Formations`, `Maitres` (maîtres cachés), `Meridiens`, `Manuscrits`, `Voie` (cultivation), `Fiefs` (factions et villages), `Portes` (laissez-passer), `Ombres` (espionnage), `Combat` (techniques des PNJ), `Quartiers` (manuels, alchimie, forge de secte) |
+| Écran du joueur | `Client` (départ), `Ecran*` (16 modules : outils, affichage, commandes, menus, atelier, secte, ville, panneaux, tableau, corps, effets, réseau, voyage, escalade, placement, bulles), `SecretsEcran` (brume, cercle, foudre, manuscrits), `World` (carte et sons), `Town`, `Sheet` (personnage), `Smithy` (forge), `VoieEcran`, `ConfortEcran` (mini-carte, escouade), `Birth` (naissance) |
 | Partagé serveur et écran | `Cultivation`, `Factions`, `Style` (animations), `People`, `Folk` (habitants) |
 | Décor | `Build`, `Kit`, `City`, `Shops`, `Domains`, `Domaines2`, `Ailes` (éléments communs des grandes sectes), `Hua`, `Shaolin`, `Wudang`, `Tang`, `Namgung`, `Culte`, `Hao`, `Siege`, `Wilds`, `Terrain` |
 
 À la racine :
 
 - `build.py` assemble le jeu et `comp.py` vérifie que tout compile.
-- `t.sh` lance `test.py`, `test_rancune.py`, `test_v21.py`, `test_ecran.py`, `test_portes.py`, `test_ombres.py`, `test_combat.py`, `test_qi.py`, `test_corps.py` `test_duel.py`, `test_lignee.py`, `test_eveil.py` (position, vol, techniques secrètes, exercices du corps) et `test_confort.py` (brouillard, maux privés, escouade, discrétion, mini-carte). Le Qi des maisons est dans `QiAttr.lua`, ses effets dans `QiEcran.lua`, les constitutions spéciales dans `Corps.lua`. `terr_test.py`, `folk.py` et `inwall.py` vérifient le terrain et les habitants.
+- `t.sh` lance `test.py`, `test_rancune.py`, `test_v21.py`, `test_ecran.py`, `test_portes.py`, `test_ombres.py`, `test_combat.py`, `test_qi.py`, `test_corps.py` `test_duel.py`, `test_lignee.py`, `test_eveil.py` (position, vol, techniques secrètes, exercices du corps) , `test_client.py` (tout l'écran assemblé, plus `test_client_plus.lua`), `test_secrets.py` (formations, maîtres, méridiens, foudre, manuscrits) et `test_confort.py` (brouillard, maux privés, escouade, discrétion, mini-carte). Le Qi des maisons est dans `QiAttr.lua`, ses effets dans `QiEcran.lua`, les constitutions spéciales dans `Corps.lua`. `terr_test.py`, `folk.py` et `inwall.py` vérifient le terrain et les habitants.
 - `cycle.sh` et `geo.py` recalculent la géométrie, puis `lieux.py` replace les habitants.
 - Les autres scripts Python dessinent des aperçus.
 

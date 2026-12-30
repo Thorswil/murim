@@ -3,7 +3,7 @@
 -- S : ce que le script du serveur partage avec ses modules (voir « share » dans Server.lua)
 return function(S)
 	local Config, addRes, alive, drawHQ, flat, ground, nearEnough, now, pay, profiles, saveSoon, sendState = S.Config, S.addRes, S.alive, S.drawHQ, S.flat, S.ground, S.nearEnough, S.now, S.pay, S.profiles, S.saveSoon, S.sendState
-	local site, stopClimbing, takeLand, tell = S.site, S.stopClimbing, S.takeLand, S.tell
+	local site, stopClimbing, takeLand, tell, town = S.site, S.stopClimbing, S.takeLand, S.tell, S.town
 
 	-- Demandes du chef de secte. Chacune renvoie true ou false, puis un texte.
 	site.actions = {}
@@ -184,10 +184,11 @@ return function(S)
 	function site.actions.care(player, p)
 		if not atPlace(player, "Clinique") then return false, "La clinique est trop loin." end
 		local e = p.ent
-		if e.hum.Health >= e.hum.MaxHealth then return false, "Tu es en pleine santé. Garde ton or." end
+		if e.hum.Health >= e.hum.MaxHealth and not next(p.cultivation.Torn) then return false, "Tu es en pleine santé. Garde ton or." end
 		if not pay(player, { Or = Config.HealCost }) then return false, "Il te faut " .. Config.HealCost .. " or." end
+		local torn = town.meridiens.heal(player, p)
 		e.hum.Health = e.hum.MaxHealth
-		return true, "Le médecin referme tes blessures."
+		return true, torn and "Vingt aiguilles d'argent. Tes méridiens tiennent à nouveau." or "Le médecin referme tes blessures."
 	end
 	function site.actions.forge(player, p)
 		if not atPlace(player, "Forge") then return false, "La forge est trop loin." end

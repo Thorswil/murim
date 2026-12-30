@@ -114,6 +114,7 @@ function E.Panels(ctx)
 			return m and m.Name .. (E.Mine[1].Id == m.Id and "   ·   meneur" or leads() and "   ·   retirer" or "") or nil
 		end, ctx.OFF, function() if E.Band[i] and leads() then act("exclure", E.Band[i].Id) end end)
 	end
+	ctx.big(ui, function() return #E.Band > 0 and E.Mine[1].Id == player.UserId and ctx.keyed("Former ou rompre le cercle ([Formation])\nMoins de dégâts pour tous, contre ton Qi") or nil end, ctx.GREEN, function() ctx.send("formation") end)
 	ctx.big(ui, function() return #E.Band > 0 and "Quitter l'escouade" or nil end, ctx.RED, function() act("quitter") end)
 	-- Les joueurs les plus proches, à inviter
 	local function around(n)

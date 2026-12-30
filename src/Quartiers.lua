@@ -23,7 +23,7 @@ return function(ctx)
 	function quarters.study(player, id, i)
 		local p, book = profiles[player], Config.Grimoires[id] and Config.Grimoires[id][i]
 		if not p or not p.loaded or not book or p.jail or p.dream then return end
-		if p.read[id .. i] then return tell(player, "« " .. book.Name .. " » : tu le connais déjà par cœur") end
+		if p.read[id .. i] then return fxEvent:FireClient(player, "manuel", { Id = id, N = i }) end -- déjà lu : on peut le recopier
 		if not p.faction or p.faction.Id ~= id then return tell(player, "Le manuel est scellé. Seuls les membres de la secte peuvent l'ouvrir") end
 		if p.faction.Rank < book.Rank then return tell(player, "Le sceau tient bon : il faut être " .. F.RankName(id, book.Rank)) end
 		p.read[id .. i] = true
@@ -77,7 +77,8 @@ return function(ctx)
 		n = math.min(n, Config.MaxPills - p.town.Pills[brew.Id])
 		if n <= 0 then return tell(player, "Le chaudron fume noir. Rien à sauver") end
 		p.town.Pills[brew.Id] += n
-		tell(player, Config.Pills[brew.Id].Name .. " : +" .. n .. (n == 2 and ", feu parfait" or ""))
+		if n == 2 then p.town.Pure[brew.Id] = math.min(p.town.Pills[brew.Id], (p.town.Pure[brew.Id] or 0) + 1) end -- un feu parfait donne une pilule pure
+		tell(player, Config.Pills[brew.Id].Name .. " : +" .. n .. (n == 2 and ", dont une pure" or ""))
 		ctx.saveSoon(p)
 		ctx.sendState(player)
 	end

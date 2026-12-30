@@ -34,11 +34,12 @@ return function(ctx)
 		ctx.sendState(player)
 	end
 	local function openMeridians(player, p, e)
-		local new = C.Open(p.cultivation)
-		if #new > 0 then
-			tell(player, #new == 1 and "Méridien ouvert : " .. new[1] or #new .. " méridiens ouverts")
-			grown(player, p, e)
+		local n = C.Blocked(p.cultivation)
+		if n > (p.blocked or 0) then
+			tell(player, n == 1 and "Un méridien bloqué est à ta portée : [Perso], Cultivation" or n .. " méridiens bloqués à ta portée : [Perso], Cultivation")
+			ctx.sendState(player)
 		end
+		p.blocked = n
 	end
 	function voie.addXp(player, p, e, amount)
 		local c = p.cultivation
@@ -92,13 +93,22 @@ return function(ctx)
 		grown(player, p, e)
 		voie.show(player, p, e)
 	end
+	-- La foudre céleste. Sous un masque, le ciel ne trahit personne : lui seul la voit.
+	local function storm(player, c, kind, d)
+		if C.Shown(c) < c.Realm then fxEvent:FireClient(player, kind, d) else fxEvent:FireAllClients(kind, d) end
+	end
+	local function bolt(player, p, e) -- un souffle manqué, et le ciel frappe
+		if not p.trial or not p.trial.Storm then return end
+		hurt(e, e.hum.MaxHealth / (e.veil or 1) * Config.Storm.Hurt, Config.Storm.Low)
+		storm(player, p.cultivation, "foudre", { Model = e.model, N = 1, Hit = true })
+	end
 	local function win(player, p, e)
 		local c = p.cultivation
 		p.trial = nil
 		c.Realm, c.Stage, c.Xp = c.Realm + 1, 1, 0
 		c.Injury = 0
 		if c.Realm == 2 and not c.Neigong then c.Neigong = "Commun" end
-		C.Open(c)
+		C.SyncSword(c)
 		grown(player, p, e)
 		e.hum.Health = e.hum.MaxHealth
 		ctx.setQi(e, math.huge)
@@ -106,6 +116,7 @@ return function(ctx)
 		-- Les autres voient la lumière, pas le nom du royaume
 		fxEvent:FireAllClients("percee", e.model, C.Shown(c) == 4)
 		fxEvent:FireClient(player, "royaume", c.Realm)
+		if C.StormOf(c.Realm) then storm(player, c, "foudre", { Model = e.model, N = C.StormOf(c.Realm) }) end
 		ctx.eveil.rise(player, p, e)
 		voie.show(player, p, e)
 	end
@@ -116,12 +127,16 @@ return function(ctx)
 		if not p.birth then return tell(player, "Franchis d'abord la Porte du murim") end
 		if c.Realm >= C.MaxRealm then return tell(player, "Il n'y a plus de royaume au-dessus du tien") end
 		if not C.AtPeak(c) then return tell(player, "Il te faut d'abord remplir le stade du Pic : " .. C.Rank(c) .. " aujourd'hui") end
+		if C.Blocked(c) > 0 then return tell(player, "Il te reste " .. C.Blocked(c) .. " méridiens bloqués : ouvre-les d'abord ([Perso], Cultivation)") end
+		if next(c.Torn) then return tell(player, "Un méridien est encore abîmé : médite, ou va voir le médecin") end
 		if not e.meditating then return tell(player, "Une percée se tente en méditant ([Mediter])") end
 		if voie.sealed(p) then return tell(player, "Ton Qi est encore en désordre : " .. math.ceil(p.qiSeal - t) .. " s") end
 		local trial = C.Trial(c, talent(p))
 		trial.Window = math.min(0.4, trial.Window * ctx.quarters.calm(e.root.Position) * Config.BodyFx(p, "Calm", 1))
 		trial.At, trial.Hits, trial.Next = t, 0, 1
+		trial.Storm = C.StormOf(c.Realm + 1) ~= nil
 		p.trial = trial
+		if trial.Storm then storm(player, c, "tribulation", { Model = e.model, Time = trial.Beats[#trial.Beats] + 2 }) end
 		fxEvent:FireClient(player, "epreuve", { At = t, Beats = trial.Beats, Window = trial.Window, Need = trial.Need, Realm = c.Realm + 1 })
 	end
 	-- Une respiration. L'écran donne l'heure de l'appui ; on ne le croit qu'à une demi-seconde près.
@@ -131,11 +146,14 @@ return function(ctx)
 		if type(at) ~= "number" or at ~= at or math.abs(at - t) > 0.5 then at = t end
 		local dt = at - trial.At
 		-- Les souffles dépassés sont manqués
-		while trial.Beats[trial.Next] and dt > trial.Beats[trial.Next] + trial.Window do trial.Next += 1 end
+		while trial.Beats[trial.Next] and dt > trial.Beats[trial.Next] + trial.Window do
+			trial.Next += 1
+			bolt(player, p, p.ent)
+		end
 		local beat = trial.Beats[trial.Next]
 		if not beat or dt < beat - 0.7 then return end -- bien trop tôt : on ne compte rien
 		local good = math.abs(dt - beat) <= trial.Window
-		if good then trial.Hits += 1 end
+		if good then trial.Hits += 1 else bolt(player, p, p.ent) end
 		fxEvent:FireClient(player, "souffle", { I = trial.Next, Good = good })
 		trial.Next += 1
 	end
@@ -156,6 +174,11 @@ return function(ctx)
 		if second then e.voieAt -= 1 end
 		if p.trial then
 			local last = p.trial.Beats[#p.trial.Beats] + p.trial.Window + 0.5
+			-- Les souffles laissés passer, une fois sûr qu'aucun appui n'est encore en route
+			while p.trial.Beats[p.trial.Next] and t - p.trial.At > p.trial.Beats[p.trial.Next] + p.trial.Window + 0.55 do
+				p.trial.Next += 1
+				bolt(player, p, e)
+			end
 			if not e.meditating then
 				fail(player, p, e, "Ta percée est interrompue.")
 			elseif t - p.trial.At > last then
@@ -189,7 +212,7 @@ return function(ctx)
 	--------------------------------------------------------------
 	-- Pilules : renvoie la force de la pilule (0 : elle empoisonne)
 	--------------------------------------------------------------
-	function voie.swallow(player, p, e, id)
+	function voie.swallow(player, p, e, id, pure) -- pure : sortie d'un feu parfait
 		local c = p.cultivation
 		if id == "Purge" then
 			c.Toxicity = math.max(0, c.Toxicity - C.PurgePill)
@@ -197,7 +220,8 @@ return function(ctx)
 			return 1
 		end
 		local power = C.PillPower(c.Toxicity)
-		c.Toxicity = math.min(100, c.Toxicity + (C.PillToxin[id] or 0))
+		c.Toxicity = math.min(100, c.Toxicity + (C.PillToxin[id] or 0) * (pure and Config.Pure.Toxin or 1))
+		if pure then power *= Config.Pure.Power end
 		if power == 0 then hurt(e, 15, 0.05) end
 		voie.show(player, p, e)
 		return power
@@ -234,7 +258,7 @@ return function(ctx)
 				if d.Magnitude < far and (d.Magnitude < 6 or look:Dot(d.Unit) > 0.5) then best, far = b, d.Magnitude end
 			end
 		end
-		if not best then return tell(player, "Personne devant toi à jauger") end
+		if not best then return tell(player, ctx.maitres.gauge(e) or "Personne devant toi à jauger") end
 		local q = best.player and ctx.profiles[best.player]
 		local seen = C.Gauge(p.cultivation, q and q.cultivation or C.FoeRealm(best.hum.MaxHealth, best.boss))
 		local text = seen.Text
@@ -271,6 +295,11 @@ return function(ctx)
 		C.Open(c)
 		ctx.applyBody(e, false)
 		return C.Rank(c) .. ", plein. Médite, puis tente la percée."
+	end
+	function ctx.admin.foudre(p, player, e)
+		fxEvent:FireAllClients("tribulation", { Model = e.model, Time = 5 })
+		task.delay(3, function() if e.model.Parent then fxEvent:FireAllClients("foudre", { Model = e.model, N = Config.Storm.Bolts[C.MaxRealm] }) end end)
+		return "Lève les yeux."
 	end
 	function ctx.admin.epiphanie(p, player) voie.bless(player, p) return "Épiphanie : une minute." end
 	function ctx.admin.deviation(p, player, e)

@@ -20,6 +20,10 @@ local function v(x, z) return Vector3.new(P.X + x, 0.4, P.Z + z) end
 local SURNAMES = { "Li", "Wang", "Zhang", "Chen", "Zhao", "Zhou", "Xu", "Sun", "Ma", "Guo", "He", "Luo", "Song", "Han", "Feng", "Cao", "Peng", "Yuan" }
 local GIVEN = { "Wei", "Mei", "Fang", "Bao", "Lan", "Jun", "Ying", "Tao", "Xiu", "Hong", "Ping", "Lei", "Qing", "Shan", "Yue", "Dong" }
 local LINES = {
+	["Vieux balayeur"] = { "Les feuilles tombent. Je balaie. Elles tombent.", "Tu marches fort. Ça réveille les fourmis.", "Moi ? Je tiens le balai, c'est tout." },
+	["Vieil ermite"] = { "…", "Tu cherches le maître ? Il est en haut. Ils sont toujours en haut.", "La pluie aussi monte la montagne. Elle n'est pas pressée." },
+	["Vieux gardien"] = { "Ce prunier a fleuri trois fois cette année. Il s'ennuie.", "Bois, ou passe. Mais ne reste pas planté là.", "Ma garde est finie depuis vingt ans. J'aime l'endroit." },
+	["Vieux joueur de go"] = { "Tu regardes la pierre. Regarde le vide.", "J'ai perdu contre moi-même, ce matin. Belle partie.", "Le pont fait des angles. L'eau, elle, fait des promesses." },
 	Aubergiste = { "Du vin de prunier ? Il fait oublier les défaites.", "Un cultivateur a cassé ma table hier. Il a payé avec un manuel… illisible.", "Repose-toi bien : un corps fatigué n'apprend rien." },
 	Forgeron = { "Le métal parle. Le tien se plaint.", "Apporte du fer des carrières de l'est, je ferai chanter ta lame.", "On dit que les forgerons divins n'ont plus un cheveu sur la tête." },
 	Palefrenier = { "Va une fois quelque part à pied, et mes chevaux connaîtront la route.", "Shaolin est à l'est, juste derrière la colline. On voit la pagode de loin." },
@@ -493,6 +497,15 @@ do
 		local at, fire = spot("Culte", math.sin(a) * 21, 44.24, 116 + math.cos(a) * 21).Position, spot("Culte", 0, 44.24, 116).Position
 		add("Disciple Culte", { Acts = { "Prie" } }, { Fixed = CFrame.lookAt(at, fire), Kind = "Prie", Still = true })
 		list[#list].House = "Culte"
+	end
+	-- Près de quelques grandes portes, quelqu'un que personne ne remarque
+	for _, h in ipairs(Config.Hermits) do
+		for _, d in ipairs(Config.Domains) do
+			if d.Id == h.House then
+				add(h.Job, { Acts = { h.Kind } }, { Fixed = spot(d.Id, h.X, 0, -d.Front - h.Out), Kind = h.Kind, Still = true })
+				list[#list].Name, list[#list].Hermit = h.Name, h.Id
+			end
+		end
 	end
 	-- Où il vit et jusqu'où il s'éloigne : on ne calcule rien pour ceux qui sont loin
 	for _, w in ipairs(list) do

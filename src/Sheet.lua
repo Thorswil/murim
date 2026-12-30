@@ -142,10 +142,23 @@
 		me.title("Méridiens")
 		me.note(76, function()
 			local main, extra = Cultivation.Opened(c())
-			if main == 0 then return "Tous fermés. Ils s'ouvrent à partir de « Deuxième Classe »." end
+			if main + extra + Cultivation.TornCount(c()) == 0 then return c().Realm < 3 and "Tous fermés. On les ouvre à partir de « Deuxième Classe »." or "Aucun n'est ouvert." end
 			local names = {}
-			for _, id in ipairs(extra > 0 and Cultivation.Extra or Cultivation.Main) do if c().Meridians[id] then table.insert(names, id) end end
+			for _, id in ipairs(extra > 0 and Cultivation.Extra or Cultivation.Main) do if c().Meridians[id] then table.insert(names, id .. (c().Torn[id] and " (abîmé)" or "")) end end
 			return "Principaux : " .. main .. " / 12   ·   Extraordinaires : " .. extra .. " / 8\n" .. table.concat(names, ", ")
+		end)
+		big(me, function()
+			local id, cost = Cultivation.NextMeridian(c())
+			return id and "Ouvrir : " .. id .. "\nEn méditant, " .. cost .. " Qi" or nil
+		end, GREEN, function() ask(me, "meridien", "Qi") end)
+		big(me, function()
+			local id = Cultivation.NextMeridian(c())
+			return id and (mine().Pills.Qi or 0) > 0 and "Forcer le passage avec une pilule de Qi   (x" .. mine().Pills.Qi .. ")\nTon sang se charge" or nil
+		end, OFF, function() ask(me, "meridien", "Pilule") end)
+		me.note(36, function()
+			local n, left = 0, 0
+			for _, t in pairs(c().Torn) do n, left = n + 1, math.max(left, t) end
+			return n > 0 and n .. (n > 1 and " méridiens abîmés" or " méridien abîmé") .. " : ton Qi fuit. Médite (" .. math.ceil(left / Config.Tear.Calm / 60) .. " min) ou va voir le médecin." or ""
 		end)
 		me.title("Neigong")
 		me.note(56, function() return c().Realm < 2 and "Un corps mortel ne sent pas encore le Qi. Réussis ta première percée." or "Un seul circule à la fois. On apprend celui d'une maison en battant son maître, ou en montant d'un rang chez elle." end)
@@ -191,9 +204,10 @@
 		for i, id in ipairs(Config.PillOrder) do
 			big(me, function()
 				local n = mine().Pills[id] or 0
-				return Config.Pills[id].Name .. "  x" .. n .. (n > 0 and "   ·   avaler (" .. keyName(keyOf("Pilule" .. i)) .. ")" or "") .. "\n" .. Config.Pills[id].Text
+				return Config.Pills[id].Name .. "  x" .. n .. (((mine().Pure or {})[id] or 0) > 0 and " (" .. mine().Pure[id] .. " pure)" or "") .. (n > 0 and "   ·   avaler (" .. keyName(keyOf("Pilule" .. i)) .. ")" or "") .. "\n" .. Config.Pills[id].Text
 			end, OFF, function() ask(me, "swallow", id) end)
 		end
+		big(me, function() return "Manuscrits   ·   " .. #(state.Scrolls or {}) .. " / " .. Config.Scroll.Max end, OFF, function() fx.manuel(nil) end)
 		me.title("Équipement")
 		row("Tenue", function()
 			local w = mine()

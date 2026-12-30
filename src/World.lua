@@ -158,6 +158,10 @@ do
 		local root = d.Model and d.Model:FindFirstChild("HumanoidRootPart")
 		if root and near(root.Position) then play("Souffle", root, 0.9) end
 	end)
+	function fx.tonnerre(pos, big)
+		play("GrosImpact", pos, big and 1.6 or 1.1, 0.55)
+		play("Tambour", pos, big and 1.8 or 1.2, 0.6)
+	end
 	add("tech", function(d)
 		if near(d.CF.Position) then
 			play("EpeeLourde", d.CF.Position, 1.4, 0.8)

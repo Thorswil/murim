@@ -591,6 +591,8 @@ for _, m in ipairs({
 @@LIGNEEECRAN@@]==] },
 	{ "QiEcran", [==[
 @@QIECRAN@@]==] },
+	{ "SecretsEcran", [==[
+@@SECRETSECRAN@@]==] },
 	{ "ConfortEcran", [==[
 @@CONFORTECRAN@@]==] },
 	{ "EveilEcran", [==[
@@ -634,6 +636,14 @@ for _, m in ipairs({
 @@OMBRES@@]==] },
 	{ "Escouade", [==[
 @@ESCOUADE@@]==] },
+	{ "Formations", [==[
+@@FORMATIONS@@]==] },
+	{ "Maitres", [==[
+@@MAITRES@@]==] },
+	{ "Meridiens", [==[
+@@MERIDIENS@@]==] },
+	{ "Manuscrits", [==[
+@@MANUSCRITS@@]==] },
 	{ "Confort", [==[
 @@CONFORT@@]==] },
 	{ "Eveil", [==[

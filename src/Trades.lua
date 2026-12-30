@@ -137,16 +137,18 @@ return function(S)
 			if id == "Qi" and e.qi >= maxQi(e) then return false, "Ton Qi est déjà plein." end
 			if id == "Purge" and p.cultivation.Toxicity <= 0 then return false, "Ton corps est déjà pur." end
 			-- Trop de pilules : elles perdent leur force, puis empoisonnent
-			local power = voie.swallow(player, p, e, id)
+			local pure = (p.town.Pure[id] or 0) > 0
+			local power = voie.swallow(player, p, e, id, pure)
 			if id == "Sang" then
 				e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + e.hum.MaxHealth / 2 * power)
 			elseif id == "Qi" then
 				setQi(e, e.qi + 60 * power)
 			elseif id == "Tigre" and power > 0 then
-				p.tiger = now() + Config.TigerTime * power
+				p.tiger = now() + Config.TigerTime * math.min(power, 1.25)
 			end
 			p.pillAt = now() + Config.PillDelay
 			p.town.Pills[id] -= 1
+			if pure then p.town.Pure[id] -= 1 end
 			fxEvent:FireAllClients("ring", e.root.Position, pill.Color, 1, 7, 0.5)
 			return done(player, p, pill.Name .. (power == 0 and " : ton corps la rejette, elle t'empoisonne ! Médite ou prends une pilule de purge." or power < 1 and " avalée, à moitié de sa force : ton corps est chargé de toxines." or " avalée."))
 		end

@@ -48,6 +48,7 @@ do
 		return true
 	end
 	require(folder:WaitForChild("ConfortEcran")).Panels(screen)
+	require(folder:WaitForChild("SecretsEcran")).Panels(screen)
 	require(folder:WaitForChild("VoieEcran"))(screen)
 	require(folder:WaitForChild("QiEcran")).Panels(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")

@@ -7,7 +7,7 @@ def rooms(): # les planchers intérieurs, relevés par geo.py
 # Assemble un faux Roblox minimal + Config + Server et joue des scénarios
 import sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg as _c
-PARTS=(('Loi', 'Law'), ('Defis', 'Sects'), ('Metiers', 'Trades'), ('Tenue', 'Tenue'), ('Chantiers', 'Chantiers'), ('Services', 'Services'), ('Essais', 'Essais'), ('Adversaires', 'Adversaires'), ('Escouade', 'Escouade'), ('Confort', 'Confort'))
+PARTS=(('Loi', 'Law'), ('Defis', 'Sects'), ('Metiers', 'Trades'), ('Tenue', 'Tenue'), ('Chantiers', 'Chantiers'), ('Services', 'Services'), ('Essais', 'Essais'), ('Adversaires', 'Adversaires'), ('Escouade', 'Escouade'), ('Confort', 'Confort'), ('Formations','Formations'), ('Maitres','Maitres'), ('Meridiens','Meridiens'), ('Manuscrits','Manuscrits'))
 cfg=_c(); rd=lambda f:open('/home/user/murim/src/'+f).read(); lx=open('/home/user/murim/src/Lieux.lua').read(); srv=open('/home/user/murim/src/Server.lua').read(); flk=open('/home/user/murim/src/Folk.lua').read(); sty=open('/home/user/murim/src/Style.lua').read()
 mock=r'''
 local T=0
