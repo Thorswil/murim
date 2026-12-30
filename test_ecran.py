@@ -39,6 +39,8 @@ local asked={} local function ask(_,k,a) table.insert(asked,k) end local sent={}
 local state={Cult=CUL.Fresh(),Faction={Id="Culte",Rank=4,Merit=300,Day=0},Fiefs={Saules=0},Birth={Origin="Orphelin",Talent="Genie"},Techs={},Weapon="Epee",Town={Pills={},Armours={},Blades={},Owned={},Manuals={},Bank=0,Armour=0,Hold=0},Arts={}}
 local fx={ring=function() end,shake=function() end,announce=function(a,b) assert(a and b) table.insert(texts,a.." / "..b) end,feuds=function() return {} end} local ACTIONS={} local shown
 local keyName,keyOf=function(k) return k end,function(id) return Config.KeyActions[id][2] end local function keyed(t) return (t:gsub("%[(%w+)%]",function(id) return Config.KeyActions[id] and keyOf(id) end)) end
+local LEC=(function() local script,require=SC,req '''+rd('LigneeEcran.lua')+r'''
+end)() LEC({make=make,label=label,button=button,round=round,stroke=round,fx=fx,gui=gui,player=player,INK=INK,PAPER=PAPER,RED=RED,OFF=OFF,GREEN=KEYCOLOR.L,ACTIONS=ACTIONS,keyed=keyed,big=big,ask=ask,panel=panel,state=function() return state end,send=function(k,a) table.insert(sent,k) end,free=function() return true end,setPanel=function(id) shown=id panels[id].refresh() end})
 ECR({make=make,label=label,button=button,round=round,stroke=round,fx=fx,gui=gui,player=player,INK=INK,PAPER=PAPER,RED=RED,OFF=OFF,GREEN=KEYCOLOR.L,ACTIONS=ACTIONS,keyed=keyed,big=big,ask=ask,panel=panel,state=function() return state end,send=function(k,a) table.insert(sent,k) end,free=function() return true end,setPanel=function(id) shown=id panels[id].refresh() end})
 local beat=sig() RunService.Heartbeat=beat local OEC=(function() local script,require=SC,req '''+rd('OmbresEcran.lua')+r'''
 end)()

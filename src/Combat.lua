@@ -16,6 +16,9 @@ return function(ctx)
 		e.cool, e.gapAt = {}, now() + 1.5
 		e.model:SetAttribute("Souffle", spec.Qi)
 		e.model:SetAttribute("Lame", tier.Aura)
+		-- Un cri de sa maison au premier échange, une fois sur deux
+		local voice = ctx.Folk and ctx.Folk.Voice and ctx.Folk.Voice[spec.Qi]
+		if voice and math.random() < (e.boss and 1 or 0.5) then ctx.pop(e, voice.Cri[math.random(1, #voice.Cri)], "info") end
 	end
 	local function breathe(e)
 		local t = now()

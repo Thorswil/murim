@@ -150,9 +150,12 @@ end
 local function drawLaw()
 	local prize, jail = player:GetAttribute("Prime") or 0, player:GetAttribute("Prison") or 0
 	local left = math.ceil(jail - Workspace:GetServerTimeNow())
-	lawBox.Visible = prize > 0 or jail > 0
+	local contract = player:GetAttribute("Contrat") or 0
+	lawBox.Visible = prize > 0 or jail > 0 or contract > 0
 	if jail > 0 then
 		lawBox.Text = "En prison : " .. string.format("%d:%02d", math.max(0, left) // 60, math.max(0, left) % 60) .. "\nPayer l'amende et sortir (" .. math.max(10, prize) .. " or)"
+	elseif prize <= 0 then
+		lawBox.Text = "Contrat sur ta tête  ·  " .. contract .. " or\nMéfie-toi des chasseurs. Il se rachète au tableau des avis"
 	else
 		lawBox.Text = "Recherché  ·  prime de " .. prize .. " or" .. (prize >= Config.OutlawAt and "\nLes autres joueurs peuvent t'arrêter" or "\nPaie ou rends-toi au poste de garde")
 	end
@@ -995,6 +998,7 @@ do
 		free = function() return not panelOpen and not placing end, setPanel = function(id) setPanel(id) end,
 	}
 	require(folder:WaitForChild("OmbresEcran"))(screen)
+	require(folder:WaitForChild("LigneeEcran"))(screen)
 	require(folder:WaitForChild("VoieEcran"))(screen)
 	require(folder:WaitForChild("QiEcran")).Panels(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")
@@ -1860,7 +1864,7 @@ do
 end
 
 ------------------------------------------------------------------
--- Escalade : sauter contre une paroi et garder Espace, puis avancer pour monter
+-- Saut mural : en l'air contre un mur, un appui sur Espace. Escalade : garder Espace appuyé, puis avancer pour monter
 ------------------------------------------------------------------
 do
 	local params = RaycastParams.new()
@@ -1870,6 +1874,7 @@ do
 	local normal = Vector3.new(0, 0, 1)
 	local startedAt, endedAt, lastJump, airSince = 0, 0, 0, nil
 	local leaps, flight = 0, nil -- sauts faits depuis le sol, saut en cours
+	local pressedAt, wish, leapAt = 0, nil, 0 -- dernier appui sur Espace, appui arrivé juste avant le mur, dernier rebond
 
 	local function cast(from, dir) return Workspace:Raycast(from, dir, params) end
 	local function steep(hit) return hit ~= nil and math.abs(hit.Normal.Y) < 0.6 end
@@ -1887,14 +1892,17 @@ do
 		root.AssemblyLinearVelocity = push or Vector3.zero
 	end
 
-	local function start(toward)
-		local root, hum = myRoot()
-		if not root or panelOpen or placing or stunned() or (player:GetAttribute("Endurance") or 0) < 5 or player:GetAttribute("Medite") then return end
+	local function barred() return panelOpen or placing or stunned() or player:GetAttribute("Medite") or (player:GetAttribute("Prison") or 0) > 0 end
+	local function ignore()
 		local ignored = { fighters }
 		for _, p in ipairs(Players:GetPlayers()) do if p.Character then table.insert(ignored, p.Character) end end
 		params.FilterDescendantsInstances = ignored
-		local look = toward or root.CFrame.LookVector
-		local hit = cast(root.Position, look * (toward and 4.5 or 3.4))
+	end
+	local function start()
+		local root, hum = myRoot()
+		if not root or barred() or (player:GetAttribute("Endurance") or 0) < 5 then return end
+		ignore()
+		local hit = cast(root.Position, root.CFrame.LookVector * 3.4)
 		if not steep(hit) or level(hit.Normal).Magnitude < 0.1 then return end
 		normal = level(hit.Normal).Unit
 		climbing, startedAt = true, os.clock()
@@ -1957,27 +1965,59 @@ do
 		return false
 	end
 
-	-- De mur en mur : le niveau d'arts externes donne le nombre de sauts et leur force
-	local function leap()
+	-- Le mur que l'on touche, de face, de côté ou de dos : le plus proche
+	local function touched(reach)
+		local root, hum = myRoot()
+		if not root then return nil end
+		ignore()
+		local best
+		local look, side = level(root.CFrame.LookVector), level(root.CFrame.RightVector)
+		for _, dir in ipairs({ level(hum.MoveDirection), level(root.AssemblyLinearVelocity), look, side, -side, -look, look + side, look - side }) do
+			if dir.Magnitude > 0.1 then
+				local hit = cast(root.Position, dir.Unit * reach)
+				if steep(hit) and level(hit.Normal).Magnitude > 0.1 and (not best or hit.Distance < best.Distance) then best = hit end
+			end
+		end
+		return best and level(best.Normal).Unit
+	end
+	-- Le rebond : tout de suite, vers là où l'on se dirige, sinon vers là où l'on regarde
+	local function leap(from)
 		local root, hum = myRoot()
 		if not root then return end
 		local body = player:GetAttribute("Corps") or 0
-		local allowed = Config.Leaps(body)
-		if leaps >= allowed or (player:GetAttribute("Endurance") or 0) < Config.LeapCost then
-			if allowed == 0 then tell("Sauter de mur en mur : arts externes niveau 2")
-			elseif leaps >= allowed then tell("Plus de saut : touche le sol pour te reposer") end
+		wish = nil
+		if leaps >= Config.Leaps(body) or (player:GetAttribute("Endurance") or 0) < Config.LeapCost then
+			if os.clock() - leapAt > 0.25 then tell(leaps >= Config.Leaps(body) and "Plus de saut : touche le sol pour te reposer" or "Plus d'endurance") end
+			leapAt = os.clock()
 			stop(normal * 34 + UP * 38)
 			return
 		end
 		leaps += 1
-		-- On rebondit vers là où l'on se dirige, sinon vers là où l'on regarde
+		normal = from
 		local look, power = camera.CFrame.LookVector, math.sqrt(state.Jump or 1)
-		local dir = Config.WallLeap(normal, hum.MoveDirection, look)
+		local dir = Config.WallLeap(from, hum.MoveDirection, look)
+		local speed = Config.LeapSpeed(body) * power
 		actionEvent:FireServer("leap")
-		stop(UP * (46 + body * 0.6 + math.clamp(look.Y, 0, 0.8) * 14) * power) -- lever les yeux fait monter plus haut
+		stop()
+		leapAt, endedAt = os.clock(), os.clock()
+		if flight then flight.Push:Destroy() end
+		hum:ChangeState(Enum.HumanoidStateType.Freefall)
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + dir)
-		flight = { Dir = dir, Start = os.clock(), Push = slide(dir * Config.LeapSpeed(body) * power, 0.5) }
+		root.AssemblyLinearVelocity = dir * speed + UP * (46 + body * 0.6 + math.clamp(look.Y, 0, 0.8) * 14) * power -- lever les yeux fait monter plus haut
+		flight = { Dir = dir, Speed = speed, Start = os.clock(), Push = slide(dir * speed, 0.45) }
 		fx.ring(root.Position, Config.Colors[state.Color].Color, 2, 9, 0.35)
+	end
+	-- Un appui sur Espace. Au sol, c'est un saut normal ; un peu trop tôt avant le mur, il compte quand même à l'impact.
+	local function tap()
+		local t = os.clock()
+		pressedAt = t
+		if vaulting or barred() then return end
+		if climbing then
+			leap(normal)
+		elseif airSince and t - leapAt > 0.12 then
+			local wall = touched(3.4)
+			if wall then leap(wall) else wish = t end
+		end
 	end
 
 	RunService.PreSimulation:Connect(function(dt)
@@ -1985,10 +2025,16 @@ do
 		if not root then flight = nil end
 		if flight and root then
 			local age = os.clock() - flight.Start
-			if age > 0.9 or (age > 0.2 and hum.FloorMaterial ~= Enum.Material.Air) then
+			if age > 0.45 or age > 0.15 and hum.FloorMaterial ~= Enum.Material.Air or age > 0.1 and steep(cast(root.Position, flight.Dir * 2.6)) then
+				flight.Push:Destroy() -- sol ou mur d'en face : plus rien ne pousse, prêt à rebondir
 				flight = nil
-			elseif age > 0.1 and steep(cast(root.Position, flight.Dir * 4)) then
-				start(flight.Dir) -- on s'accroche au mur d'en face
+			elseif hum.MoveDirection.Magnitude > 0.1 then
+				-- On garde la main sur sa trajectoire
+				local dir = level(flight.Dir:Lerp(hum.MoveDirection, math.min(1, dt * 4)))
+				if dir.Magnitude > 0.1 then
+					flight.Dir = dir.Unit
+					flight.Push.VectorVelocity = flight.Dir * flight.Speed
+				end
 			end
 		end
 		if not root then
@@ -1996,7 +2042,13 @@ do
 			airSince = nil
 			return
 		end
-		if hum.FloorMaterial == Enum.Material.Air then airSince = airSince or os.clock() else airSince, leaps = nil, climbing and leaps or 0 end
+		if hum.FloorMaterial == Enum.Material.Air then airSince = airSince or os.clock() else airSince, leaps, wish = nil, climbing and leaps or 0, nil end
+		if wish and not climbing then
+			if os.clock() - wish > 0.22 or barred() then wish = nil else
+				local wall = touched(3)
+				if wall then leap(wall) end
+			end
+		end
 		if not climbing or vaulting then return end
 		if stunned() or panelOpen or (player:GetAttribute("Endurance") or 0) < 1 then
 			stop(normal * 8)
@@ -2035,17 +2087,19 @@ do
 		root.AssemblyAngularVelocity = Vector3.zero
 	end)
 
+	-- Le jeu se réserve Espace pour sauter : on écoute quand même l'appui, sauf pendant qu'on écrit
+	UserInputService.InputBegan:Connect(function(input)
+		if (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA) and not UserInputService:GetFocusedTextBox() then tap() end
+	end)
 	UserInputService.JumpRequest:Connect(function()
 		local t = os.clock()
-		local fresh = t - lastJump > 0.2 -- la touche tenue envoie des demandes sans arrêt
+		local fresh = t - lastJump > 0.12 -- la touche tenue envoie des demandes sans arrêt
 		lastJump = t
-		if climbing then
-			if fresh and not vaulting and t - startedAt > 0.15 then leap() end
-		elseif airSince and t - airSince > 0.12 and t - endedAt > 0.45 then
-			start()
-		end
+		if fresh and UserInputService:GetLastInputType() == Enum.UserInputType.Touch then return tap() end
+		-- Espace gardé appuyé contre un mur : on grimpe
+		if not climbing and airSince and t - pressedAt > 0.3 and t - airSince > 0.12 and t - endedAt > 0.45 then start() end
 	end)
-	player.CharacterAdded:Connect(function() climbing, vaulting, flight, leaps = false, false, nil, 0 end)
+	player.CharacterAdded:Connect(function() climbing, vaulting, flight, leaps, wish = false, false, nil, 0, nil end)
 end
 
 ------------------------------------------------------------------
@@ -2364,6 +2418,6 @@ end
 task.spawn(function()
 	require(folder:WaitForChild("Habitants")).Start({
 		make = make, label = label, step = function(pos, distance) if fx.footstep then fx.footstep(pos, distance) end end, root = function() return (myRoot()) end, busy = function() return placing end,
-		fame = function() return state.Rep or 0, Config.FameName(state.Rep or 0) end,
+		fame = function() return state.Rep or 0, Config.FameName(state.Rep or 0) end, side = function() return state.Faction end,
 	})
 end)

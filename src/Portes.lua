@@ -38,6 +38,7 @@ return function(ctx)
 		local t = os.time()
 		if F.Open[id] then return "Ouvert" end
 		if p.faction and p.faction.Id == id then return "Plaque" end
+		if p.line and p.line.Vassal and p.line.Vassal.Id == id then return "Affilie" end
 		if (p.passes[id] or 0) > t then return "Passe" end
 		if (p.passes.Alliance or 0) > t and not F.Outlaw[id] then return "Alliance" end
 		if p.arts[id] then return "Vainqueur" end
@@ -45,7 +46,7 @@ return function(ctx)
 		if family and (family.Id or family.Name) == id then return "Famille" end
 		return nil
 	end
-	local GREET = { Plaque = "Plaque reconnue. Entre.", Passe = "Laissez-passer en règle. Entre.", Alliance = "Le sceau de l'Alliance. Entre, et tiens-toi bien.", Vainqueur = "Tu as battu notre maître. La porte t'est ouverte.", Famille = "Bienvenue chez toi.", Ouvert = "Pas de porte, pas de garde. Entre donc." }
+	local GREET = { Affilie = "Secte affiliée. Vous êtes ici chez vous.", Plaque = "Plaque reconnue. Entre.", Passe = "Laissez-passer en règle. Entre.", Alliance = "Le sceau de l'Alliance. Entre, et tiens-toi bien.", Vainqueur = "Tu as battu notre maître. La porte t'est ouverte.", Famille = "Bienvenue chez toi.", Ouvert = "Pas de porte, pas de garde. Entre donc." }
 	local function done(player, p)
 		ctx.saveSoon(p)
 		ctx.sendState(player)

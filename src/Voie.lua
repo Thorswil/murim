@@ -2,6 +2,7 @@
 -- Serveur : méditation, XP de cultivation, percées, déviation de Qi, toxicité, épiphanies, jaugeage.
 -- Reçoit du script principal les outils dont il a besoin (ctx) et rend la table « voie ».
 local C = require(game:GetService("ReplicatedStorage"):WaitForChild("Murim"):WaitForChild("Cultivation"))
+local F = require(game:GetService("ReplicatedStorage"):WaitForChild("Murim"):WaitForChild("Factions"))
 return function(ctx)
 	local voie = {}
 	local Config, now, tell, fxEvent = ctx.Config, ctx.now, ctx.tell, ctx.fxEvent
@@ -201,6 +202,7 @@ return function(ctx)
 	--------------------------------------------------------------
 	function voie.knows(p, id)
 		if id == "Commun" then return p.cultivation == nil or p.cultivation.Realm >= 2 end
+		if id == "Demon" then return not (p.spy and p.spy.Mole) and F.Demonic(p.faction, p.line) end -- le chef du Culte et son héritier
 		return p.arts[id] ~= nil or p.faction ~= nil and p.faction.Id == id and p.faction.Rank >= 2
 	end
 	function ctx.actions.neigong(player, p, id)

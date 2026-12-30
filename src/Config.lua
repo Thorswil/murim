@@ -76,7 +76,7 @@ function Config.WallLeap(normal, move, look)
 end
 Config.LightQiMax = 200 -- au-delà, plus de Qi dure plus longtemps mais ne fait plus courir plus vite
 -- Touches : chacun peut les changer
-Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention" }
+Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention", "Transmis", "Lignee" }
 Config.KeyActions = {
 	L = { "Attaque légère", "Clic" }, H = { "Attaque lourde", "R" }, P = { "Parade", "F" }, Leger = { "Pas léger (maintenir)", "LeftShift" }, Esquive = { "Esquive", "Q" }, Cible = { "Verrouiller une cible", "Z" },
 	Mediter = { "Méditer", "G" }, Perso = { "Mon personnage", "C" }, Carte = { "Carte du monde", "M" }, Aide = { "Afficher l'aide", "H" }, Atelier = { "Atelier de techniques", "T" }, Secte = { "Secte", "Y" }, QG = { "Quartier général", "U" },
@@ -84,6 +84,7 @@ Config.KeyActions = {
 	Pilule1 = { "Pilule de sang", "Four" }, Pilule2 = { "Pilule de Qi", "Five" }, Pilule3 = { "Pilule du tigre", "Six" }, Pilule4 = { "Pilule de purge", "Seven" },
 	Percee = { "Percée et respiration", "B" }, Jauger = { "Jauger quelqu'un", "V" }, Tortue = { "Respiration de la Tortue", "X" },
 	Masque = { "Masquer son aura", "J" }, Intention = { "Intention meurtrière", "I" },
+	Transmis = { "Art transmis par mon maître", "N" }, Lignee = { "Ma lignée et ma secte", "O" },
 }
 Config.KeyTaken = { "W", "A", "S", "D", "Up", "Down", "Left", "Right", "Space", "Escape", "Slash", "Tab", "K", "E", "Unknown", "Return", "LeftSuper", "RightSuper" }
 Config.LearnNeeded = 8 -- essais pour réapprendre une technique avec une autre arme
@@ -433,9 +434,9 @@ Config.ClimbGain = { Mountain = 1, Wall = 0.4 }
 Config.ClimbCost = 5 -- endurance par seconde
 Config.StaminaRest = 25 -- endurance rendue par seconde quand on ne grimpe pas
 function Config.MaxStamina(level) return 100 + 10 * level end
--- Sauts de mur en mur sans retoucher le sol : 1 au niveau 2, puis un de plus tous les 2 niveaux
+-- Sauts de mur en mur sans retoucher le sol : 3 pour tout le monde, puis un de plus tous les 2 niveaux
 Config.LeapCost = 6 -- endurance
-function Config.Leaps(level) return math.floor(level / 2) end
+function Config.Leaps(level) return 3 + math.floor(level / 2) end
 function Config.LeapSpeed(level) return 42 + 1.5 * level end
 function Config.MaxHealth(level) return 100 + 2 * level end
 function Config.BodyPower(level) return 1 + 0.01 * level end -- coups légers et lourds
@@ -448,7 +449,7 @@ Config.Elixir = { Name = "Élixir du Souffle caché", Qi = 15 }
 Config.Tuto = {
 	{ Id = "Frapper", Need = 8, Text = "Frappe un mannequin ([L] : légère, [H] : lourde)" },
 	{ Id = "Parer", Need = 3, Text = "Pare des coups avec [P], face au mannequin qui frappe" },
-	{ Id = "Grimper", Need = 30, Text = "Grimpe à un mur ou une falaise (saute contre lui, garde Espace)" },
+	{ Id = "Grimper", Need = 30, Text = "Grimpe à un mur ou une falaise (saute contre lui en gardant Espace appuyé)" },
 	{ Id = "Mediter", Need = 6, Text = "Médite quelques secondes ([Mediter])" },
 	{ Id = "Creer", Need = 1, Text = "Crée ta première technique ([Atelier])" },
 	{ Id = "Maitre", Need = 1, Text = "Bats le maître du dojo sur l'estrade" },
@@ -759,6 +760,8 @@ Config.AdminActions = {
 	{ Id = "corps", Name = "Constitution suivante" },
 	{ Id = "espion", Name = "Espion : confiance des réseaux" },
 	{ Id = "merite", Name = "+150 de mérite dans ma faction" },
+	{ Id = "chef", Name = "Devenir chef de ma faction" },
+	{ Id = "contrat", Name = "Prime de joueur sur ma tête (+100 or)" },
 	{ Id = "raid", Name = "Raid sur le village où je suis" },
 	{ Id = "wanted", Name = "Devenir recherché (+150 or de prime)" },
 	{ Id = "clean", Name = "Effacer ma prime, sortir de prison" },

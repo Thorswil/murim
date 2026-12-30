@@ -11,7 +11,7 @@ local r,h=PA.Character.ch.HumanoidRootPart,PA.Character.ch.Humanoid local functi
 local function go(p) r.Position=p r.CFrame=cf(p,V.new(0,0,-1)) end local function act1(k,a) act.OnServerEvent:Fire(PA,k,a) end
 local function live(x) local n,l=0,{} for _,m in made do if m.ch.Humanoid.Health>0 and not m.gone and (not x or m.Name:find(x)) then n+=1 table.insert(l,m) end end return n,l end
 -- calculs purs
-check("24 neigong de maison et un commun",#CUL.NeigongOrder==25) for _,id in CUL.NeigongOrder do assert(CUL.Neigong[id],id) assert(#CUL.NeigongText(id)>3) end
+check("24 neigong de maison, un commun, celui du Démon",#CUL.NeigongOrder==26) for _,id in CUL.NeigongOrder do assert(CUL.Neigong[id],id) assert(#CUL.NeigongText(id)>3) end
 local up=true local pq,ph=0,0 for R=1,7 do for S=1,3 do local c=CUL.Fresh() c.Realm,c.Stage=R,S c.Xp=0 CUL.Open(c) local q,hh=CUL.QiBonus(c),CUL.HpBonus(c) if q<pq or hh<ph then up=false end pq,ph=q,hh end end check("Qi et vie montent toujours : "..pq.." / "..ph,up)
 local c=CUL.Fresh() c.Realm=7 c.Stage=3 CUL.Open(c) check("20 méridiens au bout",select(1,CUL.Opened(c))==12 and select(2,CUL.Opened(c))==8)
 local function who(R,x) local c=CUL.Fresh() c.Realm=R for k,v in x or {} do c[k]=v end return c end
@@ -19,7 +19,7 @@ check("jauge exacte",CUL.Gauge(who(4),who(2)).Kind=="Exact") check("jauge insond
 check("détection et tortue",CUL.Senses(who(3),nil,who(2)) and not CUL.Senses(who(3),nil,who(2,{StealthActive=true})))
 check("sauvegarde folle",(function() local x=CUL.Unpack({Realm=99,Stage=0/0,Xp=-5,Injury="x",Toxicity=1e9,Neigong="Culte",MaskedRealm=9},function() return false end) return x.Realm==7 and x.Stage==1 and x.Xp==0 and x.Injury==0 and x.Toxicity==100 and x.Neigong==nil and x.MaskedRealm==nil end)())
 local z,zm=CUL.Zone(CFG.Plains+V.new(-1250,40,1480)) check("Sources de la Grue x2 : "..tostring(z),zm==2) z,zm=CUL.Zone(CFG.Plains+V.new(-2780,300,2480)) check("haut du Qomolangma "..zm,zm==2.2) z,zm=CUL.Zone(CFG.Plains+V.new(-2780,20,2480)) check("en bas, rien",zm==1)
-check("vitesse bornée",CFG.LightSpeed(400,400)<=53.1) check("touche nouvelle en conflit déplacée : "..tostring(last.Keys.Jauger),last.Keys.P=="V" and last.Keys.Jauger=="N")
+check("vitesse bornée",CFG.LightSpeed(400,400)<=53.1) check("touche nouvelle en conflit déplacée : "..tostring(last.Keys.Jauger),last.Keys.P=="V" and last.Keys.Jauger=="L")
 -- la Porte et le filet
 check("la Porte dépose au-dessus du sol",math.abs(CFG.Arrival.Y-CFG.Ground(CFG.Arrival.X,CFG.Arrival.Z)-4)<0.01) groundY=0 r.Position=gateP and V.new(-55,4,0) gateP.Triggered:Fire(PA) run(1) check("Porte franchie",r.Position.X==4000 and r.Position.Y>=13)
 r.Position=V.new(4000,-60,560) run(3) check("sous la carte : remonté",r.Position.Y>=13) groundY=0

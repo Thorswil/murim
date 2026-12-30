@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v31b, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v32, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -18,12 +18,13 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v30 : un PNJ frappé garde son corps (`People.Wear` coud le corps de l'habitant sur le R15, `town.skin` côté serveur, `Folk.Master`), emblème de maison dans le dos ; né dans une famille = tenue, emblème et Qi de la maison (`Config.BirthHouse`) ; gestes par arme (`Style.Stances/Guards/Swing`, attribut `Geste`, événement `swing`) ; module écran `Duel.lua` (attitudes, ralenti, posture, verrouillage touche Cible) ; posture et défenses parfaites (`town.strain`, `town.perfect`, `Config.Posture`) ; allure x0,55 en frappant ; `C.Pace` (marche, pas léger, saut par royaume, envoyés en privé) ; `Config.WallLeap`. Server.lua assemblé : 195,6 ko sur 200, tout nouveau code serveur va dans un module
 - v31 : `Emblemes.lua` (table `Config.Emblems` : `EmblemId` par secte, vide = signe peint ; `Config.EmblemImage(id)` ; bannières, portes, stèle du défi, dos des membres, plaque, carte) ; Culte (3 986 pièces) : logo de la Flamme en gouttes nettes (`k.drop`), feux vivants (`k.fire` : flammes, braises, lumière marquée `Braise` animée par `QiEcran`), huit vrais fidèles à genoux (`Folk.lua`), Salle des lames remplie
 - v31b : les 24 `EmblemId` sont remplis (médaillons `emblemes/<Cle>.png`, envoyés sur le compte Roblox de Lionel le 2026-12-30). Studio n'accepte pas les adresses GitHub pour l'envoi.
+- v32 (Lot C) : saut mural direct (`Client.lua`, `Config.Leaps` : 3 au départ ; le serveur vérifie le mur avec `town.walled`) ; Espace gardé = grimper. `Lignee.lua` (serveur) et `LigneeEcran.lua` : `p.line` (maître, disciples directs, affiliation, prime de joueur), `line.reborn` à la renaissance, `F.Secret` / `F.Demonic` dans `Factions.lua`. `Folk.Voice` : la voix des 24 maisons. Une prime de joueur (`p.line.Prize`) est séparée de celle de la garde (`p.wanted`). Tests : `test_lignee.py`.
 
 ## Règle d'architecture (Lionel, 2026-12-30)
 - L'infrastructure d'une secte refaite est proportionnelle à sa renommée et à sa puissance : une petite secte a moins de bâtiments, moins hauts et moins riches qu'une grande. 4 000 pièces est un plafond réservé aux plus grandes, pas un but.
 
 ## Restant / bugs connus
-- Non testé dans Studio : v18 à v31 (sauf ce que Lionel a validé en jeu) (surtout fluidité, StreamingEnabled à cocher à la main)
+- Non testé dans Studio : v18 à v32 (sauf ce que Lionel a validé en jeu) (surtout fluidité, StreamingEnabled à cocher à la main)
 - Contrôle d'épée des chefs absent
 - Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
 - Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma

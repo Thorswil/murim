@@ -97,6 +97,7 @@ return function(ctx)
 		local spot = boardSpot(house[id])
 		return spot ~= nil and ctx.nearEnough(player, spot + Vector3.new(0, 3, 0), 40)
 	end
+	fiefs.atBoard = atBoard
 	function ctx.actions.join(player, p, id)
 		local d = type(id) == "string" and house[id]
 		if not d then return false, "Faction inconnue." end
@@ -154,6 +155,7 @@ return function(ctx)
 	end
 	local function spawn(id, job, at, setup)
 		local spec = law.warrior(id, job)
+		if setup.Tier then spec.Tier = setup.Tier end
 		local ok, model, hum, root = pcall(ctx.buildHuman, setup.Title or spec.Title, spec.Cloth, Color3.fromRGB(45, 38, 35), spec.Health, setup.Speed or 17, at)
 		if not ok or not hum or not root then
 			warn("[Murim] Un membre de faction n'a pas pu apparaître :", model)
@@ -220,11 +222,15 @@ return function(ctx)
 		if left > 0 then return false, "Tes hommes se reposent encore : " .. left .. " s." end
 		p.callAt = now() + 420
 		local untilTime = now() + 180
-		for i = 1, f.Rank == 5 and 3 or 2 do
-			local a = i / 3 * math.pi * 2
+		-- Ses disciples directs d'abord, l'héritier en tête ; des gardes complètent
+		local team = {}
+		for _, h in ipairs(p.line and p.line.Heirs or {}) do if h.Id == 0 and h.House == f.Id then table.insert(team, h.Rank == "Heritier" and 1 or #team + 1, h) end end
+		local n = math.max(f.Rank == 5 and 3 or 2, #team)
+		for i = 1, n do
+			local a, h = i / n * math.pi * 2, team[i]
 			local offset = Vector3.new(math.cos(a) * 7, 0, math.sin(a) * 7)
-			spawn(f.Id, i == 1 and f.Rank == 5 and "Ancien" or "Garde", CFrame.new(e.root.Position + offset + Vector3.new(0, 2, 0)), {
-				Ally = player, Speed = 24, Sight = 34, Close = 6, Title = F.RankName(f.Id, 2) .. " de " .. player.DisplayName,
+			spawn(f.Id, (h or i == 1 and f.Rank == 5) and "Ancien" or "Garde", CFrame.new(e.root.Position + offset + Vector3.new(0, 2, 0)), {
+				Ally = player, Speed = 24, Sight = 34, Close = 6, Tier = h and h.Rank == "Heritier" and 4 or nil, Title = h and h.Name .. " · " .. F.DirectName[h.Rank] or F.RankName(f.Id, 2) .. " de " .. player.DisplayName,
 				On = function() return now() < untilTime and profiles[player] == p and p.faction == f and p.ent ~= nil and alive(p.ent) end,
 				Home = function() return p.ent and p.ent.root.Position + offset or e.root.Position end,
 			})

@@ -242,6 +242,44 @@ for id, l in pairs({
 }) do
 	LINES["Disciple " .. id], LINES["Garde " .. id], LINES["Ancien " .. id], LINES["Maître " .. id] = { l[1], l[2] }, { l[3] }, { l[4] }, { l[5] }
 end
+-- La voix de chaque maison. Dit : ce qu'on entend en passant ; Salut : à un inconnu ; Nous : à l'un des leurs ; Chef : à leur chef ; Cri : au combat
+Folk.Voice = {
+	Shaolin = { Dit = { "Amitabha… Balaie d'abord devant ton cœur.", "La colère est un seau percé. Pose-le.", "Je n'ai pas gagné. Il a cessé d'avoir envie de se battre." }, Salut = "Amitabha. Sois le bienvenu, voyageur.", Nous = "Amitabha, frère. As-tu mangé ? As-tu respiré ?", Chef = "Amitabha. Nous suivons tes pas, humblement.", Cri = { "Amitabha… pardonne-moi.", "Que ce coup soit le dernier." } },
+	Wudang = { Dit = { "L'eau contourne la pierre, et c'est la pierre qui s'use.", "Agir sans forcer : tout est là, et c'est très long.", "Le plein naît du vide. Mon bol aussi, j'espère." }, Salut = "La Voie t'a mené ici. Elle sait sûrement pourquoi.", Nous = "Laisse tomber les épaules, frère. Le Dao s'occupe du reste.", Chef = "Le ciel est haut, et tu es calme. Nous t'écoutons.", Cri = { "Le doux vainc le dur !", "Ton élan me suffit." } },
+	MontHua = { Dit = { "La neige tombe, le prunier fleurit. Lequel des deux a froid ?", "Une épée du Mont Hua laisse un parfum, jamais une cicatrice laide.", "Qu'on nous ait oubliés, soit. On nous verra refleurir." }, Salut = "Lève les yeux : tu marches sous les pruniers du Mont Hua.", Nous = "Tiens ton épée comme une branche en fleur. Fièrement.", Chef = "Tant que tu es là, la montagne ne connaîtra pas l'hiver.", Cri = { "Regarde fleurir ma lame !", "Un pétale suffit pour toi !" } },
+	Peng = { Dit = { "Tu appelles ça un sabre ? Chez nous, on coupe le pain avec.", "Un Peng ne recule pas. Il prend son élan.", "J'ai battu trois hommes ce matin. Avant de me lever." }, Salut = "Tu es devant les Peng. Baisse les yeux, ou lève un sabre.", Nous = "Marche au milieu de la route. Que les autres s'écartent.", Chef = "Ordonne, chef ! Quel mur on abat ?", Cri = { "À genoux devant les Peng !", "Un seul coup, et c'est déjà trop pour toi !" } },
+	Namgung = { Dit = { "Un Namgung ne se vante pas. On le fait pour lui.", "Notre épée est droite. Nos avis aussi.", "Le ciel est immense. Il nous appartient un peu." }, Salut = "Tu entres chez les Namgung. Tiens-toi en conséquence.", Nous = "Tenue impeccable, garde haute. C'est bien.", Chef = "Patriarche. La maison est à tes ordres.", Cri = { "Au nom des Namgung !", "Ta garde est une insulte." } },
+	Tang = { Dit = { "Souris. Ça détend les muscles, et le poison circule mieux.", "Le thé est sans danger. La tasse, moins.", "Un Tang rend tout : les bienfaits au double, les offenses au centuple." }, Salut = "Bienvenue. Ne touche à rien, et ça se passera très bien.", Nous = "L'antidote est dans la manche gauche. Toujours la gauche.", Chef = "Tes ennemis dînent ce soir. On assaisonne ?", Cri = { "Tu as déjà été piqué.", "Compte jusqu'à trois." } },
+	Murong = { Dit = { "Ce que tu donnes au lac, le lac te le rend.", "Je connais ta technique. Depuis une minute.", "Un reflet ne se fatigue jamais." }, Salut = "Montre-moi un geste. Je te dirai qui tu es.", Nous = "Reste lisse comme l'eau. Laisse-les se voir en toi.", Chef = "Seigneur, le lac est calme. Il n'attend qu'un signe.", Cri = { "Je te rends la pareille !", "Joli coup. À moi." } },
+	Zhuge = { Dit = { "J'ai perdu cette partie exprès. Tu comprendras jeudi.", "Un plan simple a trois issues. J'en utilise la quatrième.", "Compte tes pas. Moi, je les ai déjà comptés." }, Salut = "Tu arrives avec onze minutes d'avance sur mon calcul.", Nous = "Réfléchis d'abord, dégaine ensuite. Ou ne dégaine pas.", Chef = "Stratège, les pièces sont en place.", Cri = { "Exactement là où je te voulais.", "Porte de l'effroi, ouvre-toi !" } },
+	Culte = { Dit = { "La Flamme Sacrée brûle, et je ne crains plus la nuit.", "Le Démon Céleste a parlé. Le monde n'a plus qu'à obéir.", "Mille ans de vie au Démon Céleste !", "Ce que le feu prend, il le purifie." }, Salut = "Incline-toi devant la Flamme Sacrée, étranger. Elle te regarde.", Nous = "Que la Flamme te consume, frère, et te laisse plus fort !", Chef = "Démon Céleste ! Nos vies sont des étincelles pour ta gloire !", Cri = { "Pour la Flamme Sacrée !", "Le Démon Céleste te réclame !", "Brûle, incroyant !" } },
+	Kunlun = { Dit = { "Là-haut, on parle peu. Les mots gèlent.", "Le vent a emporté mon chapeau. Il en avait plus besoin.", "Un dragon dort sous la neige. Marche doucement." }, Salut = "Tu as monté tout ça ? Assieds-toi près du feu.", Nous = "Couvre-toi, et garde ta lame plus froide que tes mains.", Chef = "Maître, la montagne t'écoute. Même le vent s'est tu.", Cri = { "Que la tempête t'emporte !", "Sens le vent des sommets !" } },
+	Emei = { Dit = { "La douceur est une lame qu'on ne voit pas venir.", "Une sœur ne frappe jamais en colère. Elle attend demain.", "Neuf pétales, neuf raisons de se taire." }, Salut = "Parle doucement. Les lotus dorment encore.", Nous = "Ma sœur, mon frère, garde le cœur clair et l'aiguille droite.", Chef = "Abbesse ou non, c'est ta voix que nous suivons.", Cri = { "Pardonne cette aiguille.", "Le lotus s'ouvre !" } },
+	Kongtong = { Dit = { "Ça fait mal ? Bien. Ça marche.", "Mes os ont cassé sept fois. Ils ont compris.", "Le poteau a abandonné le premier." }, Salut = "Serre-moi la main. Fort. Plus fort.", Nous = "Tape. Encore. La douleur finit par s'ennuyer.", Chef = "Montre-nous le poing, chef, et on suit.", Cri = { "Première blessure !", "Encaisse !" } },
+	Qingcheng = { Dit = { "Chut. Le pin écoute.", "Vite, bien, et sans témoin.", "Trois souffles pour venir, un seul pour frapper." }, Salut = "Tu fais beaucoup de bruit pour un seul homme.", Nous = "Pieds légers, langue courte. Tu apprends.", Chef = "Tout est prêt. C'était prêt hier.", Cri = { "Trop lent.", "C'est déjà fini." } },
+	Zhongnan = { Dit = { "La règle numéro douze : on ne discute pas la règle numéro onze.", "Le talent dort. La discipline se lève à quatre heures.", "Deux mille neuf cents. Il en reste cent." }, Salut = "Nom, motif de la visite, heure de départ.", Nous = "Ton salut était penché. Recommence.", Chef = "À vos ordres. Les rangs sont droits.", Cri = { "Comme à l'exercice !", "Position. Frappe." } },
+	Mendiants = { Dit = { "Un bol vide pèse moins lourd à porter.", "Le riche a peur du voleur. Moi, le voleur m'offre à boire.", "On est mille dans cette ville. Tu en as vu trois." }, Salut = "Salut l'ami ! T'aurais pas une cuisse de poulet ?", Nous = "Viens, frère, il reste une gorgée. Une petite.", Chef = "Eh, chef ! On t'a gardé la meilleure marche pour dormir.", Cri = { "Prends ça, et garde la monnaie !", "Même les chiens frappent mieux !" } },
+	ForetVerte = { Dit = { "La forêt est à tout le monde. Le chemin est à nous.", "On ne vole pas. On allège.", "Le dernier marchand a chanté pour passer. Il chantait mal." }, Salut = "Halte ! La bourse, ou une bonne histoire.", Nous = "T'as mangé, t'as bu ? Alors au boulot.", Chef = "Hé, le chef est là ! Rangez les dés !", Cri = { "Ta bourse ou tes dents !", "Sortez les haches !" } },
+	CoursDeau = { Dit = { "La terre ferme, ça bouge pas assez. Je m'y sens mal.", "Vent d'est, bonne prise. Vent d'ouest, on dort.", "Le fleuve donne, le fleuve reprend. Nous, on prend." }, Salut = "Monte à bord, mais compte tes doigts en sortant.", Nous = "Tiens la barre, matelot, et l'œil sur l'horizon.", Chef = "Capitaine sur le pont !", Cri = { "Par le fond !", "À l'abordage !" } },
+	HallMort = { Dit = { "Ton nom s'écrit avec combien de traits ?", "Le silence est payé d'avance.", "La lampe du fond s'est éteinte. Quelqu'un est rentré." }, Salut = "…Tu n'es pas sur la liste. Pas aujourd'hui.", Nous = "Pas de nom. Pas de bruit. Pas de trace.", Chef = "Désigne. C'est tout.", Cri = { "Contrat accepté.", "Ton nom s'efface." } },
+	Sang = { Dit = { "Tu es pâle. Quel gâchis.", "Le rouge ne part pas. On a cessé d'essayer.", "Une coupe pour la vie, une coupe pour la mienne." }, Salut = "Entre, entre… Tu as l'air en si bonne santé.", Nous = "Bois. La nuit sera longue, et la soif aussi.", Chef = "Seigneur, la coupe est pleine. Elle t'attend.", Cri = { "J'ai soif !", "Chaque goutte compte !" } },
+	Glace = { Dit = { "La chaleur est une faiblesse passagère.", "Quand elle parle, il neige. Alors elle parle peu.", "Une larme, ici, ça tombe et ça se brise." }, Salut = "Ne reste pas immobile. On te prendrait pour une statue.", Nous = "Garde le cœur froid, et les mains plus encore.", Chef = "Majesté. L'hiver s'incline.", Cri = { "Gèle.", "L'hiver n'attend pas." } },
+	Bete = { Dit = { "Grrr… Pardon. L'habitude.", "Ne le caresse pas là. Ni là. Ni ailleurs.", "La forêt mange les bavards en premier." }, Salut = "Toi sentir la ville. Les bêtes pas aimer la ville.", Nous = "La meute mange ensemble. Viens.", Chef = "Le plus fort marche devant. Toi, marche.", Cri = { "La meute a faim !", "Cours, petite proie !" } },
+	Soleil = { Dit = { "L'ombre est pour les coupables et les chameaux.", "Bénis soient midi, le pain chaud et les longues lames.", "Le soleil voit tout. Moi, je plisse un peu les yeux." }, Salut = "Que midi t'éclaire, étranger. Il y a de l'eau, à l'ombre.", Nous = "Lève la tête, enfant du soleil. Brille.", Chef = "Le soleil se lève où tu regardes, prince !", Cri = { "Par le feu de midi !", "Brûle à la lumière !" } },
+	Potala = { Dit = { "Om… La roue tourne, et toi avec.", "Dans ta dernière vie, tu étais un yak patient.", "Le vajra frappe une fois. Le silence frappe toujours." }, Salut = "Om mani padme hum. Repose tes jambes, tu as beaucoup marché.", Nous = "Fais tourner la roue, frère. Le reste suivra.", Chef = "Vénérable, les cloches sonnent pour toi.", Cri = { "Om !", "Que la roue t'emporte !" } },
+	Hao = { Dit = { "Psst. T'as rien entendu, hein ? Parfait. Ça fera deux pièces.", "Le gros, là-bas ? Trois dettes, deux femmes, zéro chance.", "Un tuyau, ça se refile de la main à la main. Jamais tout haut.", "Fais gaffe à la ruelle. Y a du guet." }, Salut = "T'es paumé, l'ami ? Ou tu cherches quéqu'un ? Baisse d'un ton.", Nous = "Ça roule, cousin ? Garde les oreilles ouvertes.", Chef = "Patron. Tout est calme, et tout est noté.", Cri = { "Rien de perso, l'ami.", "T'aurais dû regarder tes poches !" } },
+}
+for id, v in pairs(Folk.Voice) do
+	for _, job in ipairs({ "Disciple ", "Garde ", "Ancien " }) do
+		local l = LINES[job .. id]
+		if l then for _, text in ipairs(v.Dit) do table.insert(l, text) end end
+	end
+end
+-- Ce qu'un membre d'une maison dit à ce joueur-là. side : sa faction, avec son rang
+function Folk.Address(id, side)
+	local v = Folk.Voice[id]
+	return v and (side and side.Id == id and (side.Rank == 5 and v.Chef or v.Nous) or v.Salut)
+end
 -- Un point d'un grand domaine, le regard vers l'entrée (ou tourné de turn degrés)
 local frames = {}
 for _, d in ipairs(Config.Domains) do frames[d.Id] = Config.DomainFrame(d) end
@@ -618,8 +656,13 @@ function Folk.Start(ctx)
 		turn += 1
 		local hour = Config.Hour(Workspace:GetServerTimeNow())
 		if (hour > 20.5 or hour < 5) and turn % 2 == 0 then return NIGHT[turn // 2 % #NIGHT + 1] end
+		-- Les gens d'une maison parlent à leur manière, et pas pareil à l'un des leurs
+		if who.House and turn % 2 == 0 then
+			local word = Folk.Address(who.House, ctx.side and ctx.side())
+			if word then return word end
+		end
 		local rep, title = ctx.fame()
-		if turn % 3 == 0 then
+		if turn % 3 == 0 and not who.House then
 			if rep >= 60 then return "C'est toi, « " .. title .. " » ? On parle de toi jusque dans les villages." end
 			if rep >= 20 then return "Ton visage me dit quelque chose… Continue comme ça." end
 			return "Un nouveau ? Va voir l'Alliance, au nord de l'avenue, si tu cherches du travail."

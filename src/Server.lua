@@ -555,7 +555,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
+		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -1499,6 +1499,13 @@ end
 local climbRay = RaycastParams.new()
 climbRay.RespectCanCollide = true
 climbRay.FilterDescendantsInstances = { fighters }
+function town.walled(e)
+	if Workspace:Raycast(e.root.Position, Vector3.new(0, -3.4, 0), climbRay) then return false end -- les pieds au sol : un saut ordinaire
+	for i = 0, 7 do
+		if Workspace:Raycast(e.root.Position, Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4)) * 9, climbRay) then return true end
+	end
+	return false
+end
 local function climbTick(e, dt)
 	local y = e.root.Position.Y
 	local up = math.min(y - (e.climbY or y), 14 * dt) -- plafonné : monter plus vite ne rapporte rien
@@ -1568,7 +1575,7 @@ local function pack(p, release)
 		Land = p.wantedLand or p.land,
 		Body = table.clone(p.body), Relic = p.relic, Elixir = p.elixir, Tuto = p.tuto, Birth = p.birth,
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Rested = p.rested, Town = p.town, Keys = p.keys, Slots = p.slots,
-		Arts = p.arts, Art = p.art, Cultivation = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read,
+		Arts = p.arts, Art = p.art, Cultivation = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read,
 		Wanted = p.wanted, Jail = p.jail, Crimes = p.crimes, Grudge = table.clone(p.grudge),
 		Lock = not release and { Job = game.JobId, Time = os.time() } or nil,
 	}
@@ -1591,8 +1598,8 @@ local function save(player, p, release)
 	if not release then player:SetAttribute("Sauve", ok and os.time() or -1) end
 end
 
-local function unpackData(p, data)
-	while not ombres.unpack or not quarters.unpack do task.wait() end
+local function unpackData(player, p, data)
+	while not ombres.unpack or not quarters.unpack or not town.line do task.wait() end
 	if Config.Weapons[data.Weapon] then p.weapon = data.Weapon end
 	if Config.Colors[data.Color] then p.color = data.Color end
 	p.seal = data.Seal == true
@@ -1652,7 +1659,8 @@ local function unpackData(p, data)
 	portes.unpack(p, data, int)
 	ombres.unpack(p, data)
 	quarters.unpack(p, data)
-	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) return id == "Commun" and c.Realm >= 2 or p.arts[id] ~= nil or p.faction ~= nil and p.faction.Id == id and p.faction.Rank >= 2 end)
+	town.line.unpack(player, p, data, int)
+	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) if id == "Commun" then return c.Realm >= 2 end return voie.knows(p, id) end)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
 		p.birth = { Origin = b.Origin, Talent = b.Talent, Family = b.Origin == "Famille" and (int(b.Family, 1, #Config.Families) or 1) or nil }
@@ -1704,7 +1712,7 @@ local function loadProfile(player, p)
 		return
 	end
 	if ok and data and not busy then
-		if data.Version then unpackData(p, data) end
+		if data.Version then unpackData(player, p, data) end
 		p.canSave = true
 	end
 	p.loaded = true
@@ -2038,7 +2046,7 @@ local function onPlayer(player)
 		body = { Level = 0, Xp = 0 }, relic = false, elixir = false, tuto = 1, tutoN = 0,
 		rep = 0, mission = nil, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
 		wanted = 0, crimes = 0, jail = nil, grudge = {},
-		cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, spy = { Trust = 0, Breath = 0 },
+		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, spy = { Trust = 0, Breath = 0 },
 		loaded = false, canSave = false, dirty = false,
 	}
 	profiles[player] = profile
@@ -2122,7 +2130,9 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		e.model:SetAttribute("Garde", false)
 		e.model:SetAttribute("Grimpe", true)
 	elseif kind == "leap" then
-		if not e.climbing or e.stamina < Config.LeapCost or Config.Leaps(p.body.Level) < 1 then return end
+		-- Un rebond direct vaut autant qu'un saut depuis la paroi : le serveur vérifie qu'il y a bien un mur
+		if p.jail or t < e.stun or e.stamina < Config.LeapCost or t < (e.leapAt or 0) or not (e.climbing or town.walled(e)) then return end
+		e.leapAt = t + 0.1
 		setStamina(e, e.stamina - Config.LeapCost * Config.BodyFx(p, "Stamina", 1))
 		trainBody(e, 1.5)
 		stopClimbing(e)
@@ -2151,6 +2161,8 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		if p.brew then quarters.beat(player, p, arg) else voie.beat(player, p, arg) end
 	elseif kind == "jauger" then
 		voie.gauge(player, p, e)
+	elseif kind == "transmis" then
+		town.line.cast(player, p, e)
 	elseif kind == "tortue" then
 		ombres.breathe(player, p, e)
 	elseif kind == "masquer" then
@@ -2232,6 +2244,7 @@ local luck = Random.new()
 function birth.start(player, p, origin)
 	local e = p.ent
 	local first = p.birth == nil
+	if not first then town.line.reborn(player, p) end -- on ne renaît jamais chef
 	origin = origin or Config.Draw(Config.OriginOrder, Config.Origins, luck:NextNumber())
 	p.birth = {
 		Origin = origin, Talent = Config.Draw(Config.TalentOrder, Config.Talents, luck:NextNumber()),
@@ -2392,6 +2405,8 @@ function admin.reset(p, player, e)
 	p.arts, p.art = {}, nil
 	p.cultivation, p.trial, p.epiphany, p.nextEpiphany, p.qiSeal = Cultivation.Fresh(), nil, nil, nil, nil
 	p.faction, p.fiefs, p.racket, p.saved, p.callAt = nil, {}, {}, nil, nil
+	p.line, p.lineTech = { Heirs = {}, Prize = 0 }, nil
+	town.line.show(player, p)
 	p.passes, p.met, p.heat, p.rounds, p.costume = {}, {}, nil, nil, nil
 	ombres.unpack(p, {})
 	quarters.unpack(p, {})
@@ -2936,8 +2951,8 @@ do
 	local ctx = {
 		Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
 		now = now, tell = tell, alive = alive, flat = flat, near = law.near, atHQ = atHQ, nearEnough = nearEnough, ground = ground, applyBody = applyBody, setQi = setQi, addRes = addRes,
-		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, skin = town.skin, play = play,
-		strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,
+		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, clothe = dress, skin = town.skin, play = play,
+		cast = castTechnique, releaseLand = releaseLand, sealed = function(p) return voie.sealed(p) end, strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,
 		face = face, foeFight = foeFight, walkAnim = walkAnim, mayAttack = mayAttack,
 		fighting = function(p) return p.ent ~= nil and now() < (p.ent.fought or 0) + 5 end,
 	}
@@ -2947,6 +2962,7 @@ do
 	for k, f in pairs(require(script:WaitForChild("Combat"))(ctx)) do brain[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Quartiers"))(ctx)) do quarters[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Portes"))(ctx)) do portes[k] = f end
+	town.line = require(script:WaitForChild("Lignee"))(ctx)
 	for k, f in pairs(require(script:WaitForChild("Ombres"))(ctx)) do ombres[k] = f end
 end
 

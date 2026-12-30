@@ -152,7 +152,7 @@
 		for _, id in ipairs(Cultivation.NeigongOrder) do
 			local b = big(me, function()
 				local f = state.Faction
-				if c().Realm < 2 or id ~= "Commun" and not (state.Arts or {})[id] and not (f and f.Id == id and f.Rank >= 2) then return nil end
+				if c().Realm < 2 or id == "Demon" and not Factions.Demonic(f, state.Line) or id ~= "Commun" and id ~= "Demon" and not (state.Arts or {})[id] and not (f and f.Id == id and f.Rank >= 2) then return nil end
 				return Cultivation.Neigong[id].Name .. (c().Neigong == id and "   ·   circule" or "") .. "\n" .. Cultivation.NeigongText(id)
 			end, OFF, function() ask(me, "neigong", id) end)
 			me.onRefresh(function() b.BackgroundColor3 = c().Neigong == id and GREEN or OFF end)

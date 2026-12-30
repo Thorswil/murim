@@ -228,6 +228,7 @@ return function(ctx)
 	big(reg, function() return not mine() and "Écrire mon nom : " .. F.RankName(viewed, 1) or nil end, RED, function() ask(reg, "join", viewed) end)
 	big(reg, function() local f = mine() return f and f.Id == viewed and "Toucher ma solde du jour   (+" .. F.Wage[f.Rank] .. " or)" or nil end, OFF, function() ask(reg, "wage") end)
 	big(reg, function() local f = mine() return f and f.Id == viewed and "Appeler mes hommes" .. (f.Rank < 4 and "   (au rang de " .. F.RankName(f.Id, 4) .. ")" or "") or nil end, OFF, function() ask(reg, "call") end)
+	big(reg, function() return (mine() and mine().Id == viewed or ctx.state().Sect) and "Disciples directs et affiliation" or nil end, OFF, function() fx.lignee(viewed) end)
 	big(reg, function() local f = mine() return viewed == "Culte" and f and (f.Id == "Culte" or (ctx.state().Spy or {}).Mole) and "Parler aux Ombres du Culte" or nil end, Color3.fromRGB(110, 40, 90), function() fx.openNet("Culte") end)
 	local sure = 0
 	big(reg, function() local f = mine() return f and (os.clock() < sure and "Sûr ? Ils te chercheront. Clique encore." or "Quitter " .. F.ById[f.Id].Name) or nil end, OFF, function()

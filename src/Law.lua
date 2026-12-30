@@ -535,6 +535,7 @@ function law.fall(a, b, damage)
 		law.spare(b.player, p, a.house)
 		return true
 	end
+	if a.player and not inRing(b.root.Position) then town.line.collect(a.player, b.player, p) end
 	if p.wanted <= 0 then return false end
 	if a.law then
 		law.arrest(b.player, p)
@@ -556,11 +557,12 @@ function law.fall(a, b, damage)
 	return false
 end
 -- Un recherché peut être attaqué dans les Plaines, et il a le droit de se défendre contre qui l'a frappé
+function law.price(p) return math.max(p.wanted, p.line.Prize) end
 function law.outlaw(a, b)
 	local pa, pb = profiles[a.player], profiles[b.player]
 	if not pa or not pb or pa.jail or pb.jail or not law.near(b.root.Position) then return false end
-	if pb.wanted >= Config.OutlawAt then return true end
-	return pa.wanted >= Config.OutlawAt and (a.huntedBy and a.huntedBy[b.player] or 0) > now()
+	if law.price(pb) >= Config.OutlawAt then return true end
+	return law.price(pa) >= Config.OutlawAt and (a.huntedBy and a.huntedBy[b.player] or 0) > now()
 end
 
 function site.actions.fine(player, p, how)
@@ -658,7 +660,7 @@ function law.list()
 	local out, here = {}, {}
 	for player, p in pairs(profiles) do
 		here[player.UserId] = true
-		if p.loaded and p.wanted > 0 then table.insert(out, { Id = player.UserId, Name = player.DisplayName, Prize = p.wanted, Caught = p.jail ~= nil, Here = true }) end
+		if p.loaded and p.wanted + p.line.Prize > 0 then table.insert(out, { Id = player.UserId, Name = player.DisplayName, Prize = p.wanted + p.line.Prize, Caught = p.jail ~= nil, Here = true }) end
 	end
 	for _, row in ipairs(law.far) do if not here[row.Id] then table.insert(out, row) end end
 	table.sort(out, function(a, b) return a.Prize > b.Prize end)

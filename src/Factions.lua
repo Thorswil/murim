@@ -56,4 +56,34 @@ F.RacketGold = { 25, 35, 50, 70, 100 }
 F.TributeMax, F.TributeEvery = 90, 600
 function F.Tribute(since, t) return math.clamp(math.floor((t - since) / F.TributeEvery), 0, F.TributeMax) end
 
+------------------------------------------------------------------
+-- Disciples directs d'un chef, et l'art qu'il ne transmet qu'à eux
+------------------------------------------------------------------
+F.Direct = { Heritier = { Max = 1, Rank = 4, Merit = 400 }, Elite = { Max = 3, Rank = 3, Merit = 200 } } -- Rank, Merit : demandés par un chef habitant
+F.DirectName = { Heritier = "Héritier", Elite = "Disciple d'élite" }
+F.VassalPay = 30
+-- La place de quelqu'un auprès du chef de sa maison : "Chef", "Heritier", "Elite" ou nil
+function F.Standing(faction, line)
+	if not faction then return nil end
+	if faction.Rank == 5 then return "Chef" end
+	local m = line and line.Master
+	return m and m.House == faction.Id and m.Rank or nil
+end
+-- Les arts suprêmes du Démon Céleste : le chef du Culte et son héritier, personne d'autre
+function F.Demonic(faction, line)
+	local s = F.Standing(faction, line)
+	return faction ~= nil and faction.Id == "Culte" and (s == "Chef" or s == "Heritier")
+end
+-- L'art secret : le suprême pour le chef et l'héritier, un art réservé pour les disciples d'élite
+function F.Secret(faction, line)
+	local s = F.Standing(faction, line)
+	if not s then return nil end
+	local id = faction.Id
+	if s == "Elite" then return { House = id, Name = Config.QiAttr[id].Moves[3], Damage = 24, Range = 13, Angle = 360, Hits = 1, Cost = 30, Cool = 30, Wind = 0.9 } end
+	return { House = id, Name = Config.Arts[id].Tech, Damage = 40, Range = 16, Angle = 150, Hits = 3, Cost = 45, Cool = 45, Wind = 1, Supreme = true }
+end
+-- Primes posées par un joueur. Calm : répit après une prime touchée ; Rest : avant de payer encore pour la même tête
+F.Prize = { Sums = { 100, 250, 500 }, Max = 2000, Qi = 15, Calm = 600, Rest = 300 }
+function F.Prize.Cost(sum) return math.floor(sum * 1.1 + 0.5) end -- un dixième pour le crieur
+
 return F

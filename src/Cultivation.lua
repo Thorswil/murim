@@ -50,7 +50,8 @@ C.Neigong = {
 	Tang = { Name = "Circulation des Cent Poisons", Speed = 1.05, Poison = 2, Hp = -5, Resist = { Poison = 0 }, Text = "Le poison devient une habitude." },
 	Murong = { Name = "Souffle du Miroir", Speed = 1.08, Qi = 10, Regen = 1.05, Text = "Ce qui entre ressort, un peu plus fort." },
 	Zhuge = { Name = "Respiration des Huit Portes", Speed = 1.12, Calm = 1.1, Hp = -5, Text = "Huit chemins, et tu sais lequel." },
-	Culte = { Name = "Méthode du Démon Céleste", Speed = 1.4, Qi = 15, Calm = 0.72, Text = "Le plus rapide de tous. Demande à ceux qui y ont survécu." },
+	Culte = { Name = "Souffle de la Flamme Sacrée", Speed = 1.25, Qi = 10, Calm = 0.85, Text = "Chaque souffle attise la braise. Ne la laisse pas s'éteindre." },
+	Demon = { Name = "Méthode du Démon Céleste", Speed = 1.4, Qi = 15, Calm = 0.72, Text = "Réservée au chef du Culte et à son héritier. Demande à ceux qui y ont survécu." },
 	Wudang = { Name = "Souffle du Taiji", Speed = 1.05, Regen = 1.2, Calm = 1.1, Text = "Rien ne force. Tout revient." },
 	Kunlun = { Name = "Souffle des Nuages Glacés", Speed = 1.1, Qi = 15, Regen = 0.95, Text = "L'air est rare là-haut. On apprend à le garder." },
 	Emei = { Name = "Sutra des Neuf Lotus", Speed = 1.1, Regen = 1.1, Hp = -5, Text = "Neuf fleurs, neuf silences." },
@@ -69,7 +70,10 @@ C.Neigong = {
 	Hao = { Name = "Souffle des Mille Oreilles", Speed = 1.12, Regen = 1.05, Hp = -5, Text = "Respire comme la foule, et personne ne t'entendra." },
 }
 C.NeigongOrder = { "Commun" }
-for _, d in ipairs(Config.Domains) do table.insert(C.NeigongOrder, d.Id) end
+for _, d in ipairs(Config.Domains) do
+	table.insert(C.NeigongOrder, d.Id)
+	if d.Id == "Culte" then table.insert(C.NeigongOrder, "Demon") end
+end
 -- Résistances / immunités (0 = immunisé, 1 = normal). Facile à étendre pour d'autres constitutions.
 C.TalentResist = {
 	Celeste = { Poison = 0.65, Brulure = 0.65, Slow = 0.75 },
