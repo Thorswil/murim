@@ -7,7 +7,6 @@ return function(ctx)
 	local Config, now, tell, fxEvent, profiles, alive, flat = ctx.Config, ctx.now, ctx.tell, ctx.fxEvent, ctx.profiles, ctx.alive, ctx.flat
 	local law, Folk = ctx.law, ctx.Folk
 	local rng = Random.new()
-	local GRACE = 10 -- secondes pour faire demi-tour une fois vu
 	local orthodox = {}
 	for _, id in ipairs(F.Orthodox) do orthodox[id] = true end
 
@@ -22,6 +21,7 @@ return function(ctx)
 		end
 	end
 	local function say(i, text) law.show({ { I = i, Kind = "Voit", Say = text, Free = now() } }) end
+	portes.say = say
 	local function guardSays(g, pos, text)
 		local best, far
 		for _, i in ipairs(g.Guards) do
@@ -64,6 +64,11 @@ return function(ctx)
 		if p.feud then return answer("Pose ton arme d'abord !") end
 		if (p.grudge[id] or 0) >= 1 then return answer("Toi ? Paie d'abord réparation, ou disparais.") end
 		local right = portes.right(p, id)
+		if not right and ctx.ombres.badge(p) == id then
+			-- Le garde regarde la fausse plaque : il la croit, ou il commence à douter
+			p.heat = math.min(90, (p.heat or 0) + 15)
+			return answer("Hm… Plaque en règle. Entre.")
+		end
 		if right then
 			if right == "Plaque" then fxEvent:FireClient(player, "plaque", { Id = id, Rank = p.faction.Rank }) end
 			return answer(GREET[right])
@@ -104,22 +109,6 @@ return function(ctx)
 		local hour = Config.Hour(now())
 		return math.clamp((0.16 + 0.05 * gap) * (speed > 22 and 1.8 or speed < 4 and 0.45 or 1) * ((hour > 21 or hour < 5) and 0.6 or 1), 0.01, 0.6)
 	end
-	local SEE = 64 -- portée du regard
-	local function spotted(p, e, g, t)
-		local pos = e.root.Position
-		for i, who in ipairs(Folk.List) do
-			if who.House == g.D.Id and Folk.Close(who, pos, SEE) then
-				local s = Folk.Status[i]
-				if not (s and s.Free > t) then
-					local cf, _, _, kind = Folk.Now(i, t)
-					local far = cf and (cf.Position - pos).Magnitude or SEE
-					-- De près on ne rate rien ; à l'autre bout de la cour, il faut de bons yeux
-					if far < SEE and kind ~= "Dort" and math.abs(cf.Position.Y - pos.Y) < 9 and rng:NextNumber() < portes.sight(p, e, g.D.Id, who.Job) * (1.2 - far / SEE) then return i end
-				end
-			end
-		end
-		return nil
-	end
 	-- Chaque seconde, pour chaque joueur en vie
 	function portes.step(player, p, e, t)
 		portes.wear(p, e)
@@ -135,46 +124,24 @@ return function(ctx)
 		local right = portes.right(p, id)
 		if flat(pos, here.Center) > here.Reach then
 			-- Devant la porte : le garde interpelle une fois
-			if door.Seen then
-				door.Seen = nil
-				tell(player, "Tu es ressorti à temps")
-			end
 			if (pos - here.At).Magnitude < 34 and not door.Hailed then
 				door.Hailed = true
 				if right == "Plaque" then
 					fxEvent:FireClient(player, "plaque", { Id = id, Rank = p.faction.Rank })
 					guardSays(here, pos, F.RankName(id, p.faction.Rank) .. ". Passe.")
 				elseif not right and (p.grudge[id] or 0) < 1 then
-					guardSays(here, pos, "Halte ! Ta plaque, ou ton laissez-passer.")
+					guardSays(here, pos, "La cour est ouverte à tous. Les salles, non : plaque ou laissez-passer.")
 				end
 			end
 			return
 		end
-		if right or p.god or p.feud or p.duel then door.Seen = nil return end
-		if door.Seen then
-			if t - door.Seen >= GRACE then
-				door.Seen = nil
-				p.rep = math.max(0, p.rep - 1)
-				law.offend(player, p, id, F.Intrusion)
-				law.avenge(player, p, id, 0.4)
-				tell(player, "L'alarme sonne : tu es un intrus")
-			end
-			return
-		end
-		if p.wary and t < p.wary then return end
-		local i = spotted(p, e, here, t)
-		if i then
-			door.Seen = t
-			say(i, "Un intrus ! Où est ta plaque ?")
-			tell(player, "On t'a vu entrer sans plaque : ressors, tu as " .. GRACE .. " secondes")
-		elseif not door.Quiet then
-			door.Quiet = true
-			tell(player, "Tu es entré sans te présenter. Personne ne t'a vu… pour l'instant")
-		end
+		if right or door.Quiet or not ctx.ombres.inside(id, pos) then return end
+		door.Quiet = true
+		tell(player, "Cette salle est réservée aux membres. Personne ne t'a vu… pour l'instant")
 	end
 	-- La plaque pend à la ceinture de celui qui sert une faction
 	function portes.wear(p, e)
-		local id = p.faction and p.faction.Id or nil
+		local id = ctx.ombres.badge(p) or p.faction and p.faction.Id or nil
 		if e.plaque == id then return end
 		e.plaque = id
 		local old = e.model:FindFirstChild("Plaque")
@@ -229,18 +196,18 @@ return function(ctx)
 	--------------------------------------------------------------
 	-- Les invites, posées sur les gardes et devant les chefs
 	--------------------------------------------------------------
-	local function spot(name, pos, action, object, use)
+	function portes.spot(name, pos, action, object, use, hold)
 		local model = ctx.Build.model(ctx.arena, name, true)
 		local part = ctx.Build.part(model, Vector3.new(1, 1, 1), CFrame.new(pos), Color3.new(), Enum.Material.Wood, { Name = "Table", Transparency = 1, CanCollide = false, CanQuery = false })
-		local prompt = ctx.Build.prompt(part, action, object, 0, 11)
+		local prompt = ctx.Build.prompt(part, action, object, hold or 0, 11)
 		if prompt then prompt.Triggered:Connect(use) end
 	end
 	for _, d in ipairs(Config.Domains) do
 		local g = gates[d.Id]
-		for n, i in ipairs(g.Guards) do spot("Garde" .. n .. d.Id, Folk.List[i].Plan.Fixed.Position + Vector3.new(0, 3, 0), "Se présenter", "Garde", function(player) portes.present(player, d.Id) end) end
+		for n, i in ipairs(g.Guards) do portes.spot("Garde" .. n .. d.Id, Folk.List[i].Plan.Fixed.Position + Vector3.new(0, 3, 0), "Se présenter", "Garde", function(player) portes.present(player, d.Id) end) end
 		if g.Chief then
 			local cf = Folk.List[g.Chief].Plan.Fixed
-			spot("Audience" .. d.Id, (cf * CFrame.new(0, 2.5, -4)).Position, "Demander audience", Config.Arts[d.Id].Master, function(player) portes.audience(player, d.Id) end)
+			portes.spot("Audience" .. d.Id, (cf * CFrame.new(0, 2.5, -4)).Position, "Demander audience", Config.Arts[d.Id].Master, function(player) portes.audience(player, d.Id) end)
 		end
 	end
 

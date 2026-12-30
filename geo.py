@@ -1,5 +1,5 @@
 import re
-inst=open('/home/user/murim/murim_v22.lua').read()
+inst=open('/home/user/murim/murim_v23.lua').read()
 build=open('/home/user/murim/src/Build.lua').read()
 from cfg import cfg as _c
 cfg=_c()
@@ -50,6 +50,7 @@ do local B=CONFIG.Bounds for x=B.X0,B.X1,16 do local t={} for z=B.Z0,B.Z1,16 do 
 for _,p in parts do if p.dead or (p.Parent and rawget(p.Parent,"ClassName")=="Model" and p.Parent.ghost) then continue end local c=p.CFrame local k=p.Color or {150,30,30} local f=string.format("P %f %f %f",p.Size.X,p.Size.Y,p.Size.Z)
  for _,v in {c.Position,c.x,c.y,c.z} do f..=string.format(" %f %f %f",v.X,v.Y,v.Z) end print(f.." "..table.concat(k," ").." "..(p.Name=="Oeuf" and "Oeuf" or p.Shape and p.Shape.n or p.ClassName:find("Wedge") and p.ClassName or "B").." "..(p.CanCollide==false and "0" or p.Material and p.Material.n:find("Glass") and p.Size.X*p.Size.Z*p.Size.Y>30 and "2" or "1")) end
 for _,p in parts do if not p.dead and (p.Name=="Natte" or p.Name=="Siege") then local c=p.CFrame print(string.format("%s %f %f %f %f %f",p.Name=="Natte" and "LIT" or "SIEGE",c.Position.X,c.Position.Y+p.Size.Y/2,c.Position.Z,c.z.X,c.z.Z)) end end
+for _,p in parts do if not p.dead and p.Name=="Dedans" then local c=p.CFrame print(string.format("DED %.2f %.2f %.2f %.2f %.2f %.4f %.4f",c.Position.X,c.Position.Y,c.Position.Z,p.Size.X,p.Size.Z,c.z.X,c.z.Z)) end end
 for _,t in terr do print(string.format("%s %f %f %f %f %f %s",t[5] and "S" or "T",t[1].X,t[1].Y,t[1].Z,t[2],t[3],t[4] and t[4].n or "")) end
 '''
 open('/tmp/g.lua','w').write(pre+inst[:cut]+post)

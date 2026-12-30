@@ -179,6 +179,7 @@ do
 			local gap = 0
 			if room then
 				local tall = h + 1.7 -- jusqu'au toit
+				raw(m, "Part", V3(w, 0.2, d), cf * CF(0, 0.4, 0), WOOD, M.Wood, { Name = "Dedans", Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }) -- le serveur y reconnaît une salle
 				local high = math.min(h - 1.6, 8.6)
 				gap = 3
 				raw(m, "Part", V3(w, tall, 1), cf * CF(0, tall / 2, d / 2 - 0.5), pal.Wall, M.Plaster)
@@ -462,7 +463,7 @@ do
 			q(w + 15, 0.5, d + 17, 0, base - 0.5, 0, pal.Stone:Lerp(WHITE, 0.35), M.Marble)
 			local n = math.max(1, math.ceil(base / 0.8))
 			for i = 1, n - 1 do q(w * 0.36, base / n * (n - i), 1.5, 0, 0, -d / 2 - 8.5 - i * 1.5 + 0.75, pal.Stone:Lerp(WHITE, 0.2), M.Slate) end
-			q(w, 0.2, d, 0, base, 0, WOOD, M.WoodPlanks)
+			q(w, 0.2, d, 0, base, 0, WOOD, M.WoodPlanks, { Name = "Dedans" })
 			local door = math.clamp(w * 0.24, 9, 20)
 			q(w, h, 1, 0, base, d / 2, pal.Wall, M.Plaster)
 			q(door, 2.4, 1.2, 0, base + h - 2.4, -d / 2, pal.Post, M.Wood)

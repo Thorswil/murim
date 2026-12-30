@@ -51,6 +51,8 @@ local JOBS = {
 	["Épéiste du Mont Hua"] = { Sex = "M", Age = 0, Outfit = "Ample", Set = 9, Hair = "Queue", Prop = "Epee" },
 	["Taoïste de Wudang"] = { Sex = "M", Age = 2, Outfit = "Ample", Set = 12, Hair = "Chignon", Beard = "Longue", Prop = "Epee" },
 	["Mendiant errant"] = { Sex = "M", Age = 1, Outfit = "Paysan", Set = 10, Hair = "Long", Beard = "Pleine", Prop = "Baton" },
+	["Dame aux éventails"] = { Sex = "F", Age = 1, Outfit = "Noble", Set = 9, Hair = "Epingles", Prop = "Eventail" },
+	["Mendiant aux neuf nœuds"] = { Sex = "M", Age = 2, Outfit = "Paysan", Set = 10, Hair = "Long", Beard = "Longue", Prop = "Baton" },
 	["Lancière sans maître"] = { Sex = "F", Age = 1, Outfit = "Gilet", Set = 13, Hair = "Queue", Prop = "Epee", Scar = true },
 	["Vagabond au chapeau"] = { Outfit = "Cape", Hat = "Voile", Prop = "Epee" },
 	["Moine buveur"] = { Sex = "M", Age = 1, Wide = 1.3, Outfit = "Moine", Hair = "Chauve", Beard = "Pleine", Prop = "Aucun", Dots = true },

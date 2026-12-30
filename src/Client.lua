@@ -985,11 +985,13 @@ do
 	end
 
 @@TOWN@@
-	require(folder:WaitForChild("VoieEcran"))({
+	local screen = {
 		make = make, label = label, button = button, round = round, stroke = stroke, fx = fx, gui = gui, player = player, INK = INK, PAPER = PAPER, RED = RED, OFF = OFF, GREEN = KEYCOLOR.L,
 		ACTIONS = ACTIONS, keyed = keyed, big = big, ask = ask, panel = panel, state = function() return state end, send = function(...) actionEvent:FireServer(...) end,
 		free = function() return not panelOpen and not placing end, setPanel = function(id) setPanel(id) end,
-	})
+	}
+	require(folder:WaitForChild("OmbresEcran"))(screen)
+	require(folder:WaitForChild("VoieEcran"))(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")
 	clinic.note(44, function() return "« Montre-moi ça. Oui… oui. Tu vivras. »" end)
 	big(clinic, function() return "Se faire soigner   (" .. Config.HealCost .. " or)" end, RED, function() ask(clinic, "care") end)

@@ -76,7 +76,7 @@ return function(ctx)
 		end
 	end
 	-- Le Culte ne quitte jamais l'esprit des neuf sectes
-	function fiefs.floor(p, id) return p.faction and p.faction.Id == "Culte" and table.find(F.Orthodox, id) and F.CultGrudge or 0 end
+	function fiefs.floor(p, id) return p.faction and p.faction.Id == "Culte" and not (p.spy and p.spy.Mole) and table.find(F.Orthodox, id) and F.CultGrudge or 0 end
 	-- Frapper les siens coûte du mérite
 	function fiefs.betray(player, p, id)
 		if p.faction and p.faction.Id == id then

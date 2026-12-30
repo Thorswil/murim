@@ -163,6 +163,15 @@
 			end
 			return #list > 0 and "Laissez-passer : " .. table.concat(list, ", ") or "Aucun laissez-passer. On en demande un au garde, devant la porte."
 		end)
+		big(me, function()
+			local a = (state.Spy or {}).Plate
+			if not a or a.Until <= os.time() then return nil end
+			return (a.On and "Ôter" or "Enfiler") .. " mon déguisement : " .. Factions.ById[a.Id].Name .. "   (encore " .. math.ceil((a.Until - os.time()) / 3600) .. " h)"
+		end, OFF, function() ask(me, "disguise") end)
+		me.note(24, function()
+			local m = (state.Spy or {}).Mole
+			return m and "Infiltré pour " .. (m.For == "Alliance" and "l'Alliance" or "le Culte") .. "   ·   " .. m.N .. " rapports" or "Missions d'espion réussies : " .. ((state.Spy or {}).Trust or 0)
+		end)
 		big(me, function() return state.Faction and state.Faction.Rank >= 4 and "Appeler mes hommes" or nil end, OFF, function() ask(me, "call") end)
 	end)
 

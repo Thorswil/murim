@@ -92,7 +92,7 @@ do
 			local stride = speed > 26 and 9.5 or speed > 18 and 7.6 or 5.6
 			if walked > stride and hum.MoveDirection.Magnitude > 0.1 then
 				walked = 0
-				play(kind, root, speed > 26 and 0.55 or 1, speed > 18 and 1.12 or 1) -- pas léger : à peine un souffle
+				play(kind, root, player.Character:GetAttribute("Tortue") and 0.12 or speed > 26 and 0.55 or 1, speed > 18 and 1.12 or 1) -- pas léger : à peine un souffle
 			end
 		end
 		lastPos = pos
@@ -111,6 +111,7 @@ do
 				if d < 4 and hum.FloorMaterial ~= Enum.Material.Air then o.Far += d end
 				if o.Far > 6 then
 					o.Far = 0
+					if model:GetAttribute("Tortue") then continue end
 					play(GROUND[hum.FloorMaterial] or "PasPierre", root, 0.7)
 				end
 			else

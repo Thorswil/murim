@@ -15,7 +15,7 @@ C.Realms = {
 	{ Name = "Mortel", Sub = "Non-initié", Xp = { 60, 90, 120 }, Hp = 0, Qi = 0, Regen = 1, Force = 1, Color = Color3.fromRGB(190, 184, 176),
 		Text = "Un corps, du courage, et rien d'autre. Le Qi passe sans que tu le sentes.", Gifts = { { "Arts externes : grimper, encaisser, frapper", true } } },
 	{ Name = "Troisième Classe", Sub = "Éveil du dantian", Xp = { 180, 260, 360 }, Hp = 15, Qi = 20, Regen = 1.15, Force = 1, Color = Color3.fromRGB(150, 200, 170),
-		Text = "Une braise s'allume sous le nombril. Elle ne s'éteindra plus.", Gifts = { { "Neigong : un art du souffle à faire circuler", true }, { "Jauger la force d'un autre", true }, { "Respiration de la Tortue", false } } },
+		Text = "Une braise s'allume sous le nombril. Elle ne s'éteindra plus.", Gifts = { { "Neigong : un art du souffle à faire circuler", true }, { "Jauger la force d'un autre", true }, { "Respiration de la Tortue : ni aura, ni nom, ni bruit de pas", true } } },
 	{ Name = "Deuxième Classe", Sub = "Douze méridiens principaux", Xp = { 500, 700, 950 }, Hp = 35, Qi = 45, Regen = 1.3, Force = 1.05, Color = Color3.fromRGB(110, 180, 230),
 		Text = "Le Qi quitte le ventre et court dans tes membres.", Gifts = { { "Les douze méridiens s'ouvrent un à un : +2 Qi chacun", true }, { "Pas léger plus rapide", true }, { "Coups chargés de Qi : +5 % de dégâts", true } } },
 	{ Name = "Première Classe", Sub = "Huit méridiens extraordinaires", Xp = { 1300, 1800, 2400 }, Hp = 60, Qi = 80, Regen = 1.5, Force = 1.1, Color = Color3.fromRGB(90, 130, 240),

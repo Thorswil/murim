@@ -24,7 +24,8 @@ local SC={Parent={WaitForChild=function(_,n) return n end}}
 local CUL=(function() local script,require=SC,function() return Config end '''+rd('Cultivation.lua')+r'''
 end)() local FAC=(function() local script,require=SC,function() return Config end '''+rd('Factions.lua')+r'''
 end)()
-local function req(n) return n=="Cultivation" and CUL or n=="Factions" and FAC or Config end
+local ESP=(function() local script={Parent={WaitForChild=function(_,n) return n end}} local require=function(n) return n=="Factions" and FAC or Config end '''+rd('Espions.lua')+r'''
+end)() local function req(n) if n=="Espions" then return ESP elseif n=="Habitants" then return {Now=function() return {Position=V.new()} end} end return n=="Cultivation" and CUL or n=="Factions" and FAC or Config end
 local ECR=(function() local script,require=SC,req '''+rd('VoieEcran.lua')+r'''
 end)()
 local gui,player=make("Gui",{}),make("Player",{DisplayName="V"}) local texts={}
@@ -39,6 +40,9 @@ local state={Cult=CUL.Fresh(),Faction={Id="Culte",Rank=4,Merit=300,Day=0},Fiefs=
 local fx={ring=function() end,shake=function() end,announce=function(a,b) assert(a and b) table.insert(texts,a.." / "..b) end,feuds=function() return {} end} local ACTIONS={} local shown
 local keyName,keyOf=function(k) return k end,function(id) return Config.KeyActions[id][2] end local function keyed(t) return (t:gsub("%[(%w+)%]",function(id) return Config.KeyActions[id] and keyOf(id) end)) end
 ECR({make=make,label=label,button=button,round=round,stroke=round,fx=fx,gui=gui,player=player,INK=INK,PAPER=PAPER,RED=RED,OFF=OFF,GREEN=KEYCOLOR.L,ACTIONS=ACTIONS,keyed=keyed,big=big,ask=ask,panel=panel,state=function() return state end,send=function(k,a) table.insert(sent,k) end,free=function() return true end,setPanel=function(id) shown=id panels[id].refresh() end})
+local beat=sig() RunService.Heartbeat=beat local OEC=(function() local script,require=SC,req '''+rd('OmbresEcran.lua')+r'''
+end)()
+OEC({make=make,label=label,button=button,round=round,fx=fx,gui=gui,player=player,PAPER=PAPER,RED=RED,OFF=OFF,GREEN=KEYCOLOR.L,ACTIONS=ACTIONS,big=big,ask=ask,panel=panel,state=function() return state end,send=function(k,a) table.insert(sent,k) end,free=function() return true end,setPanel=function(id) shown=id panels[id].refresh() end})
 local function tick() for _,c in jobs do if coroutine.status(c)~="dead" then assert(coroutine.resume(c)) end end end
 player.at.Medite=true for R=1,7 do for S=1,3 do state.Cult.Realm=R state.Cult.Stage=S CUL.Open(state.Cult) fx.voie({Realm=R,Stage=S,Xp=30,Injury=R*10,Toxicity=R*14,Zone="Sources",Mult=2,Rate=3.3,Peak=S==3,Epiphany=T+5}) end end
 fx.epreuve({At=T,Beats={2.5,4,5},Window=0.3,Need=2,Realm=3}) for k=1,60 do T+=0.1 step:Fire(0.1) if k==25 then ACTIONS.Percee() fx.souffle({I=1,Good=true}) end end fx.epreuve(nil) ACTIONS.Percee() ACTIONS.Jauger()
@@ -46,6 +50,8 @@ local char=make("Model",{}) local rp=make("Part",{Name="HumanoidRootPart",Positi
 fx.epiphanie(char,60) fx.deviation(char) fx.percee(char,true) fx.percee(nil) for R=2,7 do fx.royaume(R) end fx.jauge({Model=char,Text="x",Kind="Vague"}) fx.jauge({})
 fx.raid({Name="Saules",By="Forêt",Until=T+9}) task.wait=coroutine.yield tick() fx.raid(nil) tick() fx.serment({Id="Culte",Rank="Fidèle"}) fx.chef({Name="Chef",Id="Culte"})
 for _,d in Config.Domains do for rk=1,5 do state.Faction={Id=d.Id,Rank=rk,Merit=50,Day=0} fx.panneau("faction",d.Id) end end for _,f in FAC.Fiefs do fx.panneau("fief",f.Id) end assert(shown=="fief") state.Faction=nil fx.panneau("faction","Culte") fx.panneau("fief","Potiers") fx.panneau("faction","zz")
+ACTIONS.Tortue() assert(sent[#sent]=="tortue") char.at.Tortue=true beat:Fire(.1) char.at.Tortue=nil beat:Fire(.1) for v=0,100,5 do fx.soupcon(v) end fx.cible({Pos=V.new(),Text="Voler"}) beat:Fire(.1) fx.cible({Who=3,Text="Suivre"}) beat:Fire(.1) fx.cible(nil) beat:Fire(.1)
+for _,net in ESP.NetOrder do for _,sp in {{Trust=0},{Trust=9,Plate={Id="Tang",Grade=1,Until=2e6,On=true}},{Trust=3,Job={Net=net,Kind="Ecouter",Id="Culte",Done=false}},{Trust=3,Job={Net=net,Kind="Voler",Id="Shaolin",Done=true},Mole={For="Alliance",In="Culte",N=3,Heat=2}}} do state.Spy=sp fx.reseau(net) assert(shown=="reseau") for _,b in panels.reseau.List.ch do if b.ClassName=="TextButton" and b.Visible then b.Activated:Fire() panels.reseau.refresh() end end end end state.Spy={Trust=2,Plate={Id="Tang",Grade=1,Until=2e6,On=false},Mole={For="Alliance",In="Culte",N=3,Heat=2}}
 -- la fiche entière
 local folder={WaitForChild=function(_,n) return n end} local require=req local stateEvent={OnClientEvent=sig()} local UserInputService=UIS local Players,workshop,hud,setPanel,openSlot,capturing=nil,nil,gui,function() end,function() end,nil
 local function mine() return state.Town end local GREEN=V.new() local function myRoot() return rp,{Health=50,MaxHealth=100} end local function seqText() return "" end
@@ -53,6 +59,6 @@ do '''+rd('Sheet.lua')+r'''
 end
 state.Faction={Id="Culte",Rank=2,Merit=50,Day=0} local me=panels.me for R=1,7 do state.Cult.Realm=R for _,t in {"Statut","Voie","Sac","Techs","Touches"} do me.pick(t) me.refresh() end end state.Faction=nil state.Cult.Injury=0 state.Cult.Toxicity=0 me.pick("Voie") me.refresh()
 local n=0 local longest="" for _,t in texts do n+=1 assert(not t:find("nil"),t) if #t>#longest then longest=t end end print("ok   écran : "..n.." textes, "..#sent.." demandes") print("ok   le plus long : "..#longest)
-for _,x in {"percée","Deuxième"} do local f=false for _,t in texts do if t:find(x) then f=true end end if not f then print("ECHEC texte absent "..x) end end
+for _,x in {"Costume et plaque","agent double","rondes","déguisement","Infiltré","percée","Deuxième"} do local f=false for _,t in texts do if t:find(x) then f=true end end if not f then print("ECHEC texte absent "..x) end end
 '''
 open('/tmp/te.lua','w').write(lua)

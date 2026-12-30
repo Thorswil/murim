@@ -65,13 +65,13 @@ Config.WalkSpeed, Config.RunSpeed, Config.LightCost = 16, 23, 3
 function Config.LightSpeed(qi, qiMax) return Config.RunSpeed + 0.15 * math.min(qiMax, Config.LightQiMax) * math.clamp(qi / (0.4 * qiMax), 0, 1) end
 Config.LightQiMax = 200 -- au-delà, plus de Qi dure plus longtemps mais ne fait plus courir plus vite
 -- Touches : chacun peut les changer
-Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger" }
+Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue" }
 Config.KeyActions = {
 	L = { "Attaque légère", "Clic" }, H = { "Attaque lourde", "R" }, P = { "Parade", "F" }, Leger = { "Pas léger (maintenir)", "LeftShift" }, Esquive = { "Esquive", "Q" },
 	Mediter = { "Méditer", "G" }, Perso = { "Mon personnage", "C" }, Carte = { "Carte du monde", "M" }, Aide = { "Afficher l'aide", "H" }, Atelier = { "Atelier de techniques", "T" }, Secte = { "Secte", "Y" }, QG = { "Quartier général", "U" },
 	Epee = { "Prendre l'épée", "One" }, Poing = { "Combattre à mains nues", "Two" }, Lance = { "Prendre la lance", "Three" },
 	Pilule1 = { "Pilule de sang", "Four" }, Pilule2 = { "Pilule de Qi", "Five" }, Pilule3 = { "Pilule du tigre", "Six" }, Pilule4 = { "Pilule de purge", "Seven" },
-	Percee = { "Percée et respiration", "B" }, Jauger = { "Jauger quelqu'un", "V" },
+	Percee = { "Percée et respiration", "B" }, Jauger = { "Jauger quelqu'un", "V" }, Tortue = { "Respiration de la Tortue", "X" },
 }
 Config.KeyTaken = { "W", "A", "S", "D", "Up", "Down", "Left", "Right", "Space", "Escape", "Slash", "Tab", "K", "E", "Unknown", "Return", "LeftSuper", "RightSuper" }
 Config.LearnNeeded = 8 -- essais pour réapprendre une technique avec une autre arme
@@ -721,6 +721,7 @@ Config.AdminActions = {
 	{ Id = "pic", Name = "Cultivation : au bord de la percée" },
 	{ Id = "epiphanie", Name = "Épiphanie (1 minute)" },
 	{ Id = "deviation", Name = "Déviation et toxicité : oui / non" },
+	{ Id = "espion", Name = "Espion : confiance des réseaux" },
 	{ Id = "merite", Name = "+150 de mérite dans ma faction" },
 	{ Id = "raid", Name = "Raid sur le village où je suis" },
 	{ Id = "wanted", Name = "Devenir recherché (+150 or de prime)" },

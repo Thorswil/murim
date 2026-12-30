@@ -582,7 +582,9 @@ function law.tick()
 				end
 			else
 				law.brood(player, p, e, t)
+				ombres.back(player, p, e)
 				portes.step(player, p, e, t)
+				ombres.step(player, p, e, t)
 			end
 			if p.jail then
 				p.feud = nil

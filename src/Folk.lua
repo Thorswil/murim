@@ -45,6 +45,8 @@ local LINES = {
 	["Épéiste du Mont Hua"] = { "Chez nous, l'épée fleurit. Le vin aussi, un peu.", "Mon maître croit que je m'entraîne. Tu ne m'as pas vu.", "Les pruniers du Mont Hua sont plus beaux que ceux d'ici. Ne le dis pas à la ville." },
 	["Taoïste de Wudang"] = { "Le mou vainc le dur. Sauf ce pain.", "Laisse venir le coup. Il se fatiguera avant toi." },
 	["Mendiant errant"] = { "Une pièce ? Non ? Alors une rumeur : on dit que le libraire vend de vrais manuels sans le savoir.", "Les mendiants entendent tout. On ne nous regarde jamais." },
+	["Dame aux éventails"] = { "Parle plus bas.", "Tout se vend. Même ce que tu viens de penser." },
+	["Mendiant aux neuf nœuds"] = { "Neuf nœuds à ma ceinture. Neuf raisons de m'écouter." },
 	["Lancière sans maître"] = { "Une secte ? J'en ai quitté trois.", "Tu tiens ta garde trop haut. Je l'ai vu à ta façon d'entrer." },
 	["Vagabond au chapeau"] = { "…", "Ne t'assieds pas dos à la porte. Jamais.", "J'ai connu un homme qui portait ton visage. Il me doit encore un duel." },
 	["Moine buveur"] = { "Le thé, c'est pour le corps. Ça, c'est pour l'âme.", "Shaolin interdit l'alcool. Heureusement, je suis en voyage." },
@@ -428,6 +430,14 @@ do
 			if i % 5 == 0 then w.Extra.Load = "Caisse" end
 		end
 	end
+	-- Les oreilles de la ville : la Secte Hao à la maison de thé, un mendiant près de la porte sud
+	do
+		local tea = Config.City[8]
+		local cf = CFrame.lookAt(Config.CityPoint(tea, 10.65, 1.05, 4.65), Config.CityPoint(tea, 8.6, 1.05, 2.6))
+		add("Dame aux éventails", { Net = "Hao" }, { Fixed = cf, Kind = "Assis", Still = true })
+		local p = Config.Plains + Vector3.new(17, 0.3, 236)
+		add("Mendiant aux neuf nœuds", { Net = "Mendiants" }, { Fixed = CFrame.lookAt(p, p - Vector3.new(10, 0, 0)), Kind = "Mendie", Still = true })
+	end
 	-- Où il vit et jusqu'où il s'éloigne : on ne calcule rien pour ceux qui sont loin
 	for _, w in ipairs(list) do
 		local low, high
@@ -665,7 +675,7 @@ function Folk.Start(ctx)
 			-- On se tourne vers le joueur qui approche
 			local toMe = root and kind ~= "Sonne" and kind ~= "Dort" and Vector3.new(root.Position.X - cf.Position.X, 0, root.Position.Z - cf.Position.Z)
 			if toMe and math.abs(root.Position.Y - cf.Position.Y) < 9 and toMe.Magnitude < 9 then
-				if toMe.Magnitude < bestDistance and kind ~= "Peur" and not who.Extra.Shop then best, bestDistance = who, toMe.Magnitude end
+				if toMe.Magnitude < bestDistance and kind ~= "Peur" and not who.Extra.Shop and not who.Extra.Net then best, bestDistance = who, toMe.Magnitude end
 				if not walking and not who.Plan.Drill and not who.Plan.Still and (not who.Plan.Tour or kind == "Regarde" or kind == "Parle") and toMe.Magnitude > 0.5 then cf = CFrame.lookAt(cf.Position, cf.Position + toMe) end
 				if bubble and bubble.Parent == shown.Model and kind ~= "Peur" and not who.Plan.Still then kind = "Parle" end
 			end

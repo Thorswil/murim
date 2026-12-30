@@ -138,6 +138,7 @@ return function(ctx)
 	-- Un quart de seconde de la vie d'un joueur
 	--------------------------------------------------------------
 	function voie.regen(p, e)
+		if p.cultivation.StealthActive then return 0 end -- un souffle qui se cache ne rend rien
 		local pos = e.root.Position
 		return C.Regen(p.cultivation, not ctx.atHQ(e) and pos.X > 1010 and not ctx.near(pos, 380)) * (e.meditating and e.zone or 1)
 	end
@@ -226,6 +227,8 @@ return function(ctx)
 		local q = best.player and ctx.profiles[best.player]
 		local seen = C.Gauge(p.cultivation, q and q.cultivation or C.FoeRealm(best.hum.MaxHealth, best.boss))
 		local text = seen.Text
+		local spied = q and ctx.ombres.gauged(player, p, best.player, q, best)
+		if spied then return fxEvent:FireClient(player, "jauge", { Model = best.model, Text = spied, Kind = "Vague" }) end
 		if seen.Kind == "Exact" and q and q.sect then text ..= ", secte « " .. q.sect.Name .. " »" end
 		fxEvent:FireClient(player, "jauge", { Model = best.model, Text = text, Kind = seen.Kind })
 	end

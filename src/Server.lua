@@ -104,7 +104,7 @@ function town.slow(b, seconds)
 end
 function town.blade(p, weaponId) return weaponId == "Epee" and p.town.Blades[p.town.Hold] or nil end
 local law = { guards = {}, health = {} } -- gardes, prison, recherchés : voir plus bas
-local voie, portes, fiefs = {}, {}, { hostile = function() end, friend = function() return false end } -- cultivation et factions : modules branchés plus bas
+local voie, portes, ombres, fiefs = {}, {}, {}, { hostile = function() end, friend = function() return false end } -- cultivation et factions : modules branchés plus bas
 
 local function now() return Workspace:GetServerTimeNow() end
 
@@ -487,7 +487,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met })
+		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -867,7 +867,7 @@ function town.dress(e, p)
 	if old then old:Destroy() end
 	local w = p.town
 	if e.forging then return end -- torse nu à la forge
-	local look, armour = w.Look or w.Outfit and Config.Outfits[w.Outfit], Config.Armours[w.Armour]
+	local look, armour = p.costume or w.Look or w.Outfit and Config.Outfits[w.Outfit], Config.Armours[w.Armour]
 	if not look and not armour then return end
 	local m = Instance.new("Model")
 	m.Name = "TenueMurim"
@@ -886,7 +886,7 @@ function town.dress(e, p)
 	if not chest then return end
 	local c = chest.Size
 	if look then
-		local wear = w.Owned[w.Outfit] or 100
+		local wear = not p.costume and w.Owned[w.Outfit] or 100
 		local dirt = wear >= 65 and 0 or wear >= 30 and 0.25 or 0.45
 		local mud = Color3.fromRGB(74, 62, 52)
 		local function tint(k) return look[k]:Lerp(mud, dirt) end
@@ -1445,7 +1445,7 @@ local function pack(p, release)
 		Land = p.wantedLand or p.land,
 		Body = table.clone(p.body), Relic = p.relic, Elixir = p.elixir, Tuto = p.tuto, Birth = p.birth,
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Rested = p.rested, Town = p.town, Keys = p.keys, Slots = p.slots,
-		Arts = p.arts, Art = p.art, Cultivation = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met,
+		Arts = p.arts, Art = p.art, Cultivation = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy,
 		Wanted = p.wanted, Jail = p.jail, Crimes = p.crimes, Grudge = table.clone(p.grudge),
 		Lock = not release and { Job = game.JobId, Time = os.time() } or nil,
 	}
@@ -1469,7 +1469,7 @@ local function save(player, p, release)
 end
 
 local function unpackData(p, data)
-	while not portes.unpack do task.wait() end
+	while not ombres.unpack do task.wait() end
 	if Config.Weapons[data.Weapon] then p.weapon = data.Weapon end
 	if Config.Colors[data.Color] then p.color = data.Color end
 	p.seal = data.Seal == true
@@ -1527,6 +1527,7 @@ local function unpackData(p, data)
 	p.art = type(data.Art) == "string" and p.arts[data.Art] and data.Art or nil
 	fiefs.unpack(p, data, int)
 	portes.unpack(p, data, int)
+	ombres.unpack(p, data)
 	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) return id == "Commun" and c.Realm >= 2 or p.arts[id] ~= nil or p.faction ~= nil and p.faction.Id == id and p.faction.Rank >= 2 end)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
@@ -1912,7 +1913,7 @@ local function onPlayer(player)
 		body = { Level = 0, Xp = 0 }, relic = false, elixir = false, tuto = 1, tutoN = 0,
 		rep = 0, mission = nil, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
 		wanted = 0, crimes = 0, jail = nil, grudge = {},
-		cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {},
+		cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, spy = { Trust = 0, Breath = 0 },
 		loaded = false, canSave = false, dirty = false,
 	}
 	profiles[player] = profile
@@ -2024,6 +2025,8 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		voie.beat(player, p, arg)
 	elseif kind == "jauger" then
 		voie.gauge(player, p, e)
+	elseif kind == "tortue" then
+		ombres.breathe(player, p, e)
 	elseif kind == "weapon" then
 		if arg == "Epee" and p.weapon == arg and t >= e.busy then
 			-- Déjà à l'épée : la même touche passe à la suivante du râtelier
@@ -2206,6 +2209,8 @@ function admin.reset(p, player, e)
 	p.arts, p.art = {}, nil
 	p.cultivation, p.trial, p.epiphany, p.nextEpiphany, p.qiSeal = Cultivation.Fresh(), nil, nil, nil, nil
 	p.faction, p.fiefs, p.racket, p.saved, p.callAt = nil, {}, {}, nil, nil
+	p.passes, p.met, p.heat, p.rounds, p.costume = {}, {}, nil, nil, nil
+	ombres.unpack(p, {})
 	p.birth, p.tuto, p.tutoN = nil, 1, 0
 	p.rep, p.mission, p.seen, p.forge, p.rested = 0, nil, table.create(#Config.Relays, false), 0, 0
 	p.town, p.tiger, p.pillAt, p.slots = town.fresh(), nil, nil, 3
@@ -2746,7 +2751,9 @@ do
 	}
 	for k, f in pairs(require(script:WaitForChild("Voie"))(ctx)) do voie[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Fiefs"))(ctx)) do fiefs[k] = f end
+	ctx.portes, ctx.fiefs, ctx.ombres = portes, fiefs, ombres
 	for k, f in pairs(require(script:WaitForChild("Portes"))(ctx)) do portes[k] = f end
+	for k, f in pairs(require(script:WaitForChild("Ombres"))(ctx)) do ombres[k] = f end
 end
 
 -- Sauvegarde régulière, décalée d'un joueur à l'autre

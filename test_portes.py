@@ -16,13 +16,15 @@ local function show(id) go(gate(id)) says={} tableaux["Garde1"..id].Triggered:Fi
 check("sauvegarde folle : passe bornée",last.Passes.Peng<=os.time()+3*86400+5 and last.Passes.Zzz==nil and last.Passes.Tang==nil and last.Met.Peng==nil)
 local n=0 for k in tableaux do if k:find("^Audience") then n+=1 end end check("23 audiences",n==23) n=0 for k in tableaux do if k:find("^Garde%d") then n+=1 end end check("46 gardes",n==46)
 -- l'inconnu
-go(gate("Wudang",55)) run(2) says={} go(gate("Wudang")) run(3) check("interpellé",said("Halte")) says={} run(5) check("une seule fois",not said("Halte"))
+go(gate("Wudang",55)) run(2) says={} go(gate("Wudang")) run(3) check("interpellé",said("La cour est ouverte")) says={} run(5) check("une seule fois",not said("La cour"))
 show("Wudang") check("on annonce le prix",said("offrande de 15") and PA.at.Or==100) run(1) show("Wudang") check("il paie",said("Voilà ton laissez-passer") and PA.at.Or==85 and last.Passes.Wudang>os.time()+80000) show("Wudang") check("passe reconnu, pas repayé",said("en règle") and PA.at.Or==85)
 log={} go(CFG.DomainPoint(D.Wudang,0,4,0)) run(20) check("entre librement",not has("sans plaque") and not PA.at.Rancune:find("Wudang"))
--- l'intrus
-local function inside(id) go(CFG.DomainPoint(D[id],D[id].Arena.X,D[id].Arena.Y+3,D[id].Arena.Z)) end
-log={} inside("Emei") local k=0 while k<120 and not has("sans plaque") do run(1) k+=1 end check("vu au bout de "..k.." s",has("sans plaque")) go(gate("Emei",20)) run(2) check("ressorti à temps",has("ressorti à temps") and not PA.at.Rancune:find("Emei"))
-log={} inside("Emei") k=0 while k<140 and not has("intrus") do run(1) k+=1 end check("alarme après "..k.." s",has("intrus")) check("rancune",PA.at.Rancune:find("Emei")~=nil) run(3) local foes=0 for _,m in made do if m.Name:find("Emei") or true then foes+=1 end end check("les gardes attaquent ("..foes..")",foes>0)
+-- l'intrus : la cour est libre, les salles non
+local function court(id) go(CFG.DomainPoint(D[id],D[id].Arena.X,D[id].Arena.Y+3,D[id].Arena.Z)) end
+local function inside(id) go(PORTM.chief(id)+V.new(0,2,0)) end
+log={} court("Emei") run(40) check("cour ouverte à tous",not has("On t'a vu") and not PA.at.Rancune:find("Emei"))
+log={} inside("Emei") local k=0 while k<120 and not has("On t'a vu") do run(1) k+=1 end check("vu au bout de "..k.." s",has("On t'a vu")) court("Emei") run(20) check("ressorti à temps",not PA.at.Rancune:find("Emei"))
+log={} inside("Emei") k=0 while k<140 and not has("L'alarme sonne") do run(1) k+=1 end check("alarme après "..k.." s",has("L'alarme sonne")) check("rancune",PA.at.Rancune:find("Emei")~=nil) run(3) local foes=0 for _,m in made do if m.Name:find("Emei") or true then foes+=1 end end check("les gardes attaquent ("..foes..")",foes>0)
 go(V.new(4000,3,900)) run(60) show("Emei") check("rancune : refusé",said("réparation"))
 -- hors-la-loi, Mendiants
 show("ForetVerte") check("péage",said("Péage : 30")) says={} log={} inside("Mendiants") run(40) check("les Mendiants n'ont pas de porte",not has("plaque"))

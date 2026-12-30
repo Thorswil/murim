@@ -1,3 +1,9 @@
+def rooms(): # les planchers intérieurs, relevés par geo.py
+    o='local ROOMS={} '
+    try: L=[l.split() for l in open('/tmp/g.txt') if l.startswith('DED ')]
+    except OSError: L=[]
+    for w in L: x,y,z,a,b,u,v=map(float,w[1:]); o+=f'table.insert(ROOMS,{{Name="Dedans",IsA=function() return true end,Position=V.new({x},{y},{z}),Size=V.new({a},.2,{b}),CFrame=cf(V.new({x},{y},{z}),V.new({-u},0,{-v}))}}) '
+    return o
 # Assemble un faux Roblox minimal + Config + Server et joue des scénarios
 import sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg as _c
@@ -15,6 +21,7 @@ function V:Dot(b) return self.X*b.X+self.Y*b.Y+self.Z*b.Z end
 V.Lerp=function(a,b,k) return a+(b-a)*k end local Vector3={new=V.new,zero=V.new()} local Vector2=Vector3
 local C={} C.__index=C local function cf(p,l) return setmetatable({Position=p,LookVector=l or V.new(0,0,-1)},C) end
 local function yw(l) return math.atan2(-l.X,-l.Z) end local function lk(a) return V.new(-math.sin(a),0,-math.cos(a)) end
+function C:PointToObjectSpace(p) local t=yw(self.LookVector) local c,s=math.cos(t),math.sin(t) local d=p-self.Position return V.new(c*d.X-s*d.Z,d.Y,s*d.X+c*d.Z) end
 C.__mul=function(a,b) local t=yw(a.LookVector) local c,s=math.cos(t),math.sin(t) local p=b.Position return cf(a.Position+V.new(c*p.X+s*p.Z,p.Y,-s*p.X+c*p.Z),lk(t+yw(b.LookVector))) end C.__add=function(a,b) return cf(a.Position+b,a.LookVector) end
 local CFrame={new=function(a,b,c) return cf(type(a)=="table" and a or V.new(a,b,c)) end,Angles=function(_,y) return cf(V.new(),lk(y or 0)) end,lookAt=function(a,b) local d=b-a return cf(a,d.Magnitude>1e-6 and d.Unit or nil) end}
 local Color3={fromRGB=function() return {Lerp=function(s) return s end} end,new=function() return {} end} local UDim2={new=function() return {} end}
@@ -82,21 +89,25 @@ local STYMOD={} local STY=(function() '''+sty+r'''
 end)()
 fold.ch.Style=STYMOD local FOLKMOD={} fold.ch.Habitants=FOLKMOD FOLKMOD.Parent=fold local LXM={} fold.ch.Lieux=LXM local LX=(function() '''+lx+r''' end)() local FLK=(function() local script={Parent=fold} local require=function(m) return m==LXM and LX or CFG end '''+flk+r'''
 end)()
-local CULMOD,FACMOD,VOMOD,FIMOD,POMOD={},{},{},{},{} fold.ch.Cultivation=CULMOD fold.ch.Factions=FACMOD
+local ESPMOD,OMMOD={},{} local CULMOD,FACMOD,VOMOD,FIMOD,POMOD={},{},{},{},{} fold.ch.Espions=ESPMOD fold.ch.Cultivation=CULMOD fold.ch.Factions=FACMOD
 local CUL=(function() local script={Parent=fold} fold.ch.Config=CONFIGMOD local require=function() return CFG end '''+rd('Cultivation.lua')+r'''
 end)()
 local FAC=(function() local script={Parent=fold} local require=function() return CFG end '''+rd('Factions.lua')+r'''
 end)()
-local function creq(m) return m==CULMOD and CUL or m==FACMOD and FAC or CFG end
+local ESP=(function() local script={Parent=fold} local require=function(m) return m==FACMOD and FAC or CFG end '''+rd('Espions.lua')+r'''
+end)()
+local function creq(m) return m==ESPMOD and ESP or m==CULMOD and CUL or m==FACMOD and FAC or CFG end
 local VOI=(function() local require=creq '''+rd('Voie.lua')+r'''
 end)()
 local FIE=(function() local require=creq '''+rd('Fiefs.lua')+r'''
 end)()
 local PORF=(function() local require=creq '''+rd('Portes.lua')+r'''
 end)() local PORTM={} local function PORL(c) local q=PORF(c) for k,v in q do PORTM[k]=v end return q end
-local script=obj("Script") script.ch={Voie=VOMOD,Fiefs=FIMOD,Portes=POMOD} local tableaux={}
+'''+rooms()+r''' local OMBF=(function() local require=creq '''+rd('Ombres.lua')+r'''
+end)() local OMBM={} local function OMBL(c) c.arena={GetDescendants=function() return ROOMS end} local q=OMBF(c) for k,v in q do OMBM[k]=v end return q end
+local script=obj("Script") script.ch={Voie=VOMOD,Fiefs=FIMOD,Portes=POMOD,Ombres=OMMOD} local tableaux={}
 function STUB.model(_,n) local m=obj("M") m.Name=n return m end function STUB.part(p) local q=obj("Part") q.own=p.Name return q end function STUB.write() end function STUB.prompt(t) local pr=obj("PP") tableaux[t.own]=pr return pr end
-local function require(m) if m==CULMOD then return CUL elseif m==FACMOD then return FAC elseif m==VOMOD then return VOI elseif m==FIMOD then return FIE elseif m==POMOD then return PORL end return m==STYMOD and STY or m==BUILDMOD and STUB or m==FOLKMOD and FLK or CFG end
+local function require(m) if m==CULMOD then return CUL elseif m==FACMOD then return FAC elseif m==VOMOD then return VOI elseif m==FIMOD then return FIE elseif m==OMMOD then return OMBL elseif m==POMOD then return PORL end return m==STYMOD and STY or m==BUILDMOD and STUB or m==FOLKMOD and FLK or CFG end
 task.spawn(function() '''+srv+r'''
 end)
 run(0.1)
@@ -306,7 +317,7 @@ do
 	do local C=PT.Character r.Position=V.new(4000,3,500) run(15) check("arme rangée après 10 s",C.at.Range~=nil) act.OnServerEvent:Fire(PT,"key","L") check("un coup dégaine aussitôt",C.at.Range==nil) run(8) check("pas trop tôt",C.at.Range==nil) run(4) check("rangée de nouveau : "..tostring(C.at.Range),C.at.Range==(W().Hold>0 and "Fourreau" or "Dos"))
 	local h0=W().Hold check("changer d'épée partout",Z("hold",1) and W().Hold==1 and C.at.Range==nil and Z("hold",0) and not Z("hold",7)) act.OnServerEvent:Fire(PT,"weapon","Epee") check("même touche : épée suivante",last.Town.Hold==1) go("Forge") Z("hold",h0) end
 	-- touches
-	check("touches",Z("keys",{Esquive="X",Leger="Q"}) and last.Keys.Esquive=="X" and not Z("keys",{Esquive="R"})) check("touches réservées ignorées",Z("keys",{H="W",P="Space",L={},Aide="<b>"}) and next(last.Keys)==nil) Z("keys",{H="R",P="N"}) check("touche gardée",last.Keys.P=="N")
+	check("touches",Z("keys",{Esquive="J",Leger="Q"}) and last.Keys.Esquive=="J" and not Z("keys",{Esquive="R"})) check("touches réservées ignorées",Z("keys",{H="W",P="Space",L={},Aide="<b>"}) and next(last.Keys)==nil) Z("keys",{H="R",P="N"}) check("touche gardée",last.Keys.P=="N")
 	-- techniques : places et suites
 	local tt={Name="Un",Weapon="Epee",Principle="Rapide",Flaw="Aucune",Seq="LLHL",Shape=1,Style=1,Stats={Puissance=3,Portee=2,Zone=2,Vitesse=2}} tt.Name="Suite" check("place 4 fermée",not Z("create",4,tt) and msg:find("8")~=nil and not Z("create",0/0,tt) and not Z("create",99,tt))
 	assert(Z("create",1,(function() local a=table.clone(tt) a.Name="Courte" a.Seq="LLH" return a end)()),msg) assert(Z("create",2,tt),msg) local av=table.clone(tt) av.Name="Avance" av.Start="Avant" check("même suite, autre départ",Z("create",3,av)) av.Name="Double" check("même suite, même départ refusée",not Z("create",2,av)) check("suite absurde",not Z("create",2,(function() local a=table.clone(tt) a.Seq="LLLLLLL" return a end)()) and not Z("create",2,(function() local a=table.clone(tt) a.Start="Haut" return a end)()))

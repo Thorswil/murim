@@ -139,6 +139,7 @@
 		local left = ((state.Passes or {}).Alliance or 0) - os.time()
 		return left > 0 and "Laissez-passer de l'Alliance   (encore " .. math.ceil(left / 3600) .. " h)" or "Demander le laissez-passer de l'Alliance   (" .. require(folder:WaitForChild("Factions")).SealFame .. " de réputation)\nTrois jours, dans toutes les sectes honnêtes"
 	end, OFF, function() ask(throne, "court", "sceau") end)
+	big(throne, function() return "Parler bas aux Yeux de l'Alliance" end, OFF, function() fx.openNet("Alliance") end)
 	big(throne, function() return "Voir les missions" end, OFF, function() setPanel("alliance") end)
 	throne.title("Classement du murim")
 	throne.note(210, function() return standing end)
