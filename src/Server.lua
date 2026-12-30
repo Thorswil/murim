@@ -1428,7 +1428,8 @@ function birth.start(player, p, origin)
 	p.art, p.color = nil, 1 -- les arts gagnés restent acquis, mais le Qi repart de la nouvelle maison
 	-- Né dans une maison, on en porte la tenue et l'emblème ; son Qi vient de Config.QiOf
 	local robe = Config.BirthHouse(p.birth) or origin == "Disciple" and "Disciple" or nil
-	if robe then p.town.Owned[robe], p.town.Outfit = 100, robe end
+	for _, d in ipairs(Config.Domains) do if not p.arts[d.Id] then p.town.Owned[d.Id] = nil end end -- les tenues prêtées par l'ancienne vie
+	if robe then town.house(player, p, robe) end
 	town.glow(e, p)
 	dress(e)
 	applyBody(e, false)
@@ -1645,7 +1646,7 @@ part("Loi")
 -- Cultivation et factions, dans leurs propres modules (rangés sous ce script : les joueurs ne peuvent pas les lire)
 do
 	local ctx = {
-		glow = town.glow, Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
+		glow = town.glow, house = town.house, unhouse = town.unhouse, Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
 		now = now, tell = tell, alive = alive, flat = flat, near = law.near, atHQ = atHQ, nearEnough = nearEnough, ground = ground, applyBody = applyBody, trainBody = trainBody, setStamina = setStamina, stopClimbing = stopClimbing, setQi = setQi, addRes = addRes,
 		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, clothe = dress, skin = town.skin, play = play,
 		cast = castTechnique, releaseLand = releaseLand, sealed = function(p) return voie.sealed(p) end, strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,

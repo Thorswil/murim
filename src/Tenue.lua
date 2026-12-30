@@ -13,7 +13,10 @@ return function(S)
 		local hand = e.model:FindFirstChild("RightHand") or e.model:FindFirstChild("Right Arm")
 		local held = e.player and profiles[e.player] and town.blade(profiles[e.player], weaponId)
 		-- Le style de geste : une lame large ou courbe se manie comme un sabre
-		e.model:SetAttribute("Geste", weaponId == "Epee" and (e.sabre or held and (held.Shape == 2 or held.Shape == 4)) and "Sabre" or weaponId)
+		local mine = e.player and profiles[e.player]
+		local house = mine and (mine.faction and mine.faction.Id or Config.BirthHouse(mine.birth))
+		local sabre, staff = e.sabre or house and Config.SabreHouses[house], e.staff or house and Config.StaffHouses[house]
+		e.model:SetAttribute("Geste", weaponId == "Epee" and (sabre and not held or held and (held.Shape == 2 or held.Shape == 4)) and "Sabre" or weaponId)
 		if not hand or weaponId == "Poing" or e.own then return end -- e.own : il tient déjà l'objet de sa maison
 		-- Où va chaque pièce : dans la main, au fourreau contre la hanche, ou en travers du dos
 		local owner = e.player and profiles[e.player]
@@ -154,7 +157,7 @@ return function(S)
 				piece(Vector3.new(0.22, 0.62, 0.16), CFrame.new(0, 0, -0.55), Color3.fromRGB(150, 160, 180), M.Metal)
 				straight(0.08, 0.38, 3.8, night, Color3.fromRGB(80, 84, 116))
 				piece(Vector3.new(0.13, 0.04, 3.5), CFrame.new(0, 0, -2.45), moon, M.Neon)
-			elseif e.sabre then
+			elseif sabre then
 				handle(Color3.fromRGB(120, 30, 30), gold, 1.2)
 				piece(Vector3.new(0.12, 0.66, 0.66), roll(-0.56), gold, M.Metal, "Cylinder")
 				curved(0.11, 0.38, 0.6, 3.4, 12, steel, Color3.fromRGB(236, 242, 248))
@@ -167,6 +170,10 @@ return function(S)
 			piece(Vector3.new(0.2, 0.2, 1.7), CFrame.new(0, 0, -0.5), wood, M.Wood)
 			piece(Vector3.new(0.5, 0.95, 0.55), CFrame.new(0, 0, -1.4), Color3.fromRGB(78, 78, 88), M.Metal)
 			piece(Vector3.new(0.54, 0.16, 0.6), CFrame.new(0, -0.42, -1.4), Color3.fromRGB(120, 120, 132), M.Metal)
+		elseif staff then -- bâton long, cerclé aux deux bouts
+			piece(Vector3.new(0.26, 0.26, 7.6), CFrame.new(0, 0, -1.2), Color3.fromRGB(122, 78, 44), M.Wood)
+			for _, z in ipairs({ -4.8, -4.2, 1.8, 2.4 }) do piece(Vector3.new(0.32, 0.32, 0.22), CFrame.new(0, 0, z), gold, M.Metal) end
+			piece(Vector3.new(0.3, 0.3, 1.1), CFrame.new(0, 0, -1.2), Color3.fromRGB(150, 34, 34), M.Fabric)
 		else
 			piece(Vector3.new(0.2, 0.2, 7), CFrame.new(0, 0, -1.2), wood, M.Wood)
 			for k = 0, 2 do piece(Vector3.new(0.24, 0.24, 0.12), CFrame.new(0, 0, -3.9 + k * 2.7), gold, M.Metal) end
@@ -221,6 +228,46 @@ return function(S)
 		{ "LeftUpperLeg", "Left Leg", "B", 0.1 }, { "RightUpperLeg", "Right Leg", "B", 0.1 }, { "LeftLowerLeg", "", "C", 0.12 }, { "RightLowerLeg", "", "C", 0.12 },
 	}
 	function town.crest(part, glyph, image) pcall(function() require(folder:WaitForChild("Gens")).Crest(part, glyph, image) end) end
+	-- Entrer dans une maison, par la naissance ou par son registre : sa tenue, son emblème et son arme, une seule fois.
+	-- Rien n'est refait au chargement ni à la réapparition : ensuite, le joueur s'habille et s'arme comme il veut.
+	function town.house(player, p, id)
+		local w, e = p.town, p.ent
+		w.Owned[id], w.Outfit = 100, id
+		if p.discret then p.discret.Tenue, p.discret.Embleme = nil, nil end
+		local arm = Config.Arts[id] and Config.Arts[id].Weapon
+		if arm and not p.sect then -- le chef d'une secte garde l'arme de la sienne
+			p.weapon = arm
+			player:SetAttribute("Arme", arm)
+			-- Au râtelier, la lame qui ressemble à celles de la maison ; sinon, celle qu'elle prête
+			local function suits(b) return b ~= nil and (b.Shape == 2 or b.Shape == 4) == (Config.SabreHouses[id] == true) end
+			if arm == "Epee" and not suits(w.Blades[w.Hold]) then
+				w.Hold = 0
+				for i, b in ipairs(w.Blades) do if suits(b) then w.Hold = i break end end
+			end
+			-- On lui montre le premier geste : sa première technique sert tout de suite avec cette arme
+			local m = p.techs[1] and p.techs[1].Mastery[arm]
+			if m and m.Stars == 0 then m.Stars, m.Xp = 1, 0 end
+			if e then e.buffer, e.starts, e.pending = "", {}, nil end
+		end
+		p.dirty = true
+		if not e then return end
+		town.wield(e)
+		town.clothe(e)
+		town.glow(e, p)
+	end
+	-- Partir : la tenue prêtée est rendue. Celle gagnée contre le maître reste.
+	function town.unhouse(p, id)
+		local w = p.town
+		if not p.arts[id] then
+			w.Owned[id] = nil
+			if w.Outfit == id then w.Outfit = nil end
+		end
+		p.dirty = true
+		if not p.ent then return end
+		giveWeapon(p.ent, p.weapon)
+		town.clothe(p.ent)
+		town.glow(p.ent, p)
+	end
 	-- Un combattant garde le corps de l'habitant qu'il était : visage, cheveux, tenue, taille. look : { Job, Seed, Scale }
 	function town.skin(e, look, weaponId, id)
 		local ok, why = pcall(function()
@@ -231,7 +278,7 @@ return function(S)
 			People.Wear(e.model, body, look.Scale, look.Seed or 1)
 			e.own = own
 		end)
-		e.sabre = id and Config.SabreHouses[id] or nil
+		e.sabre, e.staff = id and Config.SabreHouses[id] or nil, id and Config.StaffHouses[id] or nil
 		if ok then return true end
 		warn("[Murim] Apparence de " .. tostring(look.Job) .. " :", why)
 		if id then town.dress(e, { town = { Look = Config.Outfits[id], Outfit = id, Owned = {}, Armour = 0 } }) end
@@ -382,5 +429,6 @@ return function(S)
 			bb.Parent = head
 		end
 	end
+	town.clothe = dress
 	return { giveWeapon = giveWeapon, starterTech = starterTech, dress = dress }
 end

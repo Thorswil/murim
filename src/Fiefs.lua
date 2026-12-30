@@ -113,13 +113,13 @@ return function(ctx)
 		if not open then return false, why end
 		p.faction = { Id = id, Merit = 0, Rank = 1, Day = 0 }
 		if p.art ~= id then p.art = p.arts[id] and id or nil end -- le Qi prend tout de suite la couleur de la maison ; un autre art gagné se reporte quand on veut
-		if p.ent then ctx.glow(p.ent, p) end
+		ctx.house(player, p, id)
 		if id == "Culte" then
 			for _, o in ipairs(F.Orthodox) do p.grudge[o] = math.max(p.grudge[o] or 0, 30) end
 			law.remember(player, p)
 		end
 		fxEvent:FireClient(player, "serment", { Id = id, Rank = F.RankName(id, 1) })
-		return done(player, p, "Ton nom est dans le registre : " .. F.RankName(id, 1) .. ".")
+		return done(player, p, "Ton nom est dans le registre : " .. F.RankName(id, 1) .. ". Sa tenue et son arme sont à toi.")
 	end
 	function ctx.actions.quit(player, p)
 		local f = p.faction
@@ -129,6 +129,7 @@ return function(ctx)
 		-- Les secrets de la faction repartent avec elle, sauf ceux appris en battant le maître
 		if p.cultivation.Neigong == f.Id and not p.arts[f.Id] then p.cultivation.Neigong = "Commun" end
 		if p.ent then ctx.applyBody(p.ent, false) end
+		ctx.unhouse(p, f.Id)
 		law.offend(player, p, f.Id, F.LeavePrice[f.Id] or 25)
 		return done(player, p, house[f.Id].Name .. " ne te pardonne pas ton départ.")
 	end

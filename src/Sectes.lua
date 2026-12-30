@@ -20,6 +20,7 @@ do
 	for id, r in pairs(Config.Houses) do Config.Outfits[id] = { Name = "Tenue de " .. id, A = r[1], B = r[2], C = r[3], Skirt = r.Skirt, Cape = r.Cape, Mask = r.Mask } end
 	for _, d in ipairs(Config.Domains) do Config.Outfits[d.Id].Name, Config.Outfits[d.Id].Glyph, Config.Outfits[d.Id].House = "Tenue : " .. d.Name, d.Glyph, d.Id end
 	Config.SabreHouses = { Peng = true, ForetVerte = true, CoursDeau = true, Culte = true } -- leurs combattants portent le sabre, pas l'épée droite
+	Config.StaffHouses = { Shaolin = true, Mendiants = true } -- chez eux, la hampe est un bâton : pas de fer au bout
 	-- Un défi par domaine : trois disciples, deux anciens, puis le maître. Un seul art porté à la fois.
 	-- Fx : Light, Heavy, Epee, Poing, Lance, Tech multiplient les dégâts donnés ; Taken ceux reçus ; Cool l'attente des techniques ;
 	-- Qi en plus par coup ; Leech : part des dégâts rendue en vie ; Poison, Brulure, Parry : dégâts ; Slow : secondes de ralenti ; Edge : dégâts quand l'autre est sous 30 % de vie.

@@ -267,7 +267,7 @@
 		end
 		me.title("Tenues des domaines")
 		for _, d in ipairs(Config.Domains) do
-			local b = big(me, function() return (state.Arts or {})[d.Id] and Config.Outfits[d.Id].Name .. (mine().Outfit == d.Id and "   ·   portée" or "") or nil end, OFF, function() ask(me, "robe", d.Id) end)
+			local b = big(me, function() return ((state.Arts or {})[d.Id] or (mine().Owned or {})[d.Id]) and Config.Outfits[d.Id].Name .. (mine().Outfit == d.Id and "   ·   portée" or "") or nil end, OFF, function() ask(me, "robe", d.Id) end)
 			b.Size = UDim2.new(1, -4, 0, 32)
 			me.onRefresh(function() b.BackgroundColor3 = mine().Outfit == d.Id and GREEN or OFF end)
 		end
