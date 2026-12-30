@@ -25,3 +25,4 @@ Les scripts attendent le dépôt dans `/home/user/murim` et Luau dans `/home/use
 - `poses.py tenues|gardes|poses` dessine les combattants (même corps que l'habitant) et les poses par arme.
 - Emblèmes des sectes : remplir `EmblemId` dans `src/Emblemes.lua`, puis `python3 build.py`.
 - `scene_culte.py` dessine la porte, le brasier et la Salle des lames du Culte (après `cycle.sh`).
+- `decoupe.py planche.jpg sortie/` découpe la planche des emblèmes ; `emblemes/<Cle>.png` : les 24 images à envoyer sur Roblox.
