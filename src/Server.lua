@@ -67,6 +67,7 @@ function town.unpack(data, int)
 		w.Anvil.Hits = kept and int(data.Anvil.Hits, 0, Config.ForgeHits - 1) or 0
 		w.Anvil.Score = kept and type(data.Anvil.Score) == "number" and data.Anvil.Score == data.Anvil.Score and math.clamp(data.Anvil.Score, 0, 90) or 0
 	end
+	w.Constitution = type(data.Constitution) == "string" and Config.Constitutions[data.Constitution] and data.Constitution or nil
 	return w
 end
 -- L'épée forgée tenue en main, s'il y en a une
@@ -93,8 +94,8 @@ function town.light(e, on)
 end
 local brain = { fight = function() return false end, far = function() return false end, element = function() end, dot = function() end, getResist = function() return 1 end } -- techniques des combattants du jeu : module Combat
 -- Ralentir un adversaire quelques secondes
-function town.slow(b, seconds)
-	seconds *= brain.getResist(b, "Slow")
+function town.slow(b, seconds, element) -- element : "Gel" si c'est le froid qui retient
+	seconds *= brain.getResist(b, "Slow") * (element == "Gel" and brain.getResist(b, "Gel") or 1)
 	if seconds <= 0 then return end
 	local t = Workspace:GetServerTimeNow()
 	b.slowed = math.max(b.slowed or 0, t + seconds)
@@ -197,7 +198,7 @@ end
 local function maxQi(e)
 	if e.qiMax then return e.qiMax end -- combattant du jeu
 	local p = e.player and profiles[e.player]
-	return Config.MaxQi + (p and p.elixir and Config.Elixir.Qi or 0) + (p and p.birth and p.birth.Origin == "Famille" and 10 or 0) + (p and Config.HasRead(p.read, "Qi") and Config.GrimoireQi or 0) + (p and Cultivation.QiBonus(p.cultivation) or 0)
+	return Config.MaxQi + (p and p.elixir and Config.Elixir.Qi or 0) + (p and p.birth and p.birth.Origin == "Famille" and 10 or 0) + (p and Config.HasRead(p.read, "Qi") and Config.GrimoireQi or 0) + (p and Cultivation.QiBonus(p.cultivation) or 0) + Config.BodyFx(p, "Qi", 0)
 end
 local function setQi(e, value)
 	e.qi = math.clamp(value, 0, maxQi(e))
@@ -374,21 +375,24 @@ local function strike(a, b, damage, opts)
 	end
 	if t < b.reduce then damage *= 0.5 end
 	if bp then damage *= Config.ArtFx(bp.art, "Taken") end
+	if bp and not opts.Tech then damage *= Config.BodyFx(bp, "Taken", 1) end
 	local ap = a.player and profiles[a.player]
 	if ap then
 		local c = ap.cultivation
 		damage *= Cultivation.Force(c) * Cultivation.AuraPower(c)
 		if c.KillingIntent then damage *= 1.08 end
-		if ap.weapon == "Epee" or opts.Sword then damage *= Cultivation.SwordPower(c) end
+		if ap.weapon == "Epee" or opts.Sword then damage *= Cultivation.SwordPower(c) * Config.BodyFx(ap, "Sword", 1) end
+		if opts.Tech then damage *= Config.BodyFx(ap, "QiPower", 1) end
+		if a.hum.Health < a.hum.MaxHealth * Config.LowHp then damage *= Config.BodyFx(ap, "LowHp", 1) end
 		if (opts.Tech or opts.Heavy) and not c.StealthActive and (c.MaskedRealm or c.Realm) >= 5 then
 			local col = opts.Color or Config.Colors[ap.color].Color
 			fxEvent:FireAllClients("ring", b.root.Position, col, 1, 6, 0.35)
 		end
 		voie.fought(a.player)
 	end
-	if ap and ap.art then
-		if b.hum.Health < b.hum.MaxHealth * 0.3 then damage *= Config.ArtFx(ap.art, "Edge") end
-		local leech = Config.ArtFx(ap.art, "Leech", 0)
+	if ap then
+		if ap.art and b.hum.Health < b.hum.MaxHealth * 0.3 then damage *= Config.ArtFx(ap.art, "Edge") end
+		local leech = (ap.art and Config.ArtFx(ap.art, "Leech", 0) or 0) + Config.BodyFx(ap, "Leech", 0)
 		if leech > 0 and not b.static then a.hum.Health = math.min(a.hum.MaxHealth, a.hum.Health + damage * leech) end
 	end
 	a.fought, b.fought = t, t
@@ -471,9 +475,9 @@ local function basicAttack(e, heavy, weaponId)
 		for _, b in ipairs(findTargets(e, w.Range, 100, heavy and 3 or 1)) do
 			local hit = strike(e, b, (heavy and w.Heavy or w.Light) * power, { Stun = heavy and 0.4 or 0.12, Knock = heavy and 22 or 4, Heavy = heavy, Sword = weaponId == "Epee" })
 			if hit then setQi(e, e.qi + (heavy and 8 or 5) + Config.ArtFx(p.art, "Qi", 0)) end
-			if hit and slow > 0 and not b.static then town.slow(b, slow) end
-			if hit and venom > 0 then brain.dot(b, "Poison", venom, 3, 1, "Poison") end
-			if hit and burn > 0 then brain.dot(b, "Brulure", burn, 3, 1, "Brûlure") end
+			if hit and slow > 0 and not b.static then town.slow(b, slow, Config.QiAttr[p.art] and Config.QiAttr[p.art].Element) end
+			if hit and venom > 0 then brain.dot(b, "Poison", venom, 3, 1, "Poison", e) end
+			if hit and burn > 0 then brain.dot(b, "Brulure", burn, 3, 1, "Brûlure", e) end
 			if e.token ~= token then break end
 		end
 		law.hit(e, w.Range, 100, (heavy and w.Heavy or w.Light) * power, heavy and 3 or 1)
@@ -501,7 +505,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read })
+		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1) })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -520,6 +524,7 @@ local function gainMastery(player, tech, weaponId)
 	local gain = p.birth and Config.Talents[p.birth.Talent].Gain * (p.birth.Origin == "Disciple" and 1.25 or 1) or 1
 	if os.time() < p.rested then gain *= Config.RestGain end
 	if Config.HasRead(p.read, "Maitrise") then gain *= Config.GrimoireGain end
+	if weaponId == "Epee" then gain *= Config.BodyFx(p, "SwordGain", 1) end
 	m.Xp += (p.sect and p.sect.Weapon == weaponId and 2 or 1) * gain -- la voie de la secte s'apprend deux fois plus vite
 	if p.ent and atHQ(p.ent) then m.Xp += p.build.Dojo end
 	p.dirty = true
@@ -1369,11 +1374,10 @@ end
 local function applyBody(e, heal)
 	local p = profiles[e.player]
 	if not p then return end
-	e.hum.MaxHealth = Config.MaxHealth(p.body.Level) + (p.town.Manuals.Os and 10 or 0) + Cultivation.HpBonus(p.cultivation)
+	Cultivation.SyncSword(p.cultivation, Config.BodyFx(p, "SwordStep", 0))
+	e.hum.MaxHealth = Config.MaxHealth(p.body.Level) + (p.town.Manuals.Os and 10 or 0) + Cultivation.HpBonus(p.cultivation) + Config.BodyFx(p, "Hp", 0)
 	if heal then e.hum.Health = e.hum.MaxHealth end
-	local speed = Cultivation.Speed(p.cultivation)
-	e.player:SetAttribute("Vitesse", speed)
-	if not e.light and (e.slowed or 0) <= now() then e.hum.WalkSpeed = Config.WalkSpeed * speed end
+	e.player:SetAttribute("Vitesse", nil) -- le bonus de vitesse part en privé (sendState) : visible de tous, il trahirait un royaume masqué
 	e.player:SetAttribute("QiMax", maxQi(e))
 	e.player:SetAttribute("Corps", p.body.Level)
 	e.player:SetAttribute("CorpsXp", p.body.Xp / Config.BodyNeed(p.body.Level))
@@ -1407,7 +1411,7 @@ local function climbTick(e, dt)
 		stopClimbing(e)
 		return
 	end
-	setStamina(e, e.stamina - Config.ClimbCost * dt)
+	setStamina(e, e.stamina - Config.ClimbCost * Config.BodyFx(profiles[e.player], "Stamina", 1) * dt)
 	if hit and up > 0 then birth.step(e.player, "Grimper", up) end
 	if hit and up > 0 then trainBody(e, up * (hit.Instance:IsA("Terrain") and Config.ClimbGain.Mountain or Config.ClimbGain.Wall)) end
 end
@@ -1554,6 +1558,7 @@ local function unpackData(p, data)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
 		p.birth = { Origin = b.Origin, Talent = b.Talent, Family = b.Origin == "Famille" and (int(b.Family, 1, #Config.Families) or 1) or nil }
+		if not p.town.Constitution then p.town.Constitution, p.dirty = Config.DrawBody(Random.new():NextNumber()), true end -- né avant les constitutions : un seul tirage, gardé
 	end
 	if type(data.Techs) == "table" then
 		p.techs = {}
@@ -2020,14 +2025,14 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		e.model:SetAttribute("Grimpe", true)
 	elseif kind == "leap" then
 		if not e.climbing or e.stamina < Config.LeapCost or Config.Leaps(p.body.Level) < 1 then return end
-		setStamina(e, e.stamina - Config.LeapCost)
+		setStamina(e, e.stamina - Config.LeapCost * Config.BodyFx(p, "Stamina", 1))
 		trainBody(e, 1.5)
 		stopClimbing(e)
 	elseif kind == "dodge" then
 		if e.climbing or t < e.stun or t < e.dodge or t < e.cast then return end
 		stopMeditating(e)
 		breakBan(e, "Esquive")
-		e.dodge = t + (p.town.Manuals.Nuage and 0.8 or 0.95)
+		e.dodge = t + (p.town.Manuals.Nuage and 0.8 or 0.95) * Config.BodyFx(p, "Dodge", 1)
 		e.invuln = t + 0.35
 		e.blocking = false
 		e.model:SetAttribute("Garde", false)
@@ -2052,6 +2057,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		ombres.breathe(player, p, e)
 	elseif kind == "masquer" then
 		local c = p.cultivation
+		if arg == "suivant" and c.Realm >= 2 then arg = math.min(c.MaskedRealm or c.Realm, c.Realm) - 1 end -- un cran plus bas ; sous le premier royaume, 0 : on se découvre
 		if arg == nil or arg == false or arg == 0 or (type(arg) == "number" and arg >= c.Realm) then
 			c.MaskedRealm = nil
 			tell(player, "Tu laisses paraître ta vraie force")
@@ -2132,6 +2138,8 @@ function birth.start(player, p, origin)
 		Origin = origin, Talent = Config.Draw(Config.TalentOrder, Config.Talents, luck:NextNumber()),
 		Family = origin == "Famille" and luck:NextInteger(1, #Config.Families) or nil,
 	}
+	p.town.Constitution = Config.DrawBody(luck:NextNumber())
+	applyBody(e, false)
 	if first and Config.Origins[origin].Gold > 0 then addRes(player, "Or", Config.Origins[origin].Gold) end
 	stopClimbing(e)
 	stopMeditating(e)
@@ -2210,6 +2218,16 @@ for _, id in ipairs(Config.OriginOrder) do
 		birth.start(player, p, id)
 		return Config.OriginText(p.birth) .. ", talent " .. string.lower(Config.Talents[p.birth.Talent].Name) .. "."
 	end
+end
+-- Pour essayer chaque corps, dans l'ordre
+function admin.corps(p, player, e)
+	local order = Config.ConstitutionOrder
+	p.town.Constitution = order[(table.find(order, p.town.Constitution or "Ordinaire") or 1) % #order + 1]
+	p.cultivation.SwordMastery = 1
+	applyBody(e, false)
+	sendState(player)
+	local def = Config.Constitutions[p.town.Constitution]
+	return def.Name .. (def.Tier ~= "" and " (" .. def.Tier .. ")" or "") .. " : " .. def.Text
 end
 function admin.arts(p)
 	for _, d in ipairs(Config.Domains) do
@@ -2889,6 +2907,8 @@ while true do
 			town.glow(e, p)
 			if e.meditating then birth.step(e.player, "Mediter", dt) end
 			if e.meditating then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + 4 * dt) end
+			local mend = Config.BodyFx(p, "HpRegen", 0)
+			if mend > 0 and now() > (e.fought or -math.huge) + 5 then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + mend * dt) end
 		end
 	end
 end

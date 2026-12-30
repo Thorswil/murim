@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v24, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v25, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -9,11 +9,14 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v22 : herbe retirée sous le bâti, vrais étages et dortoirs, chefs en haut, plaques, laissez-passer, gardes
 - v23 : Respiration de la Tortue (X), déguisement et fausse plaque (Secte Hao), jauge de soupçon, missions d'espionnage, agents doubles
 - v24 : Mont Hua pilote en 8 niveaux (3 973 pièces), IA de combat PNJ par rang (Qi + recharges), Qi visuel par faction (23)
+- c9fbb3f : résistances (`brain.getResist`, `brain.dot`), pilule de purge, dégâts d'aura et d'épée de Qi, serveur du masque d'aura et de l'intention meurtrière
+- v25 : 11 constitutions spéciales (`Corps.lua`, `Config.Constitutions`, `Config.BodyFx`, sauvées dans `town.Constitution`) : mythiques 2 %, légendaires 6 %, épiques 15 % par palier ; touches J (masque d'aura) et I (intention) ; l'attribut public `Vitesse` n'existe plus (`state.Speed`, privé)
 
 ## Restant / bugs connus
-- Non testé dans Studio : v18 à v24 (surtout fluidité, StreamingEnabled à cocher à la main)
-- Aura et Ganggi : visuels seulement, sans dégâts ; contrôle d'épée des chefs absent
-- Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, masque d'aura, Intention Meurtrière joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
+- Non testé dans Studio : v18 à v25 (surtout fluidité, StreamingEnabled à cocher à la main)
+- `QiMax` (attribut) et la vie maximum restent publics et montent avec le royaume : un masque d'aura parfait demanderait de les cacher
+- Contrôle d'épée des chefs absent
+- Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
 - Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma ; repaire de la Secte Hao
 - À vérifier : chemin à pied jusqu'aux chefs de Wudang et de la Forêt Verte (aucune route trouvée en simulation)
 - Invitations dans la secte : pas faites

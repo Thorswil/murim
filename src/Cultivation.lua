@@ -91,7 +91,9 @@ function C.ResistOf(p, effectType)
 			if active and def.Resist and type(def.Resist[effectType]) == "number" then mult *= def.Resist[effectType] end
 		end
 	end
-	return math.clamp(mult, 0, 1)
+	local body = Config.BodyFx(p, "Resist")
+	if body and type(body[effectType]) == "number" then mult *= body[effectType] end
+	return math.clamp(mult, 0, 1.5) -- au-dessus de 1 : une faiblesse
 end
 -- « cultivation +15 %, souffle +10 %, percées plus dures » : écrit d'après les chiffres, il ne peut pas mentir
 function C.NeigongText(id)
@@ -181,8 +183,9 @@ function C.Open(c)
 	C.SyncSword(c)
 	return new
 end
-function C.SyncSword(c)
+function C.SyncSword(c, ahead) -- ahead : niveaux d'avance d'un corps fait pour l'épée
 	local minLevel = c.Realm >= 7 and 5 or c.Realm >= 6 and 4 or c.Realm >= 5 and 3 or c.Realm >= 4 and 2 or 1
+	minLevel = math.min(#C.SwordNames, minLevel + (ahead or 0))
 	c.SwordMastery = math.max(c.SwordMastery or 1, minLevel)
 	return c.SwordMastery
 end

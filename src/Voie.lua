@@ -16,7 +16,7 @@ return function(ctx)
 	function voie.sealed(p) return (p.qiSeal or 0) > now() end
 	-- Une salle de méditation ne sert que si l'on médite chez soi
 	local function options(p, e, zone)
-		return { Talent = talent(p), Hall = ctx.atHQ(e) and math.min(3, p.build.Meditation) or 0, Zone = zone, Crane = p.town.Manuals.Grue, Epiphany = voie.epiphany(p) }
+		return { Talent = talent(p) * Config.BodyFx(p, "Cultiv", 1), Hall = ctx.atHQ(e) and math.min(3, p.build.Meditation) or 0, Zone = zone, Crane = p.town.Manuals.Grue, Epiphany = voie.epiphany(p) }
 	end
 	-- Ce que l'écran du joueur montre. Cela ne part qu'à lui : son vrai royaume n'est jamais visible des autres.
 	function voie.show(player, p, e, zoneName, zone)
@@ -78,7 +78,7 @@ return function(ctx)
 	local function fail(player, p, e, text)
 		local c = p.cultivation
 		p.trial = nil
-		c.Injury = math.min(100, c.Injury + C.TrialInjury(c))
+		c.Injury = math.min(100, c.Injury + C.TrialInjury(c) * Config.BodyFx(p, "Injury", 1))
 		c.Xp = math.max(0, c.Xp - C.Need(c) * 0.1)
 		p.qiSeal = now() + C.SealTime
 		hurt(e, e.hum.MaxHealth * 0.2, 0.1)
@@ -115,7 +115,7 @@ return function(ctx)
 		if not e.meditating then return tell(player, "Une percée se tente en méditant ([Mediter])") end
 		if voie.sealed(p) then return tell(player, "Ton Qi est encore en désordre : " .. math.ceil(p.qiSeal - t) .. " s") end
 		local trial = C.Trial(c, talent(p))
-		trial.Window = math.min(0.4, trial.Window * ctx.quarters.calm(e.root.Position))
+		trial.Window = math.min(0.4, trial.Window * ctx.quarters.calm(e.root.Position) * Config.BodyFx(p, "Calm", 1))
 		trial.At, trial.Hits, trial.Next = t, 0, 1
 		p.trial = trial
 		fxEvent:FireClient(player, "epreuve", { At = t, Beats = trial.Beats, Window = trial.Window, Need = trial.Need, Realm = c.Realm + 1 })
@@ -142,7 +142,7 @@ return function(ctx)
 	function voie.regen(p, e)
 		if p.cultivation.StealthActive then return 0 end -- un souffle qui se cache ne rend rien
 		local pos = e.root.Position
-		return C.Regen(p.cultivation, not ctx.atHQ(e) and pos.X > 1010 and not ctx.near(pos, 380)) * (e.meditating and e.zone or 1)
+		return C.Regen(p.cultivation, not ctx.atHQ(e) and pos.X > 1010 and not ctx.near(pos, 380)) * (e.meditating and e.zone or 1) * Config.BodyFx(p, "QiRegen", 1)
 	end
 	function voie.step(player, p, e, dt)
 		if not p.loaded or p.dream then return end
@@ -166,7 +166,7 @@ return function(ctx)
 				if second then chance(player, p, e.zone / 1500) end
 			end
 			c.Injury = math.max(0, c.Injury - 0.7 * dt)
-			c.Toxicity = math.max(0, c.Toxicity - C.Purge * C.NeigongFx(c, "Poison", 1) * dt)
+			c.Toxicity = math.max(0, c.Toxicity - C.Purge * C.NeigongFx(c, "Poison", 1) * Config.BodyFx(p, "Purge", 1) * dt)
 			if second then voie.show(player, p, e, e.zoneName, e.zone) end
 		else
 			e.zone = nil

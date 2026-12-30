@@ -394,7 +394,7 @@ local nextDodge = 0
 local function dodge()
 	local root, hum = myRoot()
 	if panelOpen or not root or stunned() or os.clock() < nextDodge then return end
-	nextDodge = os.clock() + (state.Town and state.Town.Manuals.Nuage and 0.85 or 1)
+	nextDodge = os.clock() + (state.Town and state.Town.Manuals.Nuage and 0.85 or 1) * Config.BodyFx({ town = state.Town }, "Dodge", 1)
 	local dir = hum.MoveDirection
 	if dir.Magnitude < 0.1 then dir = -root.CFrame.LookVector end
 	actionEvent:FireServer("dodge")
@@ -1563,7 +1563,7 @@ function fx.birth(d)
 	task.spawn(function()
 		local fine, why = pcall(function()
 			require(folder:WaitForChild("Naissance")).Play({
-				gui = gui, applyPose = applyPose,
+				gui = gui, applyPose = applyPose, body = state.Town and state.Town.Constitution,
 				busy = function(on)
 					placing = on
 					game:GetService("ProximityPromptService").Enabled = not on
@@ -1756,7 +1756,7 @@ do
 			actionEvent:FireServer("light", wish)
 		end
 		local fast = wish and on
-		local speedMult = player:GetAttribute("Vitesse") or (state.Cult and state.Cult.Realm >= 4 and 1.05 or 1)
+		local speedMult = state.Speed or 1 -- reçu en privé : un attribut public trahirait le royaume
 		local goal = (fast and Config.LightSpeed(player:GetAttribute("Qi") or 0, player:GetAttribute("QiMax") or Config.MaxQi) or Config.WalkSpeed) * speedMult
 		if (model:GetAttribute("Ralenti") or 0) > Workspace:GetServerTimeNow() then goal *= 0.55 end
 		if math.abs(hum.WalkSpeed - goal) > 0.05 then hum.WalkSpeed = goal > hum.WalkSpeed and math.min(goal, hum.WalkSpeed + dt * 45) or math.max(goal, hum.WalkSpeed - dt * 90) end

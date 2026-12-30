@@ -569,6 +569,8 @@ function Birth.Play(ctx, birth, done)
 	text.Text = origin.Perk .. (family and "\nRivaux : la famille " .. family.Rival .. "." or "")
 	local gift = line(0.41, 34, 26, Enum.Font.GothamBold, talent.Color)
 	gift.Text = "Talent : " .. talent.Name .. (talent.Gain > 1 and "   ·   progression +" .. math.floor((talent.Gain - 1) * 100 + 0.5) .. " %" or "")
+	local body = ctx.body ~= "Ordinaire" and Config.Constitutions[ctx.body or ""]
+	if body then line(0.6, 70, 22, Enum.Font.GothamBold, body.Color).Text = body.Name .. ", constitution " .. body.Tier .. "\n" .. body.Text end
 	done()
 	pause(5)
 

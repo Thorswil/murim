@@ -41,25 +41,28 @@ return function(ctx)
 			if p.resist and type(p.resist[effectType]) == "number" then mult *= p.resist[effectType] end
 			if ctx.Cultivation and ctx.Cultivation.ResistOf then mult *= ctx.Cultivation.ResistOf(p, effectType) end
 		end
-		return math.clamp(mult, 0, 1)
+		return math.clamp(mult, 0, 1.5) -- au-dessus de 1 : une faiblesse
 	end
 
 	-- DoT protégé : un seul actif à la fois, non létal, épargne loi/god/jail/invuln et respecte getResist.
-	function brain.dot(b, effectType, dmg, ticks, every, word)
+	function brain.dot(b, effectType, dmg, ticks, every, word, from) -- from : celui qui l'inflige
 		if not b or b.static or not alive(b) or b.law then return end
 		local p = b.player and ctx.profiles[b.player]
 		if p and (p.god or p.jail) then return end
 		if now() < (b.dotAt or 0) then return end
 		local mult = brain.getResist(b, effectType)
 		if mult <= 0 then return end
-		local perTick = math.floor(dmg * mult + 0.5)
-		if perTick <= 0 then return end
+		if effectType == "Poison" and from and from.player then mult *= Config.BodyFx(ctx.profiles[from.player], "Dot", 1) end
+		-- L'arrondi se fait sur le total : une résistance compte même sur un poison qui ne retire qu'un point à la fois
+		local each = dmg * mult
+		if math.floor(each * ticks + 0.5) <= 0 then return end
 		b.dotAt = now() + ticks * every
 		local label = word or effectType
 		for i = 1, ticks do
 			task.delay(i * every, function()
+				local perTick = math.floor(each * i + 0.5) - math.floor(each * (i - 1) + 0.5)
 				local q = b.player and ctx.profiles[b.player]
-				if not alive(b) or (q and (q.god or q.jail)) or b.hum.Health <= perTick + 1 or now() < b.invuln then return end
+				if perTick <= 0 or not alive(b) or (q and (q.god or q.jail)) or b.hum.Health <= perTick + 1 or now() < b.invuln then return end
 				b.hum:TakeDamage(perTick)
 				ctx.pop(b, label .. "  " .. perTick, "tech")
 			end)
@@ -71,11 +74,11 @@ return function(ctx)
 		local q = id and Config.QiAttr[id]
 		local el = q and Config.QiElements[q.Element]
 		if not el or b.static or not alive(b) then return end
-		if el.Slow then ctx.slow(b, el.Slow) end
+		if el.Slow then ctx.slow(b, el.Slow, q.Element) end
 		if el.Push then ctx.push(b, a.root.Position, el.Push) end
 		if el.Guard then a.reduce = math.max(a.reduce, now() + el.Guard) end
 		if el.Leech then a.hum.Health = math.min(a.hum.MaxHealth, a.hum.Health + el.Leech) end
-		if el.Dot then brain.dot(b, q.Element, el.Dot, el.Ticks, el.Every, el.Word) end
+		if el.Dot then brain.dot(b, q.Element, el.Dot, el.Ticks, el.Every, el.Word, a) end
 	end
 
 	-- Prépare un geste. Faux si on l'a interrompu.

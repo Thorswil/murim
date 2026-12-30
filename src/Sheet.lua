@@ -44,6 +44,13 @@
 		row("Faction", function() return state.Faction and Factions.RankName(state.Faction.Id, state.Faction.Rank) .. ", " .. Factions.ById[state.Faction.Id].Name or "Aucune" end)
 		row("Origine", function() return state.Birth and Config.OriginText(state.Birth) or "-" end)
 		row("Talent", function() return state.Birth and Config.Talents[state.Birth.Talent].Name or "-" end)
+		local function body() return Config.Constitutions[mine().Constitution or ""] end
+		row("Constitution", function() return body() and body().Name .. (body().Tier ~= "" and ", " .. body().Tier or "") or "-" end)
+		me.note(36, function() return body() and body().Text or "Elle se révèle à la naissance." end)
+		row("Aura montrée", function()
+			local c = state.Cult
+			return c and c.MaskedRealm and Cultivation.Realms[c.MaskedRealm].Name .. " (masquée)" or "La vraie"
+		end)
 		row("Secte", function() return state.Sect and state.Sect.Name or "Aucune" end)
 		row("Renommée", function() return Config.FameName(state.Rep or 0) .. "  (" .. (state.Rep or 0) .. ")" end)
 		row("Prime sur ma tête", function() return attr("Prime") > 0 and attr("Prime") .. " or" or "Aucune" end)

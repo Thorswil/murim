@@ -27,6 +27,9 @@ return function(ctx)
 
 	-- Le souffle caché : les couleurs s'éloignent
 	function ctx.ACTIONS.Tortue() if ctx.free() then ctx.send("tortue") end end
+	-- Masque d'aura : chaque appui montre un royaume plus bas, puis la vraie force revient
+	function ctx.ACTIONS.Masque() if ctx.free() then ctx.send("masquer", "suivant") end end
+	function ctx.ACTIONS.Intention() if ctx.free() then ctx.send("intention") end end
 	local still = make("ColorCorrectionEffect", { Name = "MurimTortue", Saturation = 0, Enabled = false }, Lighting)
 	local function breath()
 		local on = player.Character ~= nil and player.Character:GetAttribute("Tortue") == true
