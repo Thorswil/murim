@@ -40,7 +40,7 @@ show("Kunlun") check("sceau reconnu",said("sceau de l'Alliance")) show("ForetVer
 local function reg(id) for _,x in CFG.Relays do if x.Name==D[id].Name then go(V.new(x.X+12,(x.Y or 0)+3,x.Z+4)) end end end reg("Zhuge") ok,msg=A("join","Zhuge") check("rejoint : "..msg,ok) run(2) go(gate("Zhuge",40)) run(1) go(gate("Zhuge",80)) run(3) go(gate("Zhuge")) says={} run(3) check("plaque montrée",plaques>0) show("Zhuge") check("plaque reconnue",said("Plaque reconnue"))
 A("quit") log={} show("Zhuge") check("plaque rendue en partant",said("réparation"))
 -- s'inscrire devant le chef
-go(PORTM.chief("Kongtong")+V.new(0,2,0)) says={} tableaux.AudienceKongtong.Triggered:Fire(PA) check("audience",last.Met.Kongtong==true and said("Parle")) ok,msg=A("join","Kongtong") check("rejoint devant le chef : "..msg,ok)
+go(PORTM.chief("Kongtong")+V.new(0,2,0)) says={} tableaux.AudienceKongtong.Triggered:Fire(PA) check("audience",last.Met.Kongtong==true and said("Parle")) ok,msg=A("join","Kongtong") check("rejoint devant le chef : "..msg,ok) check("son Qi prend aussitôt la couleur de la maison",PA.Character.at.Souffle=="Kongtong" and last.Soul=="Kongtong")
 -- le Culte à une porte orthodoxe
 A("quit") reg("Culte") ok,msg=A("join","Culte") check("Culte : "..msg,ok)
 '''

@@ -10,7 +10,7 @@ stateEvent.OnClientEvent:Connect(function(s)
 	table.clear(state) -- la même table pour tous les modules, remplie à neuf
 	for k, v in pairs(s) do state[k] = v end
 	state.At = os.clock()
-	qiFill.BackgroundColor3 = Config.Colors[s.Color].Color
+	qiFill.BackgroundColor3 = Config.QiColor(s)
 	drawTechs()
 	redrawHelp()
 	drawBanners()

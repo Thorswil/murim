@@ -64,7 +64,7 @@ fold.TextSize, fold.BackgroundTransparency = 18, 0.45
 local sit = touchKey("Mediter", "Méditer", -234, -92, 48, GREY, function() ACTIONS.Mediter() end)
 -- Un emplacement vide ne montre rien
 local techs = {}
-for n, at in ipairs({ { -64, -194 }, { -112, -186 }, { -158, -170 } }) do
+for n, at in ipairs({ { -173, -139 }, { -153, -182 }, { -113, -207 }, { -66, -206 } }) do
 	techs[n] = touchKey("Tech" .. n, tostring(n), at[1], at[2], 44, Color3.fromRGB(110, 70, 140), function() ACTIONS["Tech" .. n]() end)
 	techs[n].TextSize = 18
 end
@@ -80,7 +80,7 @@ close.Activated:Connect(function() tray.Visible = false end)
 label({ Position = UDim2.new(0, 14, 0, 6), Size = UDim2.new(1, -80, 0, 40), Text = "Menu", TextSize = 20, ZIndex = 10 }, tray)
 local SKY = { Vide = "Vide", Vol = "Epee" } -- les deux façons de quitter le sol, en tête dès qu'elles sont acquises
 local FIRST = { "Vide", "Vol", "Quetes", "Perso", "Carte", "Percee", "Secte", "QG", "Atelier", "Escouade" }
-local OWN = { L = true, H = true, P = true, Leger = true, Esquive = true, Cible = true, Mediter = true, Epee = true, Poing = true, Lance = true, Tech1 = true, Tech2 = true, Tech3 = true }
+local OWN = { L = true, H = true, P = true, Leger = true, Esquive = true, Cible = true, Mediter = true, Epee = true, Poing = true, Lance = true, Tech1 = true, Tech2 = true, Tech3 = true, Tech4 = true }
 local function tile(id, text)
 	local b = button({ Name = id, LayoutOrder = #list:GetChildren(), Text = text, TextSize = 12, BackgroundColor3 = table.find(FIRST, id) and Color3.fromRGB(120, 60, 50) or GREY, ZIndex = 9 }, list)
 	b.Activated:Connect(function()
@@ -115,7 +115,7 @@ menu.Activated:Connect(function()
 end)
 
 ------------------------------------------------------------------
--- En haut à gauche : les barres à côté des boutons de Roblox, l'or et la quête dessous, derrière une petite flèche
+-- En haut à gauche : les barres sous les boutons de Roblox, l'or et la quête dessous, derrière une petite flèche
 ------------------------------------------------------------------
 local folded = false
 local arrow = button({ Name = "Plier", Position = UDim2.new(0, 0, 0, -8), Size = UDim2.new(0, 52, 0, 40), Text = "▾", TextSize = 22, BackgroundColor3 = INK, BackgroundTransparency = 0.45, Visible = false }, S.side)
@@ -130,18 +130,22 @@ arrow.Activated:Connect(function()
 	folded = not folded
 	drawFold()
 end)
+local factor = 1
 local function left()
 	S.hud.Parent, S.side.Parent = touch and S.edge or gui, touch and S.edge or S.hud
 	if touch then
-		local x, bottom, free = S.topbar()
-		local beside = free >= 330 -- assez de place entre les boutons de Roblox et la mini-carte
-		S.hud.Position = beside and UDim2.new(0, x + 10, 0, 10) or UDim2.new(0, 34, 0, bottom + 6)
-		S.side.Position = UDim2.new(0, 34, 0, bottom + (beside and 12 or 78))
+		-- Hors de l'encoche, sous le menu, le chat et le micro : eux ne bougent pas
+		local x, y = math.max(14, gui.AbsolutePosition.X - S.edge.AbsolutePosition.X + 4), S.topbar() + 6
+		S.hud.Position, S.side.Position = UDim2.new(0, x, 0, y), UDim2.new(0, x, 0, y + 94 * factor)
 	else
 		S.hud.Position, S.side.Position = UDim2.new(0, 14, 0, 14), UDim2.new(0, 0, 0, 90)
 	end
 	drawFold()
 end
+S.onSize(function(_, k)
+	factor = k
+	left()
+end)
 pcall(function() game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(left) end)
 
 -- Tablette : le bouton Saut est plus gros et plus haut, tout l'arc grandit avec lui

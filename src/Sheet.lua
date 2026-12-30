@@ -74,7 +74,7 @@
 			local a, b = health()
 			return a / b
 		end, RED)
-		row("Qi", function() return attr("Qi") .. " / " .. attr("QiMax", Config.MaxQi) end, function() return attr("Qi") / attr("QiMax", Config.MaxQi) end, Config.Colors[1].Color)
+		row("Qi", function() return attr("Qi") .. " / " .. attr("QiMax", Config.MaxQi) end, function() return attr("Qi") / attr("QiMax", Config.MaxQi) end, Config.QiColor(state))
 		row("Endurance", function() return math.floor(attr("Endurance", 100)) .. " / " .. attr("EnduranceMax", 100) end, function() return attr("Endurance", 100) / attr("EnduranceMax", 100) end, Color3.fromRGB(240, 175, 70))
 		row("Arts externes", function() return "Niveau " .. attr("Corps") .. " / " .. Config.MaxBody end, function() return attr("CorpsXp") end, Color3.fromRGB(190, 215, 110))
 		row("Expérience martiale", function()

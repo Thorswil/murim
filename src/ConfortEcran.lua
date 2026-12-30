@@ -156,26 +156,16 @@ function E.Panels(ctx)
 	function ctx.ACTIONS.Escouade() if ui.Frame.Visible then ctx.setPanel(nil) elseif ctx.free() then ctx.setPanel("escouade") end end
 	function ctx.ACTIONS.Discret() if ctx.free() then ctx.send("discret", "Tout") end end
 
-	-- Une touche joue toute la suite d'une technique, au rythme des doigts : même prix, même repos, mêmes coups
-	local playing = false
+	-- Un appui, une technique : ni suite à taper, ni coups avant
 	for n = 1, Config.QuickTechs do
 		ctx.ACTIONS["Tech" .. n] = function()
-			if playing or not ctx.free() then return end
+			if not ctx.free() then return end
 			local tech
 			for _, q in ipairs(S().Techs or {}) do if q.Slot == n then tech = q end end
 			if not tech then return fx.tell("Place " .. n .. " libre : crée une technique avec [Atelier]") end
 			local wait = tech.Ready and tech.Ready - Workspace:GetServerTimeNow() or 0
 			if wait > 0 then return fx.tell(tech.Name .. " : encore " .. math.ceil(wait) .. " s") end
-			playing = true
-			task.spawn(function()
-				for i = 1, #tech.Seq do
-					local key = string.sub(tech.Seq, i, i)
-					if not ctx.free() or not ctx.hit(key, tech.Start or "Neutre") then break end
-					if key == "P" then ctx.release() end
-					task.wait(0.14)
-				end
-				playing = false
-			end)
+			ctx.quick(n)
 		end
 	end
 end

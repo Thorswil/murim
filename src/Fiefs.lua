@@ -112,6 +112,8 @@ return function(ctx)
 		local open, why = ctx.journal.entry(player, p, id)
 		if not open then return false, why end
 		p.faction = { Id = id, Merit = 0, Rank = 1, Day = 0 }
+		if p.art ~= id then p.art = p.arts[id] and id or nil end -- le Qi prend tout de suite la couleur de la maison ; un autre art gagné se reporte quand on veut
+		if p.ent then ctx.glow(p.ent, p) end
 		if id == "Culte" then
 			for _, o in ipairs(F.Orthodox) do p.grudge[o] = math.max(p.grudge[o] or 0, 30) end
 			law.remember(player, p)

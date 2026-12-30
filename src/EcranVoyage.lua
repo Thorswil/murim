@@ -108,7 +108,7 @@ do
 			if body and model:GetAttribute("Leger") and body.AssemblyLinearVelocity.Magnitude > 18 and near(body.Position) then
 				leaning[model] = true
 				if not posing[model] then applyPose(model, { W = { -16 }, N = { 14 }, RS = { -46, 0, 14 }, RE = { 14 }, LS = { -46, 0, -14 }, LE = { 14 } }, 0.85) end
-				if puff then fx.ring(body.Position - Vector3.new(0, 2.7, 0), Config.Colors[other:GetAttribute("Couleur") or 1].Color, 0.6, 3.6, 0.35) end
+				if puff then fx.ring(body.Position - Vector3.new(0, 2.7, 0), (Config.QiAttr[body.Parent:GetAttribute("Souffle") or ""] or { Main = Config.Colors[other:GetAttribute("Couleur") or 1].Color }).Main, 0.6, 3.6, 0.35) end
 			elseif model and leaning[model] then
 				leaning[model] = nil
 				relax(model)

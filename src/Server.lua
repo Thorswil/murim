@@ -571,7 +571,7 @@ local function sendState(player)
 		end
 	end
 	player:SetAttribute("Couleur", p.color)
-	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
+	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Soul = Config.QiOf(p), Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
 		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Quests = p.quests, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
@@ -742,6 +742,18 @@ local function pressKey(e, key, start)
 	else
 		basicAttack(e, key == "H", p.weapon)
 	end
+end
+
+-- Une technique lancée d'un seul appui : ni suite à taper, ni coups avant. Même Qi, même repos, même temps d'élan.
+function town.quick(p, e, slot)
+	if type(slot) ~= "number" or slot % 1 ~= 0 or slot < 1 or slot > Config.QuickTechs then return end
+	local tech = p.techs[slot]
+	if not tech or p.jail or e.climbing or now() < e.stun then return end
+	town.draw(e)
+	stopMeditating(e)
+	if p.sect and p.sect.Weapon ~= p.weapon then breakBan(e, "Arme") end
+	e.pending, e.buffer, e.starts = nil, "", {}
+	castTechnique(e, tech)
 end
 
 -- Arme en main, tenue, armure, ceinture et blason du joueur : module Tenue
@@ -947,7 +959,7 @@ local function pack(p, release)
 		}
 	end
 	local out = {
-		Version = 1, Techs = techs, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal or false,
+		Version = 1, Teinte = 1, Techs = techs, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal or false,
 		Res = table.clone(p.res), Pieces = site.pack(p), Size = p.size, Look = table.clone(p.look), Craft = table.clone(p.craft),
 		Land = p.wantedLand or p.land,
 		Body = table.clone(p.body), Relic = p.relic, Elixir = p.elixir, Tuto = p.tuto, Birth = p.birth,
@@ -1043,6 +1055,7 @@ local function unpackData(player, p, data)
 	town.eveil.unpack(p, data, int)
 	town.confort.unpack(p, data)
 	for _, m in ipairs(town.lots) do if m.unpack then m.unpack(p, data, int) end end
+	if data.Teinte ~= 1 and p.faction and p.art ~= p.faction.Id then p.art = p.arts[p.faction.Id] and p.faction.Id or nil end -- parties d'avant : un art d'une autre vie teintait encore le Qi
 	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) if id == "Commun" then return c.Realm >= 2 end return voie.knows(p, id) end)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
@@ -1271,7 +1284,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 	if kind == "qualite" then return town.confort.quality(player, p, arg) end
 	if kind == "discret" then return town.confort.discret(player, p, arg) end
 	if kind == "voler" then return town.eveil.fly(player, p, e, arg) end
-	if e.air == "Epee" and (kind == "key" or kind == "climb" or kind == "leap" or kind == "weapon" or kind == "transmis" or kind == "interdit" or kind == "light") then return end -- debout sur son épée, on ne se bat pas
+	if e.air == "Epee" and (kind == "key" or kind == "climb" or kind == "leap" or kind == "weapon" or kind == "transmis" or kind == "interdit" or kind == "tech" or kind == "light") then return end -- debout sur son épée, on ne se bat pas
 	local t = now()
 	if kind == "light" then
 		if not e.climbing and not e.meditating and not p.jail and t >= e.stun then town.light(e, true) end
@@ -1301,6 +1314,8 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		e.invuln, e.dodgeAt = t + 0.35, t
 		e.blocking = false
 		e.model:SetAttribute("Garde", false)
+	elseif kind == "tech" then
+		town.quick(p, e, arg)
 	elseif kind == "meditate" then
 		if e.meditating then
 			stopMeditating(e)
@@ -1410,9 +1425,11 @@ function birth.start(player, p, origin)
 		Family = origin == "Famille" and luck:NextInteger(1, #Config.Families) or nil,
 	}
 	p.town.Constitution, p.last = Config.DrawBody(luck:NextNumber()), nil
+	p.art, p.color = nil, 1 -- les arts gagnés restent acquis, mais le Qi repart de la nouvelle maison
 	-- Né dans une maison, on en porte la tenue et l'emblème ; son Qi vient de Config.QiOf
 	local robe = Config.BirthHouse(p.birth) or origin == "Disciple" and "Disciple" or nil
 	if robe then p.town.Owned[robe], p.town.Outfit = 100, robe end
+	town.glow(e, p)
 	dress(e)
 	applyBody(e, false)
 	if first and Config.Origins[origin].Gold > 0 then addRes(player, "Or", Config.Origins[origin].Gold) end
@@ -1628,7 +1645,7 @@ part("Loi")
 -- Cultivation et factions, dans leurs propres modules (rangés sous ce script : les joueurs ne peuvent pas les lire)
 do
 	local ctx = {
-		Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
+		glow = town.glow, Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
 		now = now, tell = tell, alive = alive, flat = flat, near = law.near, atHQ = atHQ, nearEnough = nearEnough, ground = ground, applyBody = applyBody, trainBody = trainBody, setStamina = setStamina, stopClimbing = stopClimbing, setQi = setQi, addRes = addRes,
 		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, clothe = dress, skin = town.skin, play = play,
 		cast = castTechnique, releaseLand = releaseLand, sealed = function(p) return voie.sealed(p) end, strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,

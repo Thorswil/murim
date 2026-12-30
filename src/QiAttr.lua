@@ -59,10 +59,15 @@ do
 		Geomgi = { Cost = 40, Cool = 7, Wind = 0.7, Power = 1.1, Range = 60, Speed = 70 },
 		Ultime = { Cost = 80, Cool = 28, Wind = 1.3, Power = 1.6, Range = 16, Angle = 150, Hits = 3, Break = true },
 	}
-	-- Le Qi que porte quelqu'un : l'art qu'il a choisi, sinon celui de sa faction, sinon celui de sa famille
+	-- Le Qi que porte quelqu'un : l'art qu'il a choisi, sinon celui de sa faction, sinon celui de sa famille, sinon celui de la tenue de maison qu'il a sur le dos
 	function Config.QiOf(p)
-		local id = p.art or p.faction and p.faction.Id or Config.BirthHouse(p.birth)
+		local id = p.art or p.faction and p.faction.Id or Config.BirthHouse(p.birth) or p.town and p.town.Outfit
 		return id and Config.QiAttr[id] and id or nil
+	end
+	-- La couleur de son propre Qi, à partir de l'état envoyé par le serveur : celle de sa maison, sinon celle que l'on a choisie
+	function Config.QiColor(s)
+		local soul = s.Soul and Config.QiAttr[s.Soul]
+		return soul and soul.Main or Config.Colors[s.Color or 1].Color
 	end
 	-- Ce que laissent les manuels lus
 	function Config.HasRead(read, gain)

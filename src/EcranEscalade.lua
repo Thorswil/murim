@@ -149,7 +149,7 @@ do
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + dir)
 		root.AssemblyLinearVelocity = dir * speed + UP * (46 + body * 0.6 + math.clamp(look.Y, 0, 0.8) * 14) * power -- lever les yeux fait monter plus haut
 		flight = { Dir = dir, Speed = speed, Start = os.clock(), Push = slide(dir * speed, 0.45) }
-		fx.ring(root.Position, Config.Colors[state.Color].Color, 2, 9, 0.35)
+		fx.ring(root.Position, Config.QiColor(state), 2, 9, 0.35)
 	end
 	-- Un appui sur Espace. Au sol, c'est un saut normal ; un peu trop tôt avant le mur, il compte quand même à l'impact.
 	local function tap()

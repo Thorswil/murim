@@ -120,7 +120,8 @@ RunService.Stepped:Connect(function(_, dt)
 	end
 end)
 
-local function meditation(model)
+local meditation
+function meditation(model)
 	local old = model:FindFirstChild("AuraMeditation", true)
 	if old then old:Destroy() end
 	local root = model:FindFirstChild("HumanoidRootPart")
@@ -141,7 +142,9 @@ local function meditation(model)
 	make("PointLight", { Color = color, Range = 12, Brightness = 2 }, at)
 	-- Cercles de Qi qui se resserrent
 	task.spawn(function()
+		local worn = model:GetAttribute("Souffle")
 		while at.Parent and model:GetAttribute("Medite") do
+			if model:GetAttribute("Souffle") ~= worn then return meditation(model) end -- il vient de changer de maison
 			fx.ring(root.Position - Vector3.new(0, 2.7, 0), color, 9, 1.5, 1.8)
 			if fx.breath then fx.breath(model, root) end
 			task.wait(1.4)

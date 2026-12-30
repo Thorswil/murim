@@ -87,7 +87,7 @@ local Workspace={Raycast=function(_,from,dir) local best for _,w in walls do loc
 local root={Position=V.new(),AssemblyLinearVelocity=V.new()} root.CFrame=CFrame.lookAt(V.new(),V.new(0,0,-1)) local hum={FloorMaterial="Material.Grass",MoveDirection=V.new(),ChangeState=function() end}
 local function myRoot() return root,hum end local flag={panel=false,placing=false} local function stunned() return false end local sent={} local actionEvent={FireServer=function(_,k,v) table.insert(sent,k..tostring(v)) end}
 local state={Color=1} local camera={CFrame={LookVector=V.new(0,0,-1)}} local fx={ring=function() end} local said={} local function tell(t) table.insert(said,t) end local pushes={} local function slide(v) local p={VectorVelocity=v} p.Destroy=function() p.gone=true end table.insert(pushes,p) return p end
-local Config={Leaps=function(l) return 3+math.floor(l/2) end,LeapCost=6,LeapSpeed=function() return 42 end,Colors={{Color=1}}}
+local Config={QiColor=function() return 1 end,Leaps=function(l) return 3+math.floor(l/2) end,LeapCost=6,LeapSpeed=function() return 42 end,Colors={{Color=1}}}
 '''+(lambda k:k[k.index('function Config.WallLeap'):k.index('Config.LightQiMax = ')])(open('/home/user/murim/src/Config.lua').read())+c[a:b]+r'''
 local n=0 local function check(name,ok) print((ok and "ok   " or "ECHEC").." "..name) end
 local held=false local function step(s) for i=1,math.floor(s/0.016+0.5) do T+=0.016 RunService.PreSimulation:Fire(0.016) if held then UserInputService.JumpRequest:Fire() end end end

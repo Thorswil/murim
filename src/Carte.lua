@@ -66,4 +66,4 @@ Config.AilmentOrder = { "Poison", "Brulure", "Gel", "Ralenti" }
 -- Escouade : à combien, le temps de répondre, et le délai avant que d'anciens alliés puissent se blesser
 Config.Band = { Max = 4, Ask = 45, Truce = 10 }
 Config.PlainRobe = "Voyage" -- ce que l'on montre quand on cache l'uniforme de sa maison
-Config.QuickTechs = 3 -- techniques qui ont leur touche directe
+Config.QuickTechs = 4 -- techniques lancées d'un seul appui : les places 1 à 4

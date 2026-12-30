@@ -158,7 +158,7 @@ watchIt.Activated:Connect(function()
 	local minZoom = player.CameraMinZoomDistance
 	player.CameraMinZoomDistance = math.min(14, player.CameraMaxZoomDistance)
 	local r = Config.Compute(draft, draft.Weapon, 1)
-	local seed, color = Style.Seed(draft.Style, player.UserId), Config.Colors[state.Color].Color
+	local seed, color = Style.Seed(draft.Style, player.UserId), Config.QiColor(state)
 	fx.cast({ Model = player.Character, Name = draft.Name == "" and "Sans nom" or draft.Name, Color = color, Time = r.Windup, Seed = seed, Hits = r.Hits })
 	task.wait(r.Windup)
 	for i = 1, r.Hits do

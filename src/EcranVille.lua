@@ -41,6 +41,10 @@ do
 	require(folder:WaitForChild("LigneeEcran"))(screen)
 	require(folder:WaitForChild("EveilEcran")).Panels(screen)
 	screen.hud, screen.release = hud, release
+	function screen.quick(n)
+		S.faceNearest()
+		actionEvent:FireServer("tech", n)
+	end
 	function screen.hit(key, start) -- une touche de suite, comme si on l'avait pressée
 		if stunned() or not myRoot() then return false end
 		faceNearest()

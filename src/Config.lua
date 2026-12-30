@@ -76,7 +76,7 @@ function Config.WallLeap(normal, move, look)
 end
 Config.LightQiMax = 200 -- au-delà, plus de Qi dure plus longtemps mais ne fait plus courir plus vite
 -- Touches : chacun peut les changer
-Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention", "Transmis", "Lignee", "Vide", "Vol", "Interdit", "Arcanes", "Tech1", "Tech2", "Tech3", "Escouade", "Formation", "Quetes", "Discret" }
+Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention", "Transmis", "Lignee", "Vide", "Vol", "Interdit", "Arcanes", "Tech1", "Tech2", "Tech3", "Tech4", "Escouade", "Formation", "Quetes", "Discret" }
 Config.KeyActions = {
 	L = { "Attaque légère", "Clic" }, H = { "Attaque lourde", "R" }, P = { "Parade", "F" }, Leger = { "Pas léger (maintenir)", "LeftShift" }, Esquive = { "Esquive", "Q" }, Cible = { "Verrouiller une cible", "Z" },
 	Mediter = { "Méditer", "G" }, Perso = { "Mon personnage", "C" }, Carte = { "Carte du monde", "M" }, Aide = { "Afficher l'aide", "H" }, Atelier = { "Atelier de techniques", "T" }, Secte = { "Secte", "Y" }, QG = { "Quartier général", "U" },
@@ -86,7 +86,7 @@ Config.KeyActions = {
 	Masque = { "Masquer son aura", "J" }, Intention = { "Intention meurtrière", "I" },
 	Transmis = { "Art transmis par mon maître", "N" }, Lignee = { "Ma lignée et ma secte", "O" },
 	Vide = { "Pas du vide", "L" }, Vol = { "Vol sur l'épée", "P" }, Interdit = { "Technique secrète", "Eight" }, Arcanes = { "Mes techniques secrètes", "Nine" },
-	Tech1 = { "Lancer la technique 1", "Zero" }, Tech2 = { "Lancer la technique 2", "Minus" }, Tech3 = { "Lancer la technique 3", "Equals" },
+	Tech1 = { "Lancer la technique 1", "Zero" }, Tech2 = { "Lancer la technique 2", "Minus" }, Tech3 = { "Lancer la technique 3", "Equals" }, Tech4 = { "Lancer la technique 4", "BackSlash" },
 	Quetes = { "Journal des quêtes", "RightBracket" },
 	Formation = { "Former le cercle d'escouade", "Quote" },
 	Escouade = { "Escouade et discrétion", "Comma" }, Discret = { "Cacher ses couleurs", "Period" },

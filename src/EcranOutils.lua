@@ -90,11 +90,10 @@ local edge = make("ScreenGui", { Name = "MurimBord", ResetOnSpawn = false, ZInde
 pcall(function() edge.ScreenInsets = Enum.ScreenInsets.None end)
 edge.ChildAdded:Connect(fit)
 gui:GetPropertyChangedSignal("Enabled"):Connect(function() edge.Enabled = gui.Enabled end) -- caché pendant les scènes
--- La place des boutons de Roblox : où ils s'arrêtent à droite, et en bas
+-- Où s'arrêtent les boutons de Roblox, en bas. Jamais moins que leur hauteur connue sur téléphone.
 local function topbar()
 	local ok, free = pcall(function() return game:GetService("GuiService").TopbarInset end)
-	if ok and free and free.Width > 0 then return free.Min.X, free.Max.Y, free.Width end
-	return 220, 58, 0
+	return math.max(58, ok and free and free.Max.Y or 0)
 end
 -- Le corps du joueur, s'il est en vie
 local function myRoot()
