@@ -1,0 +1,3 @@
+cd /home/user/murim; for f in test test_rancune test_v21 test_ecran test_portes; do python3 $f.py & done; wait
+for p in t:to tr:tr tv:tv te:te tp:tp; do timeout 100 /home/user/luau/luau -O2 /tmp/${p%%:*}.lua > /tmp/${p##*:}.txt 2>&1 & done; wait
+for f in to tr tv te tp; do grep -v "^ok" /tmp/$f.txt | cut -c1-600; grep -c "^ok" /tmp/$f.txt; done

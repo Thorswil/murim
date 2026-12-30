@@ -1,0 +1,267 @@
+--!nocheck
+-- La voie martiale : royaumes, stades, méridiens, neigong, percées, détection.
+-- Module pur, partagé par le serveur et l'écran du joueur : il calcule, il ne décide de rien.
+-- Les valeurs d'un joueur vivent dans p.cultivation, côté serveur seulement.
+local Config = require(script.Parent:WaitForChild("Config"))
+local C = {}
+
+------------------------------------------------------------------
+-- Les sept royaumes. Xp : seuil de chacun des trois stades (1 XP = 1 seconde de méditation, sans bonus)
+-- Hp, Qi : bonus à l'entrée du royaume ; Regen : souffle rendu ; Force : dégâts donnés
+-- Gifts : { nom, true si la capacité existe déjà dans le jeu }
+------------------------------------------------------------------
+C.Stages = { "Débutant", "Intermédiaire", "Pic" }
+C.Realms = {
+	{ Name = "Mortel", Sub = "Non-initié", Xp = { 60, 90, 120 }, Hp = 0, Qi = 0, Regen = 1, Force = 1, Color = Color3.fromRGB(190, 184, 176),
+		Text = "Un corps, du courage, et rien d'autre. Le Qi passe sans que tu le sentes.", Gifts = { { "Arts externes : grimper, encaisser, frapper", true } } },
+	{ Name = "Troisième Classe", Sub = "Éveil du dantian", Xp = { 180, 260, 360 }, Hp = 15, Qi = 20, Regen = 1.15, Force = 1, Color = Color3.fromRGB(150, 200, 170),
+		Text = "Une braise s'allume sous le nombril. Elle ne s'éteindra plus.", Gifts = { { "Neigong : un art du souffle à faire circuler", true }, { "Jauger la force d'un autre", true }, { "Respiration de la Tortue", false } } },
+	{ Name = "Deuxième Classe", Sub = "Douze méridiens principaux", Xp = { 500, 700, 950 }, Hp = 35, Qi = 45, Regen = 1.3, Force = 1.05, Color = Color3.fromRGB(110, 180, 230),
+		Text = "Le Qi quitte le ventre et court dans tes membres.", Gifts = { { "Les douze méridiens s'ouvrent un à un : +2 Qi chacun", true }, { "Pas léger plus rapide", true }, { "Coups chargés de Qi : +5 % de dégâts", true } } },
+	{ Name = "Première Classe", Sub = "Huit méridiens extraordinaires", Xp = { 1300, 1800, 2400 }, Hp = 60, Qi = 80, Regen = 1.5, Force = 1.1, Color = Color3.fromRGB(90, 130, 240),
+		Text = "La moelle est lavée. Ce qui sort de toi est noir, ce qui reste est neuf.", Gifts = { { "Purification de la Moelle : les impuretés sortent, +5 % de vitesse", true }, { "Les huit méridiens extraordinaires : +5 Qi et +3 vie chacun", true }, { "Coups chargés de Qi : +10 % de dégâts", true }, { "Aura de surface sur la lame", false } } },
+	{ Name = "Pic", Sub = "Maître", Xp = { 3200, 4300, 5600 }, Hp = 95, Qi = 130, Regen = 1.75, Force = 1.15, Color = Color3.fromRGB(170, 110, 240),
+		Text = "On se tait quand tu entres.", Gifts = { { "Coups chargés de Qi : +15 % de dégâts", true }, { "Épée de Qi (Ganggi)", false }, { "Marcher sur l'eau et les murs", false }, { "Sens du Qi étendu", false } } },
+	{ Name = "Transcendant", Sub = "Porte des Trois Fleurs", Xp = { 7500, 9500, 12000 }, Hp = 140, Qi = 200, Regen = 2.1, Force = 1.2, Color = Color3.fromRGB(240, 150, 200),
+		Text = "Trois fleurs s'ouvrent au-dessus de ta tête. Le ciel et toi respirez ensemble.", Gifts = { { "Force de la Nature : le souffle revient deux fois plus vite dehors", true }, { "Lames de Qi projetées", false }, { "Épées volantes", false }, { "Marcher dans les airs", false } } },
+	{ Name = "Vie et Mort", Sub = "Divin", Xp = { 15000, 20000, 26000 }, Hp = 200, Qi = 300, Regen = 2.5, Force = 1.25, Color = Color3.fromRGB(255, 214, 110),
+		Text = "Il n'y a plus d'épée. Il n'y a plus de main. Il y a l'intention.", Gifts = { { "Coups chargés de Qi : +25 % de dégâts", true }, { "Domaine de l'épée", false }, { "Corps de Diamant", false }, { "Lame Sans Forme", false } } },
+}
+C.MaxRealm = #C.Realms
+C.SwordNames = { "Physique", "Aura", "Ganggi", "Contrôle", "Sans forme" }
+
+------------------------------------------------------------------
+-- Méridiens : ils s'ouvrent d'eux-mêmes en avançant dans les royaumes 3 et 4
+------------------------------------------------------------------
+C.Main = { "Poumon", "Gros intestin", "Estomac", "Rate", "Cœur", "Intestin grêle", "Vessie", "Rein", "Maître du cœur", "Triple réchauffeur", "Vésicule", "Foie" }
+C.Extra = { "Du Mai", "Ren Mai", "Chong Mai", "Dai Mai", "Yin Qiao", "Yang Qiao", "Yin Wei", "Yang Wei" }
+C.MainQi, C.ExtraQi, C.ExtraHp = 2, 5, 3
+
+------------------------------------------------------------------
+-- Neigong : un seul circule à la fois. Speed : cultivation ; Qi, Hp : en plus ; Regen : souffle rendu ;
+-- Calm : largeur du souffle en percée (plus petit = plus dur) ; Poison : vitesse à laquelle la toxicité part
+------------------------------------------------------------------
+C.Neigong = {
+	Commun = { Name = "Respiration des Trois Souffles", Speed = 1.05, Text = "Ce que tout le murim sait déjà." },
+	Shaolin = { Name = "Neigong de Shaolin", Speed = 0.95, Hp = 20, Calm = 1.2, Text = "Lent, large, impossible à renverser." },
+	MontHua = { Name = "Sutra du Mont Hua", Speed = 1.15, Regen = 1.1, Calm = 0.95, Text = "Le souffle tombe comme un pétale, et remonte." },
+	Peng = { Name = "Souffle des Cinq Tigres", Speed = 1.1, Hp = 15, Regen = 0.9, Text = "On rugit d'abord, on respire après." },
+	Namgung = { Name = "Méthode du Ciel Immense", Speed = 1.15, Qi = 20, Calm = 0.92, Text = "Un souffle d'empereur : il ne supporte pas l'erreur." },
+	Tang = { Name = "Circulation des Cent Poisons", Speed = 1.05, Poison = 2, Hp = -5, Text = "Le poison devient une habitude." },
+	Murong = { Name = "Souffle du Miroir", Speed = 1.08, Qi = 10, Regen = 1.05, Text = "Ce qui entre ressort, un peu plus fort." },
+	Zhuge = { Name = "Respiration des Huit Portes", Speed = 1.12, Calm = 1.1, Hp = -5, Text = "Huit chemins, et tu sais lequel." },
+	Culte = { Name = "Méthode du Démon Céleste", Speed = 1.4, Qi = 15, Calm = 0.72, Text = "Le plus rapide de tous. Demande à ceux qui y ont survécu." },
+	Wudang = { Name = "Souffle du Taiji", Speed = 1.05, Regen = 1.2, Calm = 1.1, Text = "Rien ne force. Tout revient." },
+	Kunlun = { Name = "Souffle des Nuages Glacés", Speed = 1.1, Qi = 15, Regen = 0.95, Text = "L'air est rare là-haut. On apprend à le garder." },
+	Emei = { Name = "Sutra des Neuf Lotus", Speed = 1.1, Regen = 1.1, Hp = -5, Text = "Neuf fleurs, neuf silences." },
+	Kongtong = { Name = "Souffle des Sept Blessures", Speed = 1.25, Hp = -15, Calm = 0.9, Text = "Il te frappe en premier." },
+	Qingcheng = { Name = "Souffle du Pin Vert", Speed = 1.12, Regen = 1.05, Qi = -5, Text = "Droit, vert, têtu." },
+	Zhongnan = { Name = "Méthode des Trois Mille Souffles", Speed = 1.08, Calm = 1.15, Text = "On recommence jusqu'à ce que ce soit juste." },
+	Mendiants = { Name = "Souffle du Ventre Vide", Speed = 1.1, Regen = 1.15, Qi = -10, Text = "Quand il n'y a rien à manger, on mange le vent." },
+	ForetVerte = { Name = "Souffle de la Montagne", Speed = 1.08, Hp = 20, Regen = 0.9, Text = "Il tient chaud l'hiver, et debout en été." },
+	CoursDeau = { Name = "Souffle des Grands Fonds", Speed = 1.08, Qi = 20, Calm = 0.95, Text = "On retient sa respiration plus longtemps que la peur." },
+	HallMort = { Name = "Souffle sans Nom", Speed = 1.2, Hp = -10, Regen = 1.05, Text = "Un cœur qui bat trop fort se fait entendre." },
+	Sang = { Name = "Méthode de la Mer de Sang", Speed = 1.3, Hp = 10, Calm = 0.78, Text = "Elle a faim. Ne la laisse pas choisir." },
+	Glace = { Name = "Souffle de l'Hiver Éternel", Speed = 1.12, Qi = 20, Regen = 0.92, Text = "Le Qi gèle, puis il obéit." },
+	Bete = { Name = "Souffle des Mille Crocs", Speed = 1.1, Hp = 15, Calm = 0.92, Text = "Respire comme ce qui te chasse." },
+	Soleil = { Name = "Méthode du Soleil de Midi", Speed = 1.18, Regen = 1.05, Calm = 0.9, Text = "Il brûle les impuretés, et parfois le reste." },
+	Potala = { Name = "Souffle du Vajra", Speed = 0.98, Hp = 15, Qi = 10, Calm = 1.12, Text = "Mille marches, un souffle par marche." },
+}
+C.NeigongOrder = { "Commun" }
+for _, d in ipairs(Config.Domains) do table.insert(C.NeigongOrder, d.Id) end
+-- « cultivation +15 %, souffle +10 %, percées plus dures » : écrit d'après les chiffres, il ne peut pas mentir
+function C.NeigongText(id)
+	local n = C.Neigong[id]
+	local out = {}
+	local function percent(v, name) if v and v ~= 1 then table.insert(out, name .. " " .. (v > 1 and "+" or "") .. math.floor((v - 1) * 100 + 0.5) .. " %") end end
+	percent(n.Speed, "cultivation")
+	percent(n.Regen, "souffle")
+	if n.Qi then table.insert(out, (n.Qi > 0 and "+" or "") .. n.Qi .. " Qi") end
+	if n.Hp then table.insert(out, (n.Hp > 0 and "+" or "") .. n.Hp .. " vie") end
+	if n.Poison then table.insert(out, "toxicité purgée deux fois plus vite") end
+	if n.Calm then table.insert(out, n.Calm > 1 and "percées plus faciles" or n.Calm < 0.85 and "percées très dangereuses" or "percées plus dures") end
+	return table.concat(out, ", ")
+end
+function C.NeigongFx(c, key, none)
+	local n = c and c.Neigong and C.Neigong[c.Neigong]
+	return n and n[key] or none
+end
+
+------------------------------------------------------------------
+-- La sauvegarde d'un joueur
+------------------------------------------------------------------
+function C.Fresh()
+	return {
+		Realm = 1, Stage = 1, Xp = 0, Neigong = nil, Meridians = {}, Injury = 0, Toxicity = 0, SwordMastery = 1,
+		StealthActive = false, MaskedRealm = nil, KillingIntent = false,
+		Perception = 0, Tortoise = 0, -- maîtrises qui entrent dans la détection
+	}
+end
+local function int(v, lo, hi) return type(v) == "number" and v == v and math.clamp(math.floor(v), lo, hi) or nil end
+local function num(v, lo, hi) return type(v) == "number" and v == v and math.clamp(v, lo, hi) or nil end
+-- Relit une sauvegarde sans lui faire confiance. knows(id) : le joueur a-t-il vraiment ce neigong ?
+function C.Unpack(data, knows)
+	local c = C.Fresh()
+	if type(data) ~= "table" then return c end
+	c.Realm, c.Stage = int(data.Realm, 1, C.MaxRealm) or 1, int(data.Stage, 1, 3) or 1
+	c.Xp = num(data.Xp, 0, C.Need(c)) or 0
+	c.Injury, c.Toxicity = num(data.Injury, 0, 100) or 0, num(data.Toxicity, 0, 100) or 0
+	c.SwordMastery = int(data.SwordMastery, 1, #C.SwordNames) or 1
+	c.Perception, c.Tortoise = int(data.Perception, 0, 10) or 0, int(data.Tortoise, 0, 10) or 0
+	local masked = int(data.MaskedRealm, 1, C.MaxRealm)
+	c.MaskedRealm = masked and masked < c.Realm and masked or nil
+	if type(data.Neigong) == "string" and C.Neigong[data.Neigong] and knows(data.Neigong, c) then c.Neigong = data.Neigong end
+	C.Open(c) -- les méridiens se déduisent du chemin parcouru
+	return c
+end
+
+------------------------------------------------------------------
+-- Calculs
+------------------------------------------------------------------
+function C.Need(c) return C.Realms[c.Realm].Xp[c.Stage] end
+function C.Rank(c) return C.Realms[c.Realm].Name .. ", " .. string.lower(C.Stages[c.Stage]) end
+function C.AtPeak(c) return c.Stage == 3 and c.Xp >= C.Need(c) end
+-- Avancée dans le royaume, de 0 à 1
+function C.Progress(c)
+	local xp = C.Realms[c.Realm].Xp
+	local done = c.Xp
+	for i = 1, c.Stage - 1 do done += xp[i] end
+	return math.clamp(done / (xp[1] + xp[2] + xp[3]), 0, 1)
+end
+-- Une valeur du royaume, avec un tiers du chemin vers la suivante à chaque stade
+local function grow(c, key)
+	local a, b = C.Realms[c.Realm][key], C.Realms[c.Realm + 1]
+	return a + ((b and b[key] or a * 1.15) - a) * (c.Stage - 1) / 3
+end
+local function count(c, list)
+	local n = 0
+	for _, id in ipairs(list) do if c.Meridians[id] then n += 1 end end
+	return n
+end
+function C.Opened(c) return count(c, C.Main), count(c, C.Extra) end
+-- Ouvre les méridiens mérités. Renvoie la liste de ceux qui viennent de s'ouvrir.
+function C.Open(c)
+	local new = {}
+	local function upTo(list, n)
+		for i = 1, n do
+			if not c.Meridians[list[i]] then
+				c.Meridians[list[i]] = true
+				table.insert(new, list[i])
+			end
+		end
+	end
+	local p = C.Progress(c)
+	upTo(C.Main, c.Realm > 3 and 12 or c.Realm == 3 and math.floor(p * 12) or 0)
+	upTo(C.Extra, c.Realm > 4 and 8 or c.Realm == 4 and math.floor(p * 8) or 0)
+	return new
+end
+function C.QiBonus(c)
+	local main, extra = C.Opened(c)
+	return math.floor(grow(c, "Qi") + main * C.MainQi + extra * C.ExtraQi + C.NeigongFx(c, "Qi", 0))
+end
+function C.HpBonus(c)
+	local _, extra = C.Opened(c)
+	return math.floor(grow(c, "Hp") + extra * C.ExtraHp + C.NeigongFx(c, "Hp", 0))
+end
+function C.Regen(c, outside) return grow(c, "Regen") * C.NeigongFx(c, "Regen", 1) * (outside and c.Realm >= 6 and 2 or 1) end
+function C.Force(c) return C.Realms[c.Realm].Force end
+function C.Speed(c) return c.Realm >= 4 and 1.05 or 1 end
+
+------------------------------------------------------------------
+-- Zones de Qi : { nom, multiplicateur } ou nil
+------------------------------------------------------------------
+C.SpotQi = { Sources = 2, Ginkgo = 2.2, Bambous = 1.4, Pics = 1.5 }
+C.DomainQi = 1.25
+function C.Zone(pos)
+	local best, name = 1, nil
+	local function offer(mult, text) if mult > best then best, name = mult, text end end
+	local x, z = pos.X - Config.Plains.X, pos.Z
+	for _, s in ipairs(Config.Spots) do
+		local k = C.SpotQi[s.Kind]
+		if k and (x - s.X) ^ 2 + (z - s.Z) ^ 2 < s.R ^ 2 then offer(k, s.Name) end
+	end
+	-- Une montagne sacrée se mérite : il faut être monté assez haut
+	for _, m in ipairs(Config.Mounts) do
+		if pos.Y > m.H * 0.4 and (x - m.X) ^ 2 + (z - m.Z) ^ 2 < m.R ^ 2 then offer(math.clamp(1.4 + m.H / 650, 1.5, 2.2), m.Name) end
+	end
+	for _, d in ipairs(Config.Domains) do
+		if (x - d.X) ^ 2 + (z - d.Z) ^ 2 < d.R ^ 2 then offer(C.DomainQi, d.Name) end
+	end
+	return name, math.floor(best * 100 + 0.5) / 100
+end
+
+------------------------------------------------------------------
+-- Vitesse de cultivation, en XP par seconde de méditation
+-- o : { Talent = 1.15, Hall = 0 à 3, Zone = 2, Crane = true, Epiphany = true }
+------------------------------------------------------------------
+C.Hall = { [0] = 1, 1.25, 1.5, 2 } -- niveau de la salle de méditation du QG
+C.CraneGain, C.EpiphanyGain, C.EpiphanyTime = 1.15, 5, 60
+function C.Rate(c, o)
+	local r = (o.Talent or 1) * (C.Hall[o.Hall or 0] or 1) * (o.Zone or 1) * C.NeigongFx(c, "Speed", 1)
+	if o.Crane then r *= C.CraneGain end
+	if o.Epiphany then r *= C.EpiphanyGain end
+	if c.Injury >= C.InjuryBad then r *= 0.5 end
+	return r
+end
+
+------------------------------------------------------------------
+-- Percée : une épreuve de respiration. On appuie quand le cercle touche l'anneau.
+------------------------------------------------------------------
+C.Calm = 5 -- secondes sans coup donné ni reçu avant de pouvoir méditer
+C.InjuryBad, C.SealTime = 25, 45
+C.Luck = { Ordinaire = 0.1, Doue = 0.2, Genie = 0.35, Celeste = 0.5 } -- chance de rattraper un seul souffle manqué
+-- Renvoie Beats (secondes depuis le début), Window (tolérance en secondes), Need
+function C.Trial(c, talent)
+	local n = 5 + math.floor(c.Realm / 2)
+	local gap = math.max(1.05, 1.75 - c.Realm * 0.1)
+	local beats, at = {}, 2.5
+	for i = 1, n do
+		beats[i] = at
+		at += gap * (i % 3 == 0 and 0.75 or 1)
+	end
+	local window = (0.34 - c.Realm * 0.02) * C.NeigongFx(c, "Calm", 1) * (1 + ((talent or 1) - 1) * 0.3) * (1 - c.Injury / 300) * (1 - c.Toxicity / 400)
+	return { Beats = beats, Window = math.clamp(window, 0.1, 0.4), Need = n - (c.Realm <= 3 and 1 or 0) }
+end
+function C.TrialWon(trial, hits, talentId, epiphany, roll)
+	if epiphany or hits >= trial.Need then return true end
+	return hits == trial.Need - 1 and roll < (C.Luck[talentId] or C.Luck.Ordinaire)
+end
+function C.TrialInjury(c) return 25 + 5 * c.Realm end
+
+------------------------------------------------------------------
+-- Toxicité des pilules
+------------------------------------------------------------------
+C.PillToxin = { Sang = 12, Qi = 15, Tigre = 20 }
+C.ToxicWeak, C.ToxicPoison, C.Purge, C.PurgePill = 60, 85, 1.2, 50
+-- Force d'une pilule selon ce que le corps contient déjà : 1, 0,5, ou 0 (elle empoisonne)
+function C.PillPower(toxicity) return toxicity >= C.ToxicPoison and 0 or toxicity >= C.ToxicWeak and 0.5 or 1 end
+
+------------------------------------------------------------------
+-- Sens du Qi et jaugeage. Tout se calcule côté serveur ; seul le résultat part au joueur concerné.
+------------------------------------------------------------------
+C.SectSense = { Kunlun = 0.5, Zhuge = 0.5, HallMort = 0.5, Mendiants = 0.3, Bete = 0.5 } -- bonus de secte
+C.StealthPower = 2
+function C.Detection(c, sect) return c.Realm + (c.Stage - 1) / 3 + c.Perception * 0.25 + (sect and C.SectSense[sect] or 0) end
+function C.Stealth(c) return c.Realm + (c.Stage - 1) / 3 + c.Tortoise * 0.25 + (c.StealthActive and C.StealthPower or 0) end
+function C.Senses(a, sectA, b) return C.Detection(a, sectA) > C.Stealth(b) end
+-- Ce que a comprend de b : { Kind, Text, Realm, Masked }
+function C.Gauge(a, b)
+	local gap = a.Realm - b.Realm
+	if gap >= 2 then
+		return { Kind = "Exact", Realm = b.Realm, Masked = b.MaskedRealm ~= nil, Text = C.Rank(b) .. (b.MaskedRealm and ". Cette personne cache sa force" or "") }
+	end
+	-- Celui qui masque son aura se fait passer pour plus faible qu'il n'est
+	local seen = b.MaskedRealm or b.Realm
+	gap = a.Realm - seen
+	if gap <= -2 then return { Kind = "Insondable", Text = "??? Insondable. Ne le provoque pas" } end
+	if gap == -1 then return { Kind = "Vague", Text = "Aura dangereuse : au-dessus de toi" } end
+	if gap == 0 then return { Kind = "Vague", Text = "Niveau similaire au tien" } end
+	return { Kind = "Vague", Text = "Aura faible : en dessous de toi" }
+end
+-- Le royaume d'un personnage du jeu, d'après sa vie : de quoi le jauger comme un joueur
+function C.FoeRealm(health, boss)
+	local realm = health >= 480 and 5 or health >= 330 and 4 or health >= 150 and 3 or health >= 90 and 2 or 1
+	return { Realm = boss and math.max(3, realm) or realm, Stage = 2, Xp = 0, Injury = 0, Toxicity = 0, Perception = 0, Tortoise = 0, Meridians = {} }
+end
+
+return C

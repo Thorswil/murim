@@ -1,0 +1,270 @@
+------------------------------------------------------------------
+-- La campagne : lieux à découvrir, bords de route, collines et forêts
+------------------------------------------------------------------
+do
+	local P = Config.Plains
+	local rgb, V3, CF = Color3.fromRGB, Vector3.new, CFrame.new
+	local function rad(x, y, z) return CFrame.Angles(math.rad(x or 0), math.rad(y or 0), math.rad(z or 0)) end
+	local Q = { CanCollide = false, CanQuery = false, CastShadow = false }
+	local PAL = { Wall = rgb(214, 190, 155), Post = DARK, Tile = rgb(74, 78, 92), Ridge = rgb(52, 46, 48), Trim = rgb(120, 70, 45), Stone = rgb(150, 146, 138), Flag = RED }
+	local function cottage(k, x, z, turn, n)
+		local tile = ({ rgb(120, 96, 62), rgb(74, 78, 92), rgb(96, 62, 48) })[n % 3 + 1]
+		Build.house(k.Model, k.At(x, 0, z, turn), 18 + n % 3 * 2, 13, 8, DARK, n % 2 == 0 and rgb(196, 170, 130) or WHITE, tile)
+		local at = k.At(x, 0, z, turn)
+		k.put(4, 1.4, 1.6, at * CF(-7, 1.6, -9), WOOD, M.WoodPlanks)
+		cylinder(2.2, 1.2, at * CF(12, 1.1, -5), rgb(150, 92, 62), M.Slate, k.Model)
+		for i = 0, 3 do cylinder(5, 0.45, at * CF(12.4, 0.6 + math.floor(i / 2) * 0.9, 2 + i % 2 * 1.1) * rad(90, 0, 0) * rad(0, 0, 90), rgb(140, 96, 62), M.Wood, k.Model) end
+	end
+	local function field(k, x, z, w, d, kind)
+		k.box(w, 0.5, d, x, -0.1, z, kind == "Riz" and rgb(110, 150, 140) or rgb(112, 84, 56), kind == "Riz" and M.Glass or M.Ground)
+		for i = 0, math.floor(d / 5) - 1 do k.box(w - 3, 1.5, 1, x, 0.3, z - d / 2 + 3 + i * 5, kind == "Riz" and rgb(130, 175, 70) or kind == "Ble" and rgb(214, 180, 86) or rgb(92, 140, 66), M.Grass, 0, Q) end
+	end
+	local draw = {}
+	function draw.Hameau(k, s)
+		cylinder(2.4, 2.6, k.At(0, 1.2, 0), STONE, M.Slate, k.Model)
+		cylinder(0.2, 2.2, k.At(0, 2.5, 0), rgb(60, 120, 150), M.Glass, k.Model)
+		k.pavilion(0, 0, 22, 9)
+		for i = 0, 7 do
+			local a = i / 8 * math.pi * 2 + 0.4
+			cottage(k, math.cos(a) * 52, math.sin(a) * 46, math.deg(math.atan2(math.cos(a), math.sin(a))), i + math.floor(s.X))
+		end
+		for i = 0, 5 do field(k, -100 + i % 3 * 36, 86 + math.floor(i / 3) * 34, 32, 30, ({ "Ble", "Chou", "Riz" })[i % 3 + 1]) end
+		for i = 0, 8 do local a = i * 0.7 k.tree(i % 3 == 0 and "Saule" or "Erable", math.cos(a) * 82, 0, math.sin(a) * 74, 1.2) end
+		for i = 0, 5 do k.lantern(-14 + i % 2 * 28, 0, -20 + math.floor(i / 2) * 18) end
+	end
+	-- Champ de bataille : des centaines de lames et les os d'une bête
+	function draw.Bataille(k)
+		k.disc(0.3, 92, 0, -0.05, 0, rgb(104, 92, 74), M.Ground)
+		for i = 1, 60 do
+			local a, r = rng:NextNumber(0, 6.28), 16 + rng:NextNumber(0, 1) ^ 0.6 * 76
+			k.sword(k.At(math.cos(a) * r, -0.6, math.sin(a) * r) * rad(rng:NextNumber(-22, 22), rng:NextNumber(0, 180), rng:NextNumber(-22, 22)), rng:NextNumber(5, 9), rgb(120, 112, 104), rgb(70, 44, 36))
+		end
+		k.sword(k.At(0, -2, 26) * rad(6, 20, -9), 62, rgb(134, 126, 120), rgb(110, 26, 30))
+		local BONE = rgb(222, 212, 190)
+		for i = 0, 9 do -- colonne et côtes
+			local z, s = -52 + i * 7, 1 - math.abs(i - 4) * 0.1
+			k.egg(4, 4, 6, k.At(-30, 5 + s * 9, z), BONE, M.Marble)
+			for _, q in ipairs({ -1, 1 }) do
+				k.put(1.6, 11 * s, 1.8, k.At(-30, 9 + s * 5, z) * CF(q * 7 * s, -1, 0) * rad(0, 0, q * 32), BONE, M.Marble)
+				k.put(1.4, 9 * s, 1.6, k.At(-30, 4 * s, z) * CF(q * 8.6 * s, 0, 0) * rad(0, 0, q * -16), BONE, M.Marble)
+			end
+		end
+		k.egg(15, 12, 20, k.At(-30, 9, -70), BONE, M.Marble)
+		k.put(10, 5, 15, k.At(-30, 4, -80), BONE, M.Marble)
+		for _, q in ipairs({ -1, 1 }) do
+			k.egg(4, 4, 3, k.At(-30 + q * 4.6, 10.6, -78.6), DARK, M.Slate, Q)
+			k.put(2, 16, 2, k.At(-30 + q * 6, 19, -62) * rad(34, 0, q * -20), BONE, M.Marble)
+			for i = 0, 3 do k.put(1, 3.4, 1, k.At(-30 + q * 4, 1.2, -86 + i * 3.4), BONE, M.Marble) end
+		end
+		for i = 0, 7 do local a = i * 0.8 k.tree("Mort", math.cos(a) * 84, 0, math.sin(a) * 80, 1.6) end
+	end
+	function draw.Pics(k)
+		for i = 1, 24 do
+			local a, r = rng:NextNumber(0, 6.28), math.sqrt(rng:NextNumber(0.02, 1)) * 135
+			local x, z, h, w = math.cos(a) * r, math.sin(a) * r, rng:NextNumber(60, 190), rng:NextNumber(10, 20)
+			k.spike(x, z, h, w, M.Limestone)
+			for n = 1, 2 do k.tree("Pin", x + rng:NextNumber(-w, w) * 0.5, h - 1, z + rng:NextNumber(-w, w) * 0.5, 0.9) end
+		end
+		k.pavilion(0, 0, 0, 14)
+	end
+	-- L'arbre millénaire : on le voit d'une vallée à l'autre
+	function draw.Ginkgo(k)
+		local bark = rgb(84, 62, 48)
+		k.disc(1.4, 40, 0, -0.4, 0, rgb(186, 158, 74), M.Grass)
+		for i = 0, 8 do local a = i / 9 * 6.28 k.beam(V3(math.cos(a) * 24, -1, math.sin(a) * 24), V3(math.cos(a) * 3, 13, math.sin(a) * 3), 4, 4, bark, M.Wood) end
+		k.col(58, 8, 0, 0, 0, bark)
+		for i = 0, 7 do
+			local a = i / 8 * 6.28
+			k.beam(V3(0, 38 + i * 3, 0), V3(math.cos(a) * 34, 62 + i * 3, math.sin(a) * 34), 4.4, 4.4, bark, M.Wood)
+			k.egg(40, 25, 40, k.At(math.cos(a) * 35, 68 + i * 3, math.sin(a) * 35), rgb(230, 184 + i % 3 * 10, 66), M.Grass, Q)
+		end
+		k.egg(54, 34, 54, k.At(0, 98, 0), rgb(240, 200, 80), M.Grass, Q)
+		for i = 0, 11 do local a = i / 12 * 6.28 k.box(0.4, 5, 0.1, math.cos(a) * 9, 6, math.sin(a) * 9, RED, M.Fabric, math.deg(-a) + 90, Q) k.lantern(math.cos(a) * 44, 0, math.sin(a) * 44) end
+		k.pavilion(-62, 0, 10, 12) k.pavilion(62, 0, -14, 12)
+	end
+	function draw.Ruine(k)
+		local S = rgb(142, 138, 124)
+		k.box(110, 3, 90, 0, 0, 0, S, M.Cobblestone)
+		k.stairs(0, 0, -53, 26, 5, 0.6, 1.6)
+		for i = 0, 11 do
+			local x, z = -42 + i % 6 * 17, i < 6 and -28 or 28
+			local h = 5 + (i * 7 % 5) * 4
+			k.col(h, 1.8, x, 3, z, i % 3 == 0 and rgb(120, 50, 42) or S, M.Slate)
+			if i % 4 == 1 then cylinder(14, 1.8, k.At(x + 7, 4.8, z + 6, 34), S, M.Slate, k.Model) end
+		end
+		k.roof(k.At(-24, 9, 20) * rad(0, 0, 21), 46, 30, { Tile = rgb(88, 84, 78) })
+		k.box(12, 6, 12, 14, 3, 14, S, M.Slate)
+		k.egg(11, 12, 9, k.At(14, 14, 14) * rad(0, 0, 8), rgb(158, 152, 136), M.Rock) -- bouddha sans tête, sa tête au sol
+		k.egg(16, 6, 12, k.At(14, 10, 14), rgb(158, 152, 136), M.Rock)
+		k.egg(7, 8, 7, k.At(27, 5.6, 3) * rad(30, 40, 60), rgb(158, 152, 136), M.Rock)
+		for i = 0, 15 do k.egg(rng:NextNumber(4, 9), 2.4, rng:NextNumber(4, 9), k.At(rng:NextNumber(-54, 54), 3.4, rng:NextNumber(-42, 42)), rgb(92, 124, 70), M.Grass, Q) end
+		for i = 0, 9 do local a = i * 0.66 k.tree(i % 2 == 0 and "Pin" or "Mort", math.cos(a) * 74, 0, math.sin(a) * 66, 1.5) end
+	end
+	function draw.Sources(k)
+		for i = 0, 4 do
+			local a, r = i * 1.257, 16 + i % 2 * 6
+			local x, z = math.cos(a) * 34, math.sin(a) * 30
+			k.disc(1.2, r + 2.4, x, 0, z, rgb(150, 142, 130), M.Rock)
+			local pool = k.disc(0.4, r, x, 0.95, z, rgb(120, 206, 206), M.Glass)
+			if i % 2 == 0 then
+				local s = Instance.new("Smoke")
+				s.Opacity, s.RiseVelocity, s.Size = 0.1, 3, 6
+				s.Parent = pool
+			end
+			for n = 0, 9 do local b = n * 0.63 k.egg(4, 3, 4, k.At(x + math.cos(b) * (r + 2), 1, z + math.sin(b) * (r + 2)), rgb(130 + n % 3 * 10, 126, 118), M.Rock) end
+		end
+		k.hall(0, 0, 82, 0, 50, 24, { H = 11, Floors = 2, Sign = "Bains de la Grue" })
+		for i = 0, 13 do local a = i * 0.45 k.tree(i % 3 == 0 and "Erable" or i % 3 == 1 and "Bambou" or "Pin", math.cos(a) * 76, 0, math.sin(a) * 66 - 6, 1.3) end
+	end
+	function draw.Bambous(k)
+		for i = 1, 90 do
+			local a, r = rng:NextNumber(0, 6.28), math.sqrt(rng:NextNumber(0.06, 1)) * 135
+			local x, z = math.cos(a) * r, math.sin(a) * r
+			if math.abs(x) > 8 then k.tree("Bambou", x, 0, z, 1.35) end
+		end
+		k.box(8, 0.3, 270, 0, 0, 0, rgb(150, 136, 110), M.Cobblestone)
+		k.pavilion(0, 0, 0, 13)
+		for i = -5, 5 do if i ~= 0 then k.lantern(i % 2 == 0 and 7 or -7, 0, i * 24) end end
+	end
+
+	for _, s in ipairs(Config.Spots) do
+		draw[s.Kind](Kit.new("Lieu", CF(P.X + s.X, s.Y + 0.2, s.Z) * CFrame.Angles(0, math.rad(s.Turn or 0), 0), PAL), s)
+	end
+
+	-- Bords de route : tous les cent pas, quelque chose à voir
+	local side = Kit.new("Bords", CF(0, 0.2, 0), PAL)
+	local used = {}
+	local function clear(x, z, r)
+		local pos = V3(x, 0, z)
+		if (pos - P).Magnitude < 318 or not Config.InPlains(x, z) or Config.RoadDistance(x, z) < r + 7 then return false end
+		for _, place in ipairs(Config.Places) do if place.X > 1010 and not place.Mount and (pos - V3(place.X, 0, place.Z)).Magnitude < math.max(60, place.R - 15) + r then return false end end
+		for _, camp in ipairs(Config.Camps) do if (pos - V3(camp.X, 0, camp.Z)).Magnitude < 42 + r then return false end end
+		for _, relay in ipairs(Config.Relays) do if (pos - V3(relay.X, 0, relay.Z)).Magnitude < 22 + r then return false end end
+		for _, u in ipairs(used) do if (pos - u[1]).Magnitude < u[2] + r then return false end end
+		return true
+	end
+	-- Sol d'un point ; rien si c'est de l'eau, de la glace ou une pente trop raide pour y poser r studs de décor
+	local function soil(x, z, r, steep)
+		local lx = x - P.X
+		local h, stuff = Relief.at(lx, z)
+		if h < 1.5 or stuff == "Glace" then return end
+		local low, high = h, h
+		for _, o in ipairs({ { r, 0 }, { -r, 0 }, { 0, r }, { 0, -r } }) do
+			local q = Relief.at(lx + o[1], z + o[2])
+			low, high = math.min(low, q), math.max(high, q)
+		end
+		if high - low > steep then return end
+		return (low + h) / 2
+	end
+	local stops = {
+		{ 9, function(k, at) -- autel
+			k.put(7, 1.4, 6, at * CF(0, 0.7, 0), STONE, M.Slate)
+			k.put(5, 4.6, 3.6, at * CF(0, 3.7, 0.6), RED, M.Wood)
+			k.egg(1.8, 2.6, 1.6, at * CF(0, 3.2, -1.6), rgb(216, 170, 70), M.Metal)
+			k.roof(at * CF(0, 6.6, 0.4), 9, 8)
+			for i = -1, 1 do k.put(0.16, 1.4, 0.16, at * CF(i * 0.6, 2.1, -2.5), rgb(220, 120, 70), M.Neon, Q) end
+		end },
+		{ 15, function(k, at) -- échoppe de thé
+			k.put(16, 0.6, 12, at * CF(0, 0.3, 0), WOOD, M.WoodPlanks)
+			for _, a in ipairs({ -1, 1 }) do for _, b in ipairs({ -1, 1 }) do cylinder(8, 0.4, at * CF(a * 7, 4.4, b * 5), DARK, M.Wood, k.Model) end end
+			k.roof(at * CF(0, 9, 0), 20, 16, { Tile = rgb(150, 122, 78) })
+			k.put(10, 2.6, 2, at * CF(0, 1.9, 3), WOOD, M.WoodPlanks)
+			for i = -1, 1 do k.put(3, 1.8, 3, at * CF(i * 5, 1.5, -2.4), WOOD, M.Wood) k.egg(1, 1, 1, at * CF(i * 5, 2.9, -2.4), rgb(150, 190, 180)) end
+			local flag = k.put(0.2, 4.4, 2.8, at * CF(9.6, 6, -4), RED, M.Fabric, Q)
+			Build.write(flag, "茶", Enum.NormalId.Left, C.Gold) Build.write(flag, "茶", Enum.NormalId.Right, C.Gold)
+		end },
+		{ 20, function(k, at, n) -- ferme
+			Build.house(k.Model, at, 18, 13, 8, DARK, rgb(196, 170, 130), rgb(130, 104, 66))
+			for i = 0, 2 do cylinder(4.4, 2.4, at * CF(-14, 2.2, -5 + i * 6), rgb(214, 178, 96), M.Grass, k.Model) end
+			for i = 0, 3 do k.put(7, 0.4, 0.4, at * CF(-9 + i * 7, 2, -13), WOOD, M.Wood) k.put(0.6, 3, 0.6, at * CF(-12 + i * 7, 1.5, -13), WOOD, M.Wood) end
+		end },
+		{ 9, function(k, at) -- tour de guet
+			for _, a in ipairs({ -1, 1 }) do for _, b in ipairs({ -1, 1 }) do cylinder(26, 0.6, at * CF(a * 4.4, 13, b * 4.4) * rad(b * 3, 0, a * -3), DARK, M.Wood, k.Model) end end
+			k.put(11, 0.7, 11, at * CF(0, 22, 0), WOOD, M.WoodPlanks)
+			for i = 0, 3 do k.put(11, 2, 0.4, at * CFrame.Angles(0, i * math.pi / 2, 0) * CF(0, 23.6, 5.3), RED, M.Wood) end
+			k.spire(at * CF(0, 29, 0), 14)
+			for i = 0, 3 do cylinder(5.8, 0.3, at * CFrame.Angles(0, i * math.pi / 2, 0) * CF(0, 26, 4.6) * rad(0, 0, 0), DARK, M.Wood, k.Model) end
+		end },
+		{ 12, function(k, at) -- charrette renversée
+			k.put(9, 0.6, 5, at * CF(0, 2.6, 0) * rad(0, 0, 24), WOOD, M.WoodPlanks)
+			for _, b in ipairs({ -1, 1 }) do cylinder(0.6, 2.4, at * CF(-2, 2, b * 3.2) * rad(0, 90, 0), DARK, M.Wood, k.Model) end
+			for i = 0, 4 do k.put(2.4, 2.4, 2.4, at * CF(5 + i % 3 * 2.8, 1.2, -3 + i * 1.7) * rad(0, i * 30, 0), i % 2 == 0 and WOOD or rgb(196, 160, 96), M.WoodPlanks) end
+		end },
+		{ 11, function(k, at) -- tombes
+			for i = 0, 4 do
+				local g = at * CF(-8 + i * 4, 0, i % 2 * 3)
+				k.egg(3.4, 2, 5, g * CF(0, 0.3, 2.6), rgb(108, 118, 74), M.Grass)
+				k.put(1.8, 3.4 + i % 2, 0.5, g * CF(0, 1.6, 0) * rad(0, 0, (i - 2) * 3), STONE, M.Slate)
+			end
+		end },
+		{ 14, function(k, at) -- lac aux nénuphars
+			cylinder(0.5, 13, at * CF(0, 0.05, 0), rgb(186, 172, 134), M.Sand, k.Model)
+			cylinder(0.5, 11.6, at * CF(0, 0.15, 0), rgb(82, 146, 168), M.Glass, k.Model)
+			for i = 0, 6 do cylinder(0.2, 1.3, at * CF(math.cos(i * 2.4) * (3 + i), 0.5, math.sin(i * 2.4) * (3 + i)), rgb(84, 140, 80), M.Grass, k.Model).CanCollide = false end
+		end },
+		{ 8, function(k, at) k.lantern(0, -50, 0) end },
+	}
+	stops[8] = { 7, function(k, at) -- stèle
+		k.put(5, 1.2, 4, at * CF(0, 0.6, 0), STONE, M.Slate)
+		k.put(3.4, 7, 1, at * CF(0, 4.6, 0), rgb(120, 116, 110), M.Slate)
+		k.egg(4, 2, 1.6, at * CF(0, 8.4, 0), rgb(120, 116, 110), M.Slate)
+	end }
+	-- Chaque région a ses arbres : désert nu, sapins au nord, bambous et saules au sud, arbres morts près du culte
+	local function kindAt(x, z, n)
+		if (x + 500) ^ 2 + (z - 3080) ^ 2 < 900 ^ 2 or (x + 1950) ^ 2 + (z - 2900) ^ 2 < 640 ^ 2 or x < -1700 and z < -1130 then return "Mort" end
+		if z < -1200 or x < -2250 then return "Pin" end
+		if z > 1700 then return n % 3 == 0 and "Bambou" or "Saule" end
+		if x < -1400 and z > 200 then return n % 3 == 0 and "Pin" or "Bambou" end
+		if (x + 920) ^ 2 + (z + 70) ^ 2 < 620 ^ 2 then return n % 3 == 0 and "Pin" or "Prunier" end
+		return ({ "Erable", "Pin", "Saule", "Pin", "Prunier" })[n % 5 + 1]
+	end
+	local turn = 0
+	for _, road in ipairs(Config.Roads) do
+		for i = 2, #road - 1 do
+			local a, b = V3(road[i][1], 0, road[i][2]), V3(road[i + 1][1], 0, road[i + 1][2])
+			if a.X > 1010 then
+				local dir, len = (b - a).Unit, (b - a).Magnitude
+				local across = V3(-dir.Z, 0, dir.X)
+				for step = 40, len - 10, 58 do
+					turn += 1
+					local s = turn % 2 == 0 and 1 or -1
+					local stop = stops[turn * 5 % #stops + 1]
+					local pos = a + dir * step + across * s * (road[1] / 2 + stop[1] + 6)
+					local y = clear(pos.X, pos.Z, stop[1]) and soil(pos.X, pos.Z, stop[1] * 0.8, 2.6)
+					if y then
+						table.insert(used, { pos, stop[1] })
+						-- La façade regarde le chemin
+						stop[2](side, CFrame.lookAt(pos + V3(0, y + 0.1, 0), pos + V3(0, y + 0.1, 0) - across * s), turn)
+					end
+					local tree = a + dir * (step + 20) - across * s * (road[1] / 2 + 9)
+					local ty = clear(tree.X, tree.Z, 2) and soil(tree.X, tree.Z, 3, 5)
+					if ty then side.tree(kindAt(tree.X - P.X, tree.Z, turn), tree.X, ty - 0.4, tree.Z, 1.25) end
+				end
+			end
+		end
+	end
+
+	-- Bois : chaque région a ses arbres
+	local wild = Kit.new("Bois", CF(0, 0, 0), PAL)
+	local B = Config.Bounds
+	for _ = 1, 430 do
+		local cx, cz = P.X + rng:NextNumber(B.X0 + 200, B.X1 - 100), rng:NextNumber(B.Z0 + 200, B.Z1 - 500)
+		local bare = cx - P.X < -1700 and cz < -1130
+		for i = 1, bare and 2 or 6 do
+			local x, z = cx + rng:NextNumber(-46, 46), cz + rng:NextNumber(-46, 46)
+			local y = clear(x, z, 5) and soil(x, z, 3, 6.5)
+			if y and y < 230 then
+				local pos = V3(x, y, z)
+				local m = plant("Nature", pos)
+				if i == 6 then
+					local s = rng:NextNumber(5, 12)
+					part(V3(s * 1.4, s, s), CF(pos + V3(0, s * 0.25, 0)) * rad(rng:NextNumber(-20, 20), rng:NextNumber(0, 180), 0), rgb(132, 126, 118), M.Rock, nil, m)
+				else
+					wild.into(m)
+					wild.tree(kindAt(x - P.X, z, i), x, y - 0.6, z, rng:NextNumber(1, 1.9))
+				end
+			end
+		end
+	end
+	wild.into(nil)
+end
