@@ -304,7 +304,7 @@ do
 	local function sheet(center, half, test, land)
 		local f = make("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Visible = false, ZIndex = 31 }, frame)
 		local function at(x, z) return 0.5 + (x - center.X) / (half * 2), 0.5 + (z - center.Z) / (half * 2) end
-		local s = { Frame = f, At = at, Test = test, Land = land, Refresh = {} }
+		local s = { Frame = f, At = at, Test = test, Land = land, Refresh = {}, Marks = {} }
 		table.insert(sheets, s)
 		for _, road in ipairs(Config.Roads) do
 			-- Le sentier d'un lieu caché n'est dessiné nulle part
@@ -374,6 +374,7 @@ do
 			end
 			local h = not land and 0.026 or k == 0 and 0.022 or k == 1 and 0.0165 or 0.013
 			local text = write(x, y, place.Mount and 0.022 or size, place.Name, h, { Font = (domain or k == 0) and Enum.Font.GothamBlack or Enum.Font.GothamMedium, TextColor3 = place.Mount and Color3.fromRGB(96, 76, 58) or INK })
+			table.insert(s.Marks, { Place = place, Mark = mark, Glyph = glyph, Text = text, Color = domain and domain.Color or k == 0 and RED or BROWN })
 			-- Ce qui se cache ne se montre qu'à ceux qui l'ont trouvé
 			local function known() return not place.Hidden or relay ~= nil and state.Seen ~= nil and state.Seen[relay] == true end
 			mark.Active = true
@@ -473,10 +474,10 @@ do
 			end
 		end
 	end)
-	-- Sur téléphone : un bouton
+	-- La mini-carte et le brouillard : module ConfortEcran
+	require(folder:WaitForChild("ConfortEcran")).Map({ fx = fx, make = make, label = label, stroke = stroke, gui = gui, player = player, myRoot = myRoot, sheets = sheets, frame = frame, middle = MIDDLE, half = HALF, state = function() return state end, open = function() ACTIONS.Carte() end })
+	-- Sur téléphone : un doigt sur la carte la referme
 	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-		local b = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.new(0, 64, 0, 34), Text = "Carte", TextSize = 14, BackgroundColor3 = OFF }, gui)
-		b.Activated:Connect(ACTIONS.Carte)
 		frame.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch then showMap(false) end end)
 	end
 end

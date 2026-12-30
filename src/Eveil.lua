@@ -153,8 +153,9 @@ return function(ctx)
 	--------------------------------------------------------------
 	-- L'emblème de la maison : derrière qui médite, et au passage d'un palier de maître
 	--------------------------------------------------------------
-	local function shown(p) -- la maison que l'on montre ; rien si l'on cache sa force
+	local function shown(p) -- la maison que l'on montre ; rien si l'on cache sa force ou son emblème
 		local c = p.cultivation
+		if p.discret and p.discret.Embleme then return nil end
 		if c.StealthActive or c.MaskedRealm and c.MaskedRealm < c.Realm then return nil end
 		local id = ctx.ombres.badge(p) or p.faction and p.faction.Id
 		return id and Config.GreatHouse(id) and id or nil

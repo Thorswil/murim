@@ -242,7 +242,9 @@ return function(S)
 		if old then old:Destroy() end
 		local w = p.town
 		if e.forging then return end -- torse nu à la forge
+		local hide = p.discret or {}
 		local look, armour = p.costume or w.Look or w.Outfit and Config.Outfits[w.Outfit], Config.Armours[w.Armour]
+		if hide.Tenue and not p.costume and look and look.House then look = Config.Outfits[Config.PlainRobe] end -- en voyage, comme n'importe qui
 		if not look and not armour then return end
 		local m = Instance.new("Model")
 		m.Name = "TenueMurim"
@@ -294,7 +296,7 @@ return function(S)
 				local long = wear < 30 and 1.5 or 3
 				put(chest, Vector3.new(c.X * 1.05, long, 0.08), CFrame.new(0, c.Y / 2 - long / 2, c.Z / 2 + 0.24) * CFrame.Angles(math.rad(-7), 0, 0), tint("B"))
 			end
-			if look.Glyph then town.crest(put(chest, Vector3.new(1, 1, 0.05), CFrame.new(0, c.Y * 0.06, c.Z / 2 + (look.Cape and 0.42 or 0.14)) * CFrame.Angles(math.rad(look.Cape and -7 or 0), 0, 0), tint("C")), look.Glyph, Config.EmblemImage(look.House)) end
+			if look.Glyph and (p.costume or not hide.Embleme) then town.crest(put(chest, Vector3.new(1, 1, 0.05), CFrame.new(0, c.Y * 0.06, c.Z / 2 + (look.Cape and 0.42 or 0.14)) * CFrame.Angles(math.rad(look.Cape and -7 or 0), 0, 0), tint("C")), look.Glyph, Config.EmblemImage(look.House)) end
 			if look.Mask and head then put(head, Vector3.new(head.Size.X * 1.05, head.Size.Y * 0.4, head.Size.Z * 1.05), CFrame.new(0, -head.Size.Y * 0.24, 0), tint("B")) end
 		end
 		if armour then
@@ -330,7 +332,7 @@ return function(S)
 			if old then old:Destroy() end
 		end
 		if p then town.dress(e, p) end
-		if not p or not p.sect then return end
+		if not p or not p.sect or p.discret and p.discret.Embleme then return end
 		local color = Config.Colors[p.sect.Color].Color
 		local waist = e.model:FindFirstChild("LowerTorso") or e.model:FindFirstChild("Torso")
 		if waist then
@@ -347,6 +349,7 @@ return function(S)
 		-- Son propre blason, brodé dans le dos quand la tenue n'en porte pas déjà un
 		local back = e.model:FindFirstChild("UpperTorso") or e.model:FindFirstChild("Torso")
 		local worn = p.costume or p.town.Outfit and Config.Outfits[p.town.Outfit]
+		if worn and worn.House and not p.costume and p.discret and p.discret.Tenue then worn = Config.Outfits[Config.PlainRobe] end
 		if back and not (worn and worn.Glyph) and not e.forging then
 			local patch = Instance.new("Part")
 			patch.Name, patch.Size, patch.Transparency = "EcussonMurim", Vector3.new(1.1, 1.1, 0.05), 1

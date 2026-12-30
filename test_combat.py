@@ -22,7 +22,7 @@ for i,job in {"Disciple","Garde","Ancien","Maître"} do
 end
 check("un disciple sur trois est interne",LAWS.warrior("MontHua","Disciple",3).Tier==2 and LAWS.warrior("MontHua","Disciple",4).Tier==1)
 -- lame de Qi : distance, mur, saut de côté
-local spec=LAWS.warrior("Glace","Maître",1) local e=foe(spec,30) local rng=Random.new(3) COMM.far(e,me,spec,rng,30) run(3) e.gapAt=0 h.Health=1e6 ev={} task.spawn(function() COMM.far(e,me,spec,rng,30) end) run(3) check("lame de Qi : "..(1e6-h.Health).." dégâts à 30 pas, ralenti par le givre",n("lame")==1 and h.Health<1e6 and (PA.Character.at.Ralenti or 0)>T-3)
+local spec=LAWS.warrior("Glace","Maître",1) local e=foe(spec,30) local rng=Random.new(3) COMM.far(e,me,spec,rng,30) run(3) e.gapAt=0 h.Health=1e6 ev={} task.spawn(function() COMM.far(e,me,spec,rng,30) end) run(3) check("lame de Qi : "..(1e6-h.Health).." dégâts à 30 pas, ralenti par le givre",n("lame")==1 and h.Health<1e6 and n("statut")>=1 and PA.Character.at.Ralenti==nil)
 e.gapAt=0 e.cool={} e.qi=200 h.Health=1e6 ev={} task.spawn(function() COMM.far(e,me,spec,rng,30) end) run(0.9) go(V.new(3912,26.75,900)) run(2) check("on l'évite en s'écartant",n("lame")==1 and h.Health==1e6) go(V.new(3900,26.75,900))
 e.gapAt=0 e.cool={} e.qi=200 wallHit={Position=V.new(3900,26.75,920)} ev={} task.spawn(function() COMM.far(e,me,spec,rng,30) end) run(3) wallHit=nil check("un mur l'arrête",n("lame")==1 and h.Health==1e6)
 e.gapAt=0 e.cool={} e.qi=5 check("sans Qi, rien",COMM.far(e,me,spec,rng,30)==false and n("lame")==1) clear(e)

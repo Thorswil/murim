@@ -224,7 +224,7 @@ local function showKey(key)
 	stroke(k, INK, 3)
 end
 
-local techList = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.new(0, 250, 0, 220), BackgroundTransparency = 1 }, gui)
+local techList = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 204), Size = UDim2.new(0, 250, 0, 220), BackgroundTransparency = 1 }, gui)
 make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, techList)
 local cooldowns = {}
 
@@ -281,7 +281,6 @@ local function showHelp(on)
 	techList.Visible = on
 	help.Visible = on and not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
 	help.Text = keyed("[L] : légère   ·   [H] : lourde   ·   [P] : parade   ·   [Esquive] : esquive   ·   [Cible] : verrouiller   ·   [Leger] maintenu : pas léger   ·   [Mediter] : méditer   ·   [Epee] [Poing] [Lance] : arme\n[Perso] : mon personnage   ·   [Atelier] : techniques   ·   [Secte] : secte   ·   [QG] : QG   ·   Espace contre un mur : grimper   ·   [Aide] : cacher")
-	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not on) end) -- elle recouvrirait les techniques
 end
 ACTIONS.Aide = function() showHelp(not helpOn) end
 local function helpForTuto()
@@ -1000,6 +999,15 @@ do
 	require(folder:WaitForChild("OmbresEcran"))(screen)
 	require(folder:WaitForChild("LigneeEcran"))(screen)
 	require(folder:WaitForChild("EveilEcran")).Panels(screen)
+	screen.hud, screen.release = hud, release
+	function screen.hit(key, start) -- une touche de suite, comme si on l'avait pressée
+		if stunned() or not myRoot() then return false end
+		faceNearest()
+		showKey(key)
+		actionEvent:FireServer("key", key, start)
+		return true
+	end
+	require(folder:WaitForChild("ConfortEcran")).Panels(screen)
 	require(folder:WaitForChild("VoieEcran"))(screen)
 	require(folder:WaitForChild("QiEcran")).Panels(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")

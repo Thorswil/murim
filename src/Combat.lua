@@ -61,6 +61,7 @@ return function(ctx)
 		local each = dmg * mult
 		if math.floor(each * ticks + 0.5) <= 0 then return end
 		b.dotAt = now() + ticks * every
+		if ctx.ail then ctx.ail(b, effectType, ticks * every) end
 		local label = word or effectType
 		for i = 1, ticks do
 			task.delay(i * every, function()
@@ -68,7 +69,9 @@ return function(ctx)
 				local q = b.player and ctx.profiles[b.player]
 				if perTick <= 0 or not alive(b) or (q and (q.god or q.jail)) or b.hum.Health <= perTick + 1 or now() < b.invuln then return end
 				b.hum:TakeDamage(perTick)
-				ctx.pop(b, label .. "  " .. perTick, "tech")
+				-- Le nom du mal ne regarde que celui qui le subit ; les autres voient un coup
+				if b.player then ctx.fxEvent:FireClient(b.player, "pop", { Pos = b.root.Position + Vector3.new(0, 3, 0), Text = label .. "  " .. perTick, Style = "tech" })
+				else ctx.pop(b, tostring(perTick), "hit") end
 			end)
 		end
 	end

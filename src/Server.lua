@@ -105,7 +105,7 @@ function town.slow(b, seconds, element) -- element : "Gel" si c'est le froid qui
 	if seconds <= 0 then return end
 	local t = Workspace:GetServerTimeNow()
 	b.slowed = math.max(b.slowed or 0, t + seconds)
-	if b.player then return b.model:SetAttribute("Ralenti", b.slowed) end
+	if b.player then return town.confort.ail(b, element == "Gel" and "Gel" or "Ralenti", b.slowed - t) end -- en privé : son écran ralentit ses pas
 	b.pace = b.pace or b.hum.WalkSpeed
 	b.hum.WalkSpeed = b.pace * 0.5
 	task.delay(seconds + 0.05, function()
@@ -271,7 +271,8 @@ local function hostile(a, b)
 	if side ~= nil then return side end
 	if not a.player and not b.player then return false end
 	if a.player and b.player then
-		return inRing(a.root.Position) and inRing(b.root.Position) or law.outlaw(a, b)
+		if inRing(a.root.Position) and inRing(b.root.Position) then return true end -- le cercle du dojo est fait pour ça
+		return not town.band.mates(a.player, b.player) and law.outlaw(a, b)
 	end
 	if a.law then return b.player == a.law and law.jailed(profiles[b.player]) == false end -- un garde n'en veut qu'à son fuyard
 	return true
@@ -571,7 +572,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
+		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -950,7 +951,7 @@ local function pack(p, release)
 		Body = table.clone(p.body), Relic = p.relic, Elixir = p.elixir, Tuto = p.tuto, Birth = p.birth,
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Rested = p.rested, Town = p.town, Keys = p.keys, Slots = p.slots,
 		Arts = p.arts, Art = p.art, Cultivation = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read,
-		At = p.last, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt,
+		At = p.last, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Fog = town.confort.pack(p), Discret = p.discret,
 		Wanted = p.wanted, Jail = p.jail, Crimes = p.crimes, Grudge = table.clone(p.grudge),
 		Lock = not release and { Job = game.JobId, Time = os.time() } or nil,
 	}
@@ -974,7 +975,7 @@ local function save(player, p, release)
 end
 
 local function unpackData(player, p, data)
-	while not ombres.unpack or not quarters.unpack or not town.line or not town.eveil do task.wait() end
+	while not ombres.unpack or not quarters.unpack or not town.line or not town.eveil or not town.confort do task.wait() end
 	if Config.Weapons[data.Weapon] then p.weapon = data.Weapon end
 	if Config.Colors[data.Color] then p.color = data.Color end
 	p.seal = data.Seal == true
@@ -1003,7 +1004,7 @@ local function unpackData(player, p, data)
 		if not p.keys[id] then
 			local key = Config.KeyActions[id][2]
 			if used[key] then
-				for _, free in ipairs({ "N", "J", "X", "Z", "O", "L", "P", "B", "V", "Seven", "Eight", "Nine", "Zero", "Minus", "Equals", "Comma", "Period" }) do
+				for _, free in ipairs({ "N", "J", "X", "Z", "O", "L", "P", "B", "V", "Seven", "Eight", "Nine", "Zero", "Minus", "Equals", "Comma", "Period", "LeftBracket", "RightBracket", "Semicolon", "Quote", "BackSlash", "F6", "F7", "F8" }) do
 					local taken = used[free]
 					for _, other in ipairs(Config.KeyOrder) do taken = taken or not p.keys[other] and Config.KeyActions[other][2] == free end
 					if not taken then key = free break end
@@ -1036,6 +1037,7 @@ local function unpackData(player, p, data)
 	quarters.unpack(p, data)
 	town.line.unpack(player, p, data, int)
 	town.eveil.unpack(p, data, int)
+	town.confort.unpack(p, data)
 	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) if id == "Commun" then return c.Realm >= 2 end return voie.knows(p, id) end)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
@@ -1111,6 +1113,7 @@ local function loadProfile(player, p)
 		if p.jail then law.lock(p) end
 		town.eveil.back(player, p, p.ent) -- là où il était en partant
 	end
+	town.confort.show(player, p)
 	law.mark(player, p)
 	law.remember(player, p)
 	law.sync(player)
@@ -1178,7 +1181,7 @@ local function onPlayer(player)
 		body = { Level = 0, Xp = 0 }, relic = false, elixir = false, tuto = 1, tutoN = 0,
 		rep = 0, mission = nil, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
 		wanted = 0, crimes = 0, jail = nil, grudge = {},
-		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, spy = { Trust = 0, Breath = 0 }, arcanes = {}, arcaneAt = {},
+		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, spy = { Trust = 0, Breath = 0 }, arcanes = {}, arcaneAt = {}, discret = {}, fog = {},
 		loaded = false, canSave = false, dirty = false,
 	}
 	profiles[player] = profile
@@ -1200,6 +1203,7 @@ local saving = 0
 local function leave(player)
 	local p = profiles[player]
 	if not p then return end
+	if p.band then town.band.leave(player, p) end
 	profiles[player] = nil
 	buckets[player] = nil
 	p.gone = true
@@ -1247,6 +1251,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 	end
 	if not allow(player, "action", 12, 14) then return end
 	if e.forging or e.asleep then return end
+	if kind == "discret" then return town.confort.discret(player, p, arg) end
 	if kind == "voler" then return town.eveil.fly(player, p, e, arg) end
 	if e.air == "Epee" and (kind == "key" or kind == "climb" or kind == "leap" or kind == "weapon" or kind == "transmis" or kind == "interdit" or kind == "light") then return end -- debout sur son épée, on ne se bat pas
 	local t = now()
@@ -1616,6 +1621,9 @@ do
 	for k, f in pairs(require(script:WaitForChild("Fiefs"))(ctx)) do fiefs[k] = f end
 	town.eveil = require(script:WaitForChild("Eveil"))(ctx)
 	ctx.eveil = town.eveil
+	town.band = require(script:WaitForChild("Escouade"))(ctx)
+	town.confort = require(script:WaitForChild("Confort"))(ctx)
+	ctx.ail = town.confort.ail
 	ctx.portes, ctx.fiefs, ctx.ombres, ctx.brain, ctx.quarters = portes, fiefs, ombres, brain, quarters
 	for k, f in pairs(require(script:WaitForChild("Combat"))(ctx)) do brain[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Quartiers"))(ctx)) do quarters[k] = f end
@@ -1689,6 +1697,7 @@ while true do
 			end
 			voie.step(e.player, p, e, dt)
 			town.eveil.step(p, e, dt)
+			town.confort.step(e.player, p, e, dt)
 			town.glow(e, p)
 			if e.meditating then birth.step(e.player, "Mediter", dt) end
 			if e.meditating then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + 4 * (e.veil or 1) * dt) end

@@ -591,6 +591,8 @@ for _, m in ipairs({
 @@LIGNEEECRAN@@]==] },
 	{ "QiEcran", [==[
 @@QIECRAN@@]==] },
+	{ "ConfortEcran", [==[
+@@CONFORTECRAN@@]==] },
 	{ "EveilEcran", [==[
 @@EVEILECRAN@@]==] },
 	{ "Duel", [==[
@@ -630,6 +632,10 @@ for _, m in ipairs({
 @@PORTES@@]==] },
 	{ "Ombres", [==[
 @@OMBRES@@]==] },
+	{ "Escouade", [==[
+@@ESCOUADE@@]==] },
+	{ "Confort", [==[
+@@CONFORT@@]==] },
 	{ "Eveil", [==[
 @@EVEIL@@]==] },
 	{ "Lignee", [==[
@@ -650,5 +656,5 @@ client.Source = [==[
 @@CLIENT@@]==]
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v33b")
-print("Arène murim v33b installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v34")
+print("Arène murim v34 installée ! Appuie sur Play.")

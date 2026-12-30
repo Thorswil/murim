@@ -75,7 +75,7 @@ function Config.DomainFrame(d)
 end
 -- Un point d'un domaine, en coordonnées du monde
 function Config.DomainPoint(d, x, y, z) return (Config.DomainFrame(d) * CFrame.new(x, y, z)).Position end
-for _, s in ipairs(Config.Spots) do table.insert(Config.Places, { Name = s.Name, Sub = s.Sub, X = Config.Plains.X + s.X, Z = s.Z, R = s.R, Spot = true }) end
+for _, s in ipairs(Config.Spots) do table.insert(Config.Places, { Name = s.Name, Sub = s.Sub, X = Config.Plains.X + s.X, Z = s.Z, R = s.R, Spot = true, Kind = s.Kind }) end
 for _, d in ipairs(Config.Domains) do
 	table.insert(Config.Places, { Name = d.Name, Sub = d.Mount .. "  ·  " .. d.Sub, X = Config.Plains.X + d.X, Z = d.Z, R = d.R, Domain = d.Id, Hidden = d.Hidden })
 end

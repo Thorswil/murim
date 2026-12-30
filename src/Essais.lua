@@ -110,6 +110,8 @@ return function(S)
 		quarters.unpack(p, {})
 		p.brew = nil
 		town.eveil.unpack(p, {}, function() end)
+		town.confort.unpack(p, { Fog = "" })
+		town.confort.show(player, p)
 		town.eveil.land(e)
 		p.birth, p.tuto, p.tutoN = nil, 1, 0
 		p.rep, p.mission, p.seen, p.forge, p.rested = 0, nil, table.create(#Config.Relays, false), 0, 0
