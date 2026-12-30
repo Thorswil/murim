@@ -36,43 +36,6 @@
 		s.Parent = target
 	end
 
-	-- Wudang : trois terrasses taillées dans le sommet, la cour du Taiji, le palais d'or
-	function build.Wudang(k, d)
-		local INK, SNOW, GOLD = rgb(34, 40, 46), rgb(232, 234, 230), rgb(214, 170, 70)
-		for _, q in ipairs({ { 0, 420, 250, 190 }, { -290, 250, 170, 110 }, { 290, 240, 190, 110 } }) do k.mount(q[1], q[2], q[3], q[4], M.Rock, M.Snow) end
-		for i, q in ipairs({ { -262, 40, 60, 24 }, { 262, -30, 84, 26 }, { -258, -120, 44, 20 }, { 258, 130, 110, 24 } }) do k.spike(q[1], q[2], q[3], q[4]) k.tree("Pin", q[1], q[3] - 0.5, q[2], 1.6) end
-		ground(k, 400, 250, -110, rgb(168, 170, 168))
-		k.gate(0, 0, -226, 0, 24, 24, "Wudang", 2)
-		fence(k, 198, -226, 41, 13, 40, nil, 150)
-		-- Le Taiji géant de la cour
-		duel(k, d, SNOW, INK)
-		local a = d.Arena
-		for i = 0, 12 do local t = math.pi * i / 12 k.disc(0.5, 4 + 9.5 * math.sin(t), a.X + (t / math.pi - 0.5) * 34, a.Y - 0.24, a.Z - 6 * math.sin(t * 2) , INK, M.Marble) end
-		k.disc(0.5, 3, a.X - 12, a.Y - 0.2, a.Z - 2, SNOW, M.Marble) k.disc(0.5, 3, a.X + 13, a.Y - 0.2, a.Z + 5, INK, M.Marble)
-		for _, s in ipairs({ -1, 1 }) do
-			k.hall(s * 138, 0.6, -120, s * 90, 84, 32, { H = 13, Floors = 2, Sign = s < 0 and "Salle des mains souples" or "Salle des épées" })
-			k.pagoda(s * 160, 0.6, -196, 16, 5)
-			for i = 0, 3 do k.tree("Pin", s * (52 + i % 2 * 14), 0.6, -190 + i * 34, 1.5) k.lantern(s * 22, 0.6, -196 + i * 26) end
-			-- Grues de bronze
-			local c = k.At(s * 34, 0.6, -34)
-			k.put(5, 3, 5, c * CF(0, 1.5, 0), INK, M.Slate) k.col(7, 0.24, s * 34, 3.6, -34, GOLD, M.Metal) k.egg(3, 3, 6, c * CF(0, 11, 0), GOLD, M.Metal) k.put(0.7, 6, 0.7, c * CF(0, 14, -2.6) * rad(20, 0, 0), GOLD, M.Metal) k.egg(1.3, 1.3, 2.6, c * CF(0, 17, -4), GOLD, M.Metal)
-		end
-		k.stairs(0, 0.6, -8, 44, 32, 0.6, 1.5)
-		k.terrace(-150, 150, 40, 210, 0.6, 19.8, rgb(120, 122, 120))
-		for _, s in ipairs({ -1, 1 }) do
-			k.rail(s * 24, 42, s * 148, 42, 19.8)
-			k.hall(s * 104, 19.8, 92, s * 90, 60, 28, { H = 12, Sign = s < 0 and "Encens" or "Herbes" })
-			k.brazier(s * 20, 19.8, 60, nil, 1.4)
-			for i = 0, 2 do k.tree("Pin", s * 60, 19.8, 60 + i * 40, 1.3) end
-		end
-		k.stairs(0, 19.8, 92, 40, 20, 0.6, 1.4)
-		k.terrace(-70, 70, 120, 206, 19.8, 31.8, rgb(108, 110, 110))
-		k.hall(0, 31.8, 164, 0, 84, 40, { H = 17, Floors = 3, Base = 3, Top = true, Sign = "Palais d'or", Inside = function(cf)
-			statue(k, cf * CF(0, 0, 11), 1.1, GOLD, GOLD, { Mat = M.Metal })
-			for i = 0, 2 do k.put(16 - i * 4, 1, 10 - i * 2, cf * CF(0, i - 0.4, 11), INK, M.Marble) end
-		end })
-	end
-
 	-- Kunlun : citadelle blanche sous la neige, lame géante prise dans la glace
 	function build.Kunlun(k, d)
 		local ICE, BLUE = rgb(176, 214, 238), rgb(74, 112, 158)

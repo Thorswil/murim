@@ -1,12 +1,19 @@
 # Pose les habitants des domaines sur de vrais sols et calcule leurs tournées : python3 lieux.py [Id…] -> src/Lieux.lua
-import sys,re,math,heapq,random,numpy as np
+import os,sys,re,math,heapq,random,numpy as np
 from multiprocessing import Pool
 from dom import D
-C=2.0
+C=float(os.environ.get('CASE',2)) # CASE=1 : contrôle fin du trajet à pied, sans rien écrire
 front={m[0]:(float(m[1]),float(m[2])) for m in re.findall(r'Id = "(\w+)".*?R = (\d+), Front = (\d+)',open('src/Terre.lua').read())}
 arena={m[0]:tuple(map(float,m[1:])) for m in re.findall(r'Id = "(\w+)".*?Arena = v\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)',open('src/Terre.lua').read())}
-MASTER=dict(Shaolin=(0,70,214),MontHua=(0,112,290),Peng=(0,25.2,133),Namgung=(0,15.8,128),Tang=(0,7.2,53),Murong=(0,7.2,103),Zhuge=(0,6.2,41),Culte=(0,34.2,154),Wudang=(0,35,158),Kunlun=(0,21.8,152),Emei=(0,19.4,142),Kongtong=(0,15.2,140),Qingcheng=(0,3.8,80),Zhongnan=(0,18.2,140),Mendiants=(0,2.8,98),ForetVerte=(0,9.6,92),CoursDeau=(0,5.3,70),HallMort=(0,8.8,82),Sang=(0,17,128),Glace=(0,24.2,118),Bete=(0,11.2,134),Soleil=(0,45.8,118),Potala=(0,44.2,106))
-DRILL=dict(Shaolin=(44,21.6,-137),MontHua=(72,54,-62),Peng=(74,.6,-166),Namgung=(76,.6,-36),Tang=(-34,.6,-14),Murong=(-40,3.1,40),Zhuge=(-30,3.1,0),Culte=(0,1,-56))
+MASTER=dict(Shaolin=(0,95,270),MontHua=(0,112,290),Peng=(0,25.2,133),Namgung=(0,15.8,128),Tang=(0,7.2,53),Murong=(0,7.2,103),Zhuge=(0,6.2,41),Culte=(0,34.2,154),Wudang=(0,118,286),Kunlun=(0,21.8,152),Emei=(0,19.4,142),Kongtong=(0,15.2,140),Qingcheng=(0,3.8,80),Zhongnan=(0,18.2,140),Mendiants=(0,2.8,98),ForetVerte=(0,9.6,92),CoursDeau=(0,5.3,70),HallMort=(0,8.8,82),Sang=(0,17,128),Glace=(0,24.2,118),Bete=(0,11.2,134),Soleil=(0,45.8,118),Potala=(0,44.2,106))
+DRILL=dict(Wudang=(80,54,-50),Shaolin=(-88,36,-70),MontHua=(72,54,-62),Peng=(74,.6,-166),Namgung=(76,.6,-36),Tang=(-34,.6,-14),Murong=(-40,3.1,40),Zhuge=(-30,3.1,0),Culte=(0,1,-56))
+# Bibliothèque (trois étages), alchimie, forge, grotte : lus dans Config.Quarters ; puis les ponts et les salles
+VISIT={}
+for m in re.findall(r'(\w+) = \{ Y = ([\d.]+), Library = \{ (\S+), (\S+) \}, Alchimie = \{ (\S+), (\S+) \}, Forge = \{ (\S+), (\S+) \}, Cave = \{ (\S+), (\S+) \}',open('src/Sectes.lua').read()):
+    y,lx,lz,ax,az,fx,fz,cx,cz=map(float,m[1:]);VISIT[m[0]]=dict(livre1=(lx+4,y+2.2,lz),alchimie=(ax-6,y+2.2,az),forge=(fx-6,y+2.2,fz),grotte=(cx+14,y+.3,cz+10))
+VISIT['MontHua'].update(dortoir=(-100,67,30),repas=(100,67,30),pavillon=(-236,71,-22),pagode=(222,84.6,-24))
+VISIT['Shaolin'].update(dortoir=(-112,49,25),repas=(112,49,25),bronze=(108,59.8,113),silence=(-108,59.8,113),pagode=(218,74.6,68),ermitage=(-216,68.6,62))
+VISIT['Wudang'].update(dortoir=(-100,67,42),repas=(100,67,42),mains=(-100,77.8,130),epees=(100,77.8,130),pagode=(222,84.6,-20),epee=(230,104.6,-108),ermitage=(-218,66.6,-8),etang=(30,36,-132))
 def work(i):
     rnd=random.Random(i);cx,cz,Y=D[i];rad,fr=front[i];ay=arena[i]
     o=np.array([4000+cx,Y+.2,cz]);z=np.array([cx,0,cz]);z/=np.linalg.norm(z);x=np.cross([0,1,0],z);F=np.stack([x,[0,1,0],z],1) # colonnes
@@ -129,6 +136,33 @@ def work(i):
         w=(-math.sin(math.radians(seat[3])),-math.cos(math.radians(seat[3])));m=node(seat[0]+w[0]*9,seat[1]-1.5,seat[2]+w[1]*9,tol=2,reach=3);out['M']=seat
         climb='salle du haut '+('OK' if m else 'INACCESSIBLE')
     else:m=node(*MASTER[i],tol=6,reach=12);out['M']=pos(m) if m else None;climb='sans siège'
+    # Le vrai trajet d'un joueur, de la route au maître : un couloir de 4 pas de large (3 en contrôle fin), marches de 1,4 au plus en contrôle fin
+    def walk(goal,step=2.12 if C>1 else 1.4,K=2 if C>1 else 4):
+        blk=lambda a,b,y:[(c,d,r) for c in range(a,a+K) for d in range(b,b+K) for r,(v,_) in enumerate(lay[c*n+d]) if abs(v-y)<=step*max(1,(K-1)*.8)] if 0<=a<=n-K and 0<=b<=n-K else []
+        whole=lambda s:len({(q[0],q[1]) for q in blk(s[0],s[1],H(s))})==K*K
+        st=[s for s in seen if s[1]<=int((-fr-14+half)/C) and abs(gx[s[0]])<8 and whole(s)];done=set(st);far=None
+        while st:
+            nx=[]
+            for s in st:
+                if goal and abs(gx[s[0]]-gx[goal[0]])<=6 and abs(gx[s[1]]-gx[goal[1]])<=6 and abs(H(s)-H(goal))<1:return 'OK',None
+                y=H(s)
+                for da,db in((1,0),(-1,0),(0,1),(0,-1)):
+                    a,b=s[0]+da,s[1]+db
+                    if 0<=a<n and 0<=b<n:
+                        for r,(v,_) in enumerate(lay[a*n+b]):
+                            u=(a,b,r)
+                            if abs(v-y)<=step and u not in done and whole(u):done.add(u);nx.append(u)
+            st=nx
+        far=max(done,key=lambda s:(H(s),gx[s[1]]),default=None)
+        return 'COUPÉ',far and [round(float(v),1) for v in pos(far)]
+    climb+=', à pied '+' '.join(str(q) for q in walk(m) if q)
+    # Contrôle fin : chaque lieu utile des grandes sectes se rejoint à pied
+    if C<2:
+        for name,p in VISIT.get(i,{}).items():
+            g=node(*p,tol=3,reach=8);r=walk(g) if g else ('ABSENT',None)
+            if r[0]!='OK':climb+=f', {name} {r}'
+        if i in VISIT:climb+=f', {len(VISIT[i])} lieux vus'
+        return i,None,i+': '+climb
     if m:take(m,5)
     # Exercice : un carré plat, au plus près de l'endroit voulu
     h=DRILL.get(i,(ay[0]+60,ay[1],ay[2]+10));best=None
@@ -140,7 +174,7 @@ def work(i):
     if best:out['D']=take(best[1],14)
     out['S']=[]
     for s in pool:
-        if len(out['S'])>=(5 if i in('Shaolin','MontHua','Culte','Peng','Namgung') else 4):break
+        if len(out['S'])>=(5 if i in('Shaolin','MontHua','Wudang','Culte','Peng','Namgung') else 4):break
         if not inside(s) and H(s)>-.15 and free(s,9) and flat(s,4):out['S'].append(take(s,8))
     # Postes : dehors et dedans
     P=[]
@@ -194,7 +228,7 @@ def work(i):
         e=node(c[0],g[0][1]-1.3,c[1],tol=1.5,reach=6);st=node(h[0],h[1],h[2]-6,tol=3)
         path=e and st and astar(st,e)
         if path:out['B']=g[:18];out['R']=[pos(u) for u in path];out['C']=c;break
-    out['T']=[];rest=list(P);nt=10 if i in('Shaolin','MontHua','Culte','Namgung') else 9
+    out['T']=[];rest=list(P);nt=10 if i in('Shaolin','MontHua','Wudang','Culte','Namgung') else 9
     for t in range(nt):
         if len(rest)<4:break
         s0=rest.pop(rnd.randrange(len(rest)));grp=[s0]
@@ -215,6 +249,7 @@ def num(v):return ('%.1f'%v).rstrip('0').rstrip('.') if abs(v)>.04 else '0'
 if __name__=='__main__':
     ids=sys.argv[1:] or list(D)
     with Pool(8) as p:res=p.map(work,ids,1)
+    if C<2:print('\n'.join(r[2] for r in res));sys.exit()
     L=["-- Calculé par lieux.py à partir des bâtiments : où l'on se tient et par où l'on passe dans chaque domaine.","-- M : maître ; D : exercice ; S : duels ; E : anciens ; T : tournées, suite de points x,y,z ; « i » ou « o » et un angle marquent un arrêt, dedans ou dehors","return {"]
     J=lambda p:','.join(num(q) for q in p)
     for i,o,info in res:

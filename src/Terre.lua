@@ -4,7 +4,7 @@
 do
 	local c, v = Color3.fromRGB, Vector3.new
 	Config.Domains = {
-		{ Id = "Shaolin", Name = "Monastère Shaolin", Mount = "Mont Song", Sub = "Mille arts sous le ciel, tous nés ici", X = 900, Z = 270, Y = 16, R = 350, Front = 345, Glyph = "少", Arena = v(0, 43.2, 6), Color = c(226, 150, 60), Kind = "Secte" },
+		{ Id = "Shaolin", Name = "Monastère Shaolin", Mount = "Mont Song", Sub = "Mille arts sous le ciel, tous nés ici", X = 900, Z = 270, Y = 16, R = 350, Front = 345, Glyph = "少", Arena = v(0, 36, -84), Color = c(226, 150, 60), Kind = "Secte" },
 		{ Id = "MontHua", Name = "Secte du Mont Hua", Mount = "Mont Hua", Sub = "Là où l'épée fleurit", X = -920, Z = -70, Y = 32, R = 320, Front = 285, Glyph = "華", Arena = v(0, 54, -66), Color = c(240, 140, 175), Kind = "Secte" },
 		{ Id = "Peng", Name = "Clan Peng", Mount = "Hebei", Sub = "Le sabre lourd du nord", X = 620, Z = -1100, Y = 12, R = 270, Front = 235, Glyph = "彭", Arena = v(0, 0.6, -62), Color = c(180, 60, 45), Kind = "Clan" },
 		{ Id = "Namgung", Name = "Clan Namgung", Mount = "Anhui", Sub = "Les empereurs de l'épée", X = 1500, Z = 1150, Y = 16, R = 290, Front = 250, Glyph = "南", Arena = v(0, 2, -26), Color = c(60, 110, 190), Kind = "Clan" },
@@ -12,7 +12,7 @@ do
 		{ Id = "Murong", Name = "Clan Moyong", Mount = "Liaoning", Sub = "Chaque coup y est rendu", X = 1750, Z = -1650, Y = 8, R = 290, Front = 250, Glyph = "慕", Arena = v(0, 3, -70), Color = c(70, 160, 170), Kind = "Clan" },
 		{ Id = "Zhuge", Name = "Clan Zhuge", Mount = "Hubei", Sub = "Huit portes, une seule est la bonne", X = 180, Z = 1350, Y = 8, R = 290, Front = 255, Glyph = "諸", Arena = v(0, 3, -84), Color = c(130, 90, 170), Kind = "Clan" },
 		{ Id = "Culte", Name = "Culte du Démon céleste", Mount = "Les Cent Mille Monts", Sub = "Fais demi-tour tant que tu peux", X = -500, Z = 3080, Y = 60, R = 350, Front = 320, Glyph = "魔", Arena = v(0, 1, -104), Color = c(190, 30, 40), Kind = "Culte", Hidden = true },
-		{ Id = "Wudang", Name = "Secte de Wudang", Mount = "Monts Wudang", Sub = "Le mou vainc le dur", X = -480, Z = 1220, Y = 88, R = 270, Front = 235, Glyph = "武", Arena = v(0, 0.6, -92), Color = c(60, 120, 130), Kind = "Secte" },
+		{ Id = "Wudang", Name = "Secte de Wudang", Mount = "Monts Wudang", Sub = "Le mou vainc le dur", X = -480, Z = 1220, Y = 88, R = 320, Front = 285, Glyph = "武", Arena = v(0, 54, -62), Color = c(60, 120, 130), Kind = "Secte" },
 		{ Id = "Kunlun", Name = "Secte de Kunlun", Mount = "Monts Kunlun", Sub = "Le toit du monde a des épées", X = -2650, Z = -650, Y = 152, R = 270, Front = 235, Glyph = "崑", Arena = v(0, 0.6, -92), Color = c(150, 200, 230), Kind = "Secte" },
 		{ Id = "Emei", Name = "Secte d'Emei", Mount = "Mont Emei", Sub = "Une aiguille suffit", X = -2050, Z = 1780, Y = 108, R = 260, Front = 230, Glyph = "峨", Arena = v(0, 0.6, -92), Color = c(230, 170, 190), Kind = "Secte" },
 		{ Id = "Kongtong", Name = "Secte de Kongtong", Mount = "Mont Kongtong", Sub = "Sept blessures, un seul poing", X = -1680, Z = -330, Y = 64, R = 250, Front = 220, Glyph = "崆", Arena = v(0, 0.6, -80), Color = c(170, 90, 60), Kind = "Secte" },

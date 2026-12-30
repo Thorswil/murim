@@ -432,11 +432,13 @@ do
 				local hole, arrive
 				if climb then
 					local rise = level + 0.4 - under
-					local z = nd / 2 - 3.8
+					local wide = nd >= 26 and 6 or 5 -- large partout où la salle le permet
+					local z = nd / 2 - 1.3 - wide / 2
 					local top = math.max(-(fw / 2 - 4) + rise, 16.5 - nw / 2) -- là où l'on arrive, compté depuis le côté de départ
+					if wide > 5 then top = math.max(top, math.min(top + 2, nw / 2 - 6)) end -- de la place au pied de l'escalier, si le palier d'en haut en garde assez
 					local open = level + 0.4 - (f == 2 and lid or fy - 1.4) + 7.2
-					k.flight(cf, sens * (top - rise), sens * top, z, under, level + 0.4, 5)
-					hole = sens > 0 and { top - open, top, z - 2.7, z + 2.7 } or { -top, -top + open, z - 2.7, z + 2.7 }
+					k.flight(cf, sens * (top - rise), sens * top, z, under, level + 0.4, wide)
+					hole = sens > 0 and { top - open, top, z - wide / 2 - 0.2, z + wide / 2 + 0.2 } or { -top, -top + open, z - wide / 2 - 0.2, z + wide / 2 + 0.2 }
 					arrive = sens
 					if f == 2 then first = hole end
 				end

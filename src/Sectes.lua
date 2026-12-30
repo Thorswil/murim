@@ -62,15 +62,35 @@ do
 			{ Name = "Regard sous la neige", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
 			{ Name = "Vingt-quatre saisons", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
 		},
+		Shaolin = {
+			{ Name = "Les dix-huit mains", Rank = 1, Gain = "Maitrise", Text = "tes techniques progressent 10 % plus vite" },
+			{ Name = "Neuf ans face au mur", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
+			{ Name = "Sutra des tendons et de la moelle", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
+		},
+		Wudang = {
+			{ Name = "Pousser les nuages", Rank = 1, Gain = "Maitrise", Text = "tes techniques progressent 10 % plus vite" },
+			{ Name = "Écouter la force", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
+			{ Name = "Le retour au sans-forme", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
+		},
 	}
 	Config.GrimoireQi, Config.GrimoireGain, Config.GrimoireSense = 15, 1.1, 0.5
 	-- Alchimie : la pilule coûte moins cher qu'en ville, mais il faut tenir le feu. Beats : secondes ; Window : tolérance
 	Config.Brew = { Price = 0.6, Beats = { 1.6, 2.9, 4.0, 5.3 }, Window = 0.3 }
 	local home = {}
 	for _, d in ipairs(Config.Domains) do home[d.Id] = d end
-	-- Turn : le bâtiment regarde l'allée. Mêmes chiffres que dans Hua.lua.
-	local function place(id, x, y, z, turn) return Config.DomainFrame(home[id]) * CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(turn or 0), 0) end
-	Config.Workshops = { { Id = "MontHua", Kind = "Forge", CF = place("MontHua", 104, 88.6, 234, 90) }, { Id = "MontHua", Kind = "Alchimie", CF = place("MontHua", 104, 88.6, 187, 90) } }
+	-- Quartiers utiles des grandes sectes, dans le repère du domaine : Y : leur terrasse ; puis x et z du bâtiment. Ailes.lua les bâtit au même endroit.
+	Config.Quarters = {
+		MontHua = { Y = 86.4, Library = { -100, 206 }, Alchimie = { 104, 187 }, Forge = { 104, 234 }, Cave = { -54, 282 } },
+		Shaolin = { Y = 68.4, Library = { -106, 195 }, Alchimie = { 110, 175 }, Forge = { 110, 222 }, Cave = { -54, 270 } },
+		Wudang = { Y = 86.4, Library = { -100, 211 }, Alchimie = { 104, 191 }, Forge = { 104, 238 }, Cave = { -54, 286 } },
+	}
 	-- Grottes de réclusion : le Qi y est plus dense que partout ailleurs. Calm : la percée y est plus facile
-	Config.Caves = { { Id = "MontHua", Name = "Grotte de réclusion", At = Config.DomainPoint(home.MontHua, -51, 90, 281), R = 30, Qi = 2.6, Calm = 1.25 } }
+	Config.Workshops, Config.Caves = {}, {}
+	for _, id in ipairs({ "MontHua", "Shaolin", "Wudang" }) do
+		local q, d = Config.Quarters[id], home[id]
+		for _, kind in ipairs({ "Forge", "Alchimie" }) do
+			table.insert(Config.Workshops, { Id = id, Kind = kind, CF = Config.DomainFrame(d) * CFrame.new(q[kind][1], q.Y + 2.2, q[kind][2]) * CFrame.Angles(0, math.pi / 2, 0) })
+		end
+		table.insert(Config.Caves, { Id = id, Name = "Grotte de réclusion", At = Config.DomainPoint(d, q.Cave[1] + 3, q.Y + 3.6, q.Cave[2] - 1), R = 30, Qi = 2.6, Calm = 1.25 })
+	end
 end

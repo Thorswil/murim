@@ -12,12 +12,12 @@ Le jeu tient dans `src/`. `build.py` part de `src/Installer.lua` et remplace cha
 | Serveur | `Server`, `Trades` (métiers), `Sects` (défis), `Law` (loi et gardes), `Voie` (cultivation), `Fiefs` (factions et villages), `Portes` (laissez-passer), `Ombres` (espionnage), `Combat` (techniques des PNJ), `Quartiers` (manuels, alchimie, forge de secte) |
 | Écran du joueur | `Client`, `World` (carte et sons), `Town`, `Sheet` (personnage), `Smithy` (forge), `VoieEcran`, `Birth` (naissance) |
 | Partagé serveur et écran | `Cultivation`, `Factions`, `Style` (animations), `People`, `Folk` (habitants) |
-| Décor | `Build`, `Kit`, `City`, `Shops`, `Domains`, `Domaines2`, `Siege`, `Wilds`, `Terrain` |
+| Décor | `Build`, `Kit`, `City`, `Shops`, `Domains`, `Domaines2`, `Ailes` (éléments communs des grandes sectes), `Hua`, `Shaolin`, `Wudang`, `Siege`, `Wilds`, `Terrain` |
 
 À la racine :
 
 - `build.py` assemble le jeu et `comp.py` vérifie que tout compile.
-- `t.sh` lance `test.py`, `test_rancune.py`, `test_v21.py`, `test_ecran.py`, `test_portes.py`, `test_ombres.py`, `test_combat.py`, `test_qi.py` et `test_corps.py`. Le Qi des maisons est dans `QiAttr.lua`, ses effets dans `QiEcran.lua`, les constitutions spéciales dans `Corps.lua`, le Mont Hua dans `Hua.lua`. `terr_test.py`, `folk.py` et `inwall.py` vérifient le terrain et les habitants.
+- `t.sh` lance `test.py`, `test_rancune.py`, `test_v21.py`, `test_ecran.py`, `test_portes.py`, `test_ombres.py`, `test_combat.py`, `test_qi.py` et `test_corps.py`. Le Qi des maisons est dans `QiAttr.lua`, ses effets dans `QiEcran.lua`, les constitutions spéciales dans `Corps.lua`. `terr_test.py`, `folk.py` et `inwall.py` vérifient le terrain et les habitants.
 - `cycle.sh` et `geo.py` recalculent la géométrie, puis `lieux.py` replace les habitants.
 - Les autres scripts Python dessinent des aperçus.
 

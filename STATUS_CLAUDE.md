@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v26, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v27, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -12,12 +12,13 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - c9fbb3f : résistances (`brain.getResist`, `brain.dot`), pilule de purge, dégâts d'aura et d'épée de Qi, serveur du masque d'aura et de l'intention meurtrière
 - v25 : 11 constitutions spéciales (`Corps.lua`, `Config.Constitutions`, `Config.BodyFx`, sauvées dans `town.Constitution`) : mythiques 2 %, légendaires 6 %, épiques 15 % par palier ; touches J (masque d'aura) et I (intention) ; l'attribut public `Vitesse` n'existe plus (`state.Speed`, privé)
 - v26 : le Qi et son maximum partent en privé (`town.qi`, événement `qi`) ; sous un masque, la vie publique prend l'échelle du royaume montré (`e.veil`, `C.HpShown`). Tout nouveau soin ou dégât en points sur un joueur doit être multiplié par `e.veil or 1`
+- v27 : Shaolin (3 933 pièces) et Wudang (3 639) refaits sur le modèle du Mont Hua, chacun avec bibliothèque, alchimie, forge, grotte et 3 manuels ; éléments communs dans `Ailes.lua`, emplacements dans `Config.Quarters` ; escaliers intérieurs de 6 studs dans les grandes salles. `CASE=1 python3 lieux.py <Id>` contrôle finement les trajets à pied (couloir de 4 studs) sans rien écrire
 
 ## Restant / bugs connus
-- Non testé dans Studio : v18 à v26 (surtout fluidité, StreamingEnabled à cocher à la main)
+- Non testé dans Studio : v18 à v27 (surtout fluidité, StreamingEnabled à cocher à la main)
 - Contrôle d'épée des chefs absent
 - Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
 - Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma ; repaire de la Secte Hao
-- À vérifier : chemin à pied jusqu'aux chefs de Wudang et de la Forêt Verte (aucune route trouvée en simulation)
 - Invitations dans la secte : pas faites
-- Autres sectes à refaire comme le Mont Hua (étape 2 : Shaolin, Wudang, Namgung, Tang, Culte)
+- Autres sectes à refaire comme le Mont Hua (étape 2, reste : Namgung, Tang, Culte, puis les autres)
+- Culte et Zhuge : un escalier intérieur passe à 3 studs de large mais pas à 4 (à reprendre avec leur refonte)

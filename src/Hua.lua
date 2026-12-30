@@ -7,14 +7,10 @@
 		for _, q in ipairs({ { 0, 505, 430, 190 }, { -225, 340, 310, 125 }, { 230, 345, 330, 130 }, { -300, 120, 210, 90 }, { 305, 110, 220, 92 } }) do k.mount(q[1], q[2], q[3], q[4], M.Limestone, M.Snow) end
 		for _, s in ipairs({ -1, 1 }) do for i = 0, 3 do k.mount(s * (i == 0 and 146 or 168), -66 + i * 82, i == 0 and 40 or 74 + i * 16, i == 0 and 34 or 44, M.Limestone) end end
 		for i = 0, 9 do k.spike((i % 2 == 0 and 1 or -1) * rng:NextNumber(205, 290), -230 + i * 26, rng:NextNumber(60, 170), rng:NextNumber(12, 22)) end
-		-- Bord d'une terrasse, ouvert au milieu pour l'escalier ; puis ses deux côtés
-		local function edge(half, gap, z, y) for _, s in ipairs({ -1, 1 }) do k.rail(s * gap, z, s * half, z, y) end end
-		local function sides(half, z0, z1, y) for _, s in ipairs({ -1, 1 }) do k.rail(s * half, z0, s * half, z1, y) end end
+		local function edge(...) wing.edge(k, ...) end
+		local function sides(...) wing.sides(k, ...) end
+		local function incense(...) wing.incense(k, ...) end
 		local function plum(x, y, z, size) k.tree("Prunier", x, y, z, size or 1.5) end
-		local function incense(x, y, z)
-			k.col(2.6, 1.7, x, y, z, rgb(92, 78, 52), M.Metal) k.col(0.5, 2.1, x, y + 2.6, z, rgb(150, 122, 62), M.Metal)
-			k.put(0.6, 0.6, 0.6, k.At(x, y + 3.2, z), rgb(255, 150, 90), M.Neon, Q):AddTag("Encens")
-		end
 
 		-- 1. Le grand portail : quatre piliers, deux toits l'un sur l'autre, le nom de la secte
 		for _, s in ipairs({ -1, 1 }) do
@@ -100,64 +96,11 @@
 		k.terrace(-138, 138, 160, 258, 0, 86.4, ROCK, M.Rock)
 		k.stairs(0, 75.6, 134.8, 28, 18, 0.6, 1.4)
 		edge(137, 17, 161, 86.4) sides(137, 162, 250, 86.4)
-		-- Un lutrin à chaque étage : le manuel qu'il porte dépend du rang
-		local books = Config.Grimoires.MontHua
-		k.hall(-100, 86.4, 206, -90, 66, 34, { H = 14, Floors = 3, Rooms = { "Etude", "Etude" }, Sign = "Bibliothèque", Each = function(floor, cf, _, depth)
-			local at = cf * CF(0, 0, -depth * 0.12)
-			local desk = Build.model(arena, "Manuel" .. floor .. d.Id, true)
-			part(V3(3.4, 2.6, 1.8), at * CF(0, 1.3, 0), DARK, M.Wood, nil, desk)
-			part(V3(3, 0.35, 2), at * CF(0, 2.9, 0) * CFrame.Angles(-0.4, 0, 0), floor == 3 and C.Gold or floor == 2 and rgb(190, 196, 206) or rgb(150, 110, 70), floor == 1 and M.Wood or M.Metal, { Name = "Table" }, desk)
-			part(V3(2.4, 0.2, 1.5), at * CF(0, 3.16, 0) * CFrame.Angles(-0.4, 0, 0), rgb(244, 236, 214), M.Fabric, nil, desk)
-			Build.prompt(desk:FindFirstChild("Table") or desk, "Étudier", books[floor].Name, 1.5, 9)
-		end })
-		k.hall(104, 86.4, 187, 90, 38, 26, { H = 12, Sign = "Alchimie", Inside = function(cf, w, dd, h)
-			k.furnish("Remedes", cf, w, dd, h)
-			-- Le grand chaudron tripode, au milieu
-			for i = 0, 2 do k.put(0.7, 2.4, 0.7, cf * CFrame.Angles(0, i * 2.09, 0) * CF(0, 1.2, 1.7), rgb(70, 62, 52), M.Metal) end
-			k.egg(6, 5, 6, cf * CF(0, 3.8, 0), rgb(112, 92, 56), M.Metal)
-			k.put(4.6, 0.3, 4.6, cf * CF(0, 6.1, 0), rgb(120, 200, 150), M.Neon, Q):AddTag("Encens")
-			k.put(3, 0.5, 3, cf * CF(0, 0.3, 0), rgb(255, 120, 50), M.Neon, Q)
-			local desk = Build.model(arena, "Alchimie" .. d.Id, true)
-			part(V3(1, 1, 1), cf * CF(0, 3, -3.4), DARK, M.Wood, { Name = "Table", Transparency = 1, CanCollide = false, CanQuery = false }, desk)
-			Build.prompt(desk:FindFirstChild("Table") or desk, "Préparer une pilule", "Chaudron", 0, 11)
-		end })
-		k.hall(104, 86.4, 234, 90, 30, 24, { H = 12, Sign = "Forge", Inside = function(cf)
-			local IRON, WARM = rgb(78, 78, 90), rgb(255, 120, 40)
-			k.put(9, 3.6, 4, cf * CF(0, 1.8, 9.4), rgb(96, 82, 78), M.Brick) k.put(9.4, 6, 3.4, cf * CF(0, 8.6, 9.8), rgb(96, 82, 78), M.Brick)
-			k.glow(k.put(6, 0.8, 2.4, cf * CF(0, 3.9, 8.6), WARM, M.Neon, Q), rgb(255, 150, 80), 14, 0.6)
-			for _, x in ipairs({ 7.4, -7.4 }) do -- mêmes places que Config.Anvils : brasero, enclume, seau de trempe
-				k.put(1.8, 1.7, 1.8, cf * CF(x, 0.9, -3), DARK, M.Wood) k.put(2.8, 0.6, 1.1, cf * CF(x, 2.3, -3), IRON, M.Metal) k.put(0.9, 0.3, 0.6, cf * CF(x + 1.8, 2.4, -3), IRON, M.Metal)
-				k.put(1.6, 1.6, 1.6, cf * CF(x - 2.7, 0.8, -3.6), WOOD, M.WoodPlanks) k.put(1.3, 0.1, 1.3, cf * CF(x - 2.7, 1.62, -3.6), rgb(70, 120, 150), M.Glass, Q)
-				k.put(1.5, 1.5, 1.5, cf * CF(x + 3, 0.75, -5.4), rgb(84, 74, 74), M.Slate) k.put(1, 0.3, 1, cf * CF(x + 3, 1.62, -5.4), WARM, M.Neon, Q)
-				k.rack(cf * CF(x + (x > 0 and 2 or -2), 0, 10.4))
-			end
-			local desk = Build.model(arena, "Forge" .. d.Id, true)
-			part(V3(1, 1, 1), cf * CF(0, 3, 6.4), DARK, M.Wood, { Name = "Table", Transparency = 1, CanCollide = false, CanQuery = false }, desk)
-			Build.prompt(desk:FindFirstChild("Table") or desk, "Forger", "Forge de la secte", 0, 11)
-		end })
+		wing.library(k, d, "Bibliothèque") wing.alchemy(k, d, "Alchimie") wing.forge(k, d, "Forge")
 		for _, s in ipairs({ -1, 1 }) do plum(s * 34, 86.4, 176, 1.7) k.lantern(s * 26, 86.4, 200) incense(s * 28, 86.4, 214) end
 
-		-- 7. La grotte de réclusion, creusée dans la falaise qui porte le palais
-		k.box(68, 86.3, 64, -54, 0, 282, ROCK, M.Rock) -- son socle
-		k.box(6, 24, 64, -85, 86.4, 282, ROCK, M.Rock) k.box(68, 24, 9, -54, 86.4, 309.5, ROCK, M.Rock)
-		k.box(26, 24, 7, -75, 86.4, 253.5, ROCK, M.Rock) k.box(24, 24, 7, -32, 86.4, 253.5, ROCK, M.Rock) k.box(18, 9, 7, -53, 101.4, 253.5, ROCK, M.Rock)
-		k.box(68, 5, 64, -54, 105.3, 282, ROCK, M.Rock)
-		k.box(60, 0.2, 50, -51, 86.45, 281, rgb(110, 104, 104), M.Slate, 0, { Name = "Dedans" })
-		for _, s in ipairs({ -1, 1 }) do k.egg(8, 19, 7, k.At(-53 + s * 11, 93, 249.6) * rad(0, 0, s * 8), ROCK, M.Rock) end
-		k.egg(26, 6, 6, k.At(-53, 102.4, 249.4), ROCK, M.Rock, Q)
-		k.sign(9, 2.6, -53, 103.4, 246, "Réclusion", C.Gold)
-		for i = 0, 11 do -- roches des parois et stalactites
-			local a = i / 12 * math.pi * 2 + 0.26
-			local x, z = -51 + math.cos(a) * 28, 281 + math.sin(a) * 22
-			if z > 262 or math.abs(x + 53) > 13 then k.egg(9 + i % 3 * 2, 12 + i % 4 * 3, 8, k.At(x, 90, z), ROCK:Lerp(DARK, 0.2), M.Slate) end
-			k.egg(2.2, 6 + i % 4 * 2, 2.2, k.At(-51 + math.cos(a * 3) * 20, 104.5, 281 + math.sin(a * 2) * 17), ROCK:Lerp(DARK, 0.15), M.Slate, Q)
-		end
-		k.disc(1, 8.5, -51, 86.6, 284, rgb(150, 142, 140), M.Marble) k.disc(0.12, 7.6, -51, 87.56, 284, rgb(255, 214, 226), M.Neon) k.disc(0.2, 6.9, -51, 87.56, 284, rgb(196, 186, 184), M.Marble)
-		for i = 0, 7 do -- cristaux de Qi
-			local a = i / 8 * math.pi * 2 + 0.5
-			local gem = k.put(1.4, 5 + i % 3 * 2, 1.4, k.At(-51 + math.cos(a) * 19, 88.6, 283 + math.sin(a) * 16) * rad(i * 47 % 26 - 13, i * 40, i * 31 % 26 - 13), i % 2 == 0 and rgb(255, 170, 200) or rgb(236, 226, 255), M.Neon, Q)
-			if i % 4 == 0 then k.glow(gem, rgb(255, 190, 215), 34, 0.6) end
-		end
+		-- 7. La grotte de réclusion, sous le palais
+		wing.cave(k, d, 24, ROCK, { rgb(255, 170, 200), rgb(255, 214, 226) })
 
 		-- 8. Le palais du chef : quarante marches, un tapis rouge, et tout le domaine à ses pieds
 		k.terrace(-20, 88, 250, 314, 0, 110.4, ROCK, M.Rock)
@@ -178,30 +121,11 @@
 		end
 
 		-- Les pics voisins et leurs ponts suspendus
-		local function rope(a, b, w)
-			local n, last = math.floor((b - a).Magnitude / 7), nil
-			for i = 0, n do
-				local t = i / n
-				local p = a:Lerp(b, t) - V3(0, math.sin(t * math.pi) * 5, 0)
-				if last then
-					k.beam(last, p, w, 0.5, i % 2 == 0 and rgb(140, 98, 66) or rgb(122, 84, 56), M.WoodPlanks)
-					for _, s in ipairs({ -1, 1 }) do
-						local side = (b - a).Unit
-						local o = V3(-side.Z * s * w / 2, 3, side.X * s * w / 2)
-						k.beam(last + o, p + o, 0.3, 0.3, rgb(196, 170, 120), M.Fabric)
-						if i % 2 == 0 then k.box(0.4, 3.4, 0.4, p.X + o.X, p.Y - 0.2, p.Z + o.Z, DARK, M.Wood, 0, { CastShadow = false }) end
-					end
-				end
-				last = p
-			end
-		end
 		for i, q in ipairs({ { -236, -30, 70, 26 }, { 238, -10, 84, 28 }, { 232, -120, 102, 20 } }) do
 			local x, z, h, r = q[1], q[2], q[3], q[4]
-			k.spike(x, z, h - 4, r * 0.8)
-			k.disc(6, r, x, h - 5.4, z, ROCK, M.Rock) k.disc(0.4, r - 1, x, h + 0.3, z, rgb(120, 150, 92), M.Grass)
+			wing.peak(k, x, z, h, r, ROCK, "Prunier")
 			if i == 3 then k.pagoda(x, h + 0.6, z, 12, 3) else k.pavilion(x, h + 0.6, z, 14, i * 30) end
-			for n = 0, 1 do local a = n * 2.6 + 0.78 k.tree(n % 2 == 0 and "Prunier" or "Pin", x + math.cos(a) * (r - 5), h + 0.6, z + math.sin(a) * (r - 5), 1.2) end
 		end
-		rope(V3(-119, 54.2, -73), V3(-212, 70.6, -36), 6) rope(V3(119, 54.2, -73), V3(214, 84.6, -22), 6) rope(V3(238, 84.6, -36), V3(233, 102.6, -102), 6)
+		wing.rope(k, V3(-119, 54.2, -73), V3(-212, 70.6, -36), 6) wing.rope(k, V3(119, 54.2, -73), V3(214, 84.6, -22), 6) wing.rope(k, V3(238, 84.6, -36), V3(233, 102.6, -102), 6)
 	end
 

@@ -1128,9 +1128,9 @@ task.spawn(openAt, "Marche", "market")
 task.spawn(openAt, "Charpentier", "carp")
 for place, which in pairs({
 	LieuAuberge = "inn", LieuThe = "tea", LieuTailleur = "tailor", LieuArmurerie = "armoury", LieuApothicaire = "pharmacy", LieuBanque = "bank", LieuLibrairie = "library", LieuTrone = "throne", LieuClinique = "clinic", LieuForge = "forge", LieuRelais = "travel", LieuAlliance = "alliance", LieuSiege = "alliance", LieuGuilde = "market", LieuMenuisier = "carp", LieuGarde = "guard",
-	ForgeMontHua = "forge", AlchimieMontHua = "alchimie",
 	Relais1 = "travel", Relais3 = "travel", Relais4 = "travel",
 }) do task.spawn(openAt, place, which) end
+for _, w in ipairs(Config.Workshops) do task.spawn(openAt, w.Kind .. w.Id, w.Kind == "Forge" and "forge" or "alchimie") end
 -- Le temps restant des chantiers défile
 task.spawn(function()
 	while true do
