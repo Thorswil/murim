@@ -105,5 +105,33 @@ local function myRoot()
 end
 
 S.make, S.keyOf, S.keyName, S.keyed, S.round, S.stroke, S.label, S.button, S.gui = make, keyOf, keyName, keyed, round, stroke, label, button, gui
+-- Le monde arrive par morceaux (StreamingEnabled) : on n'attend jamais un de ses objets, on est prévenu quand il est là.
+-- f est appelée tout de suite si `name` est présent, puis à chaque morceau qui arrive dedans.
+local hooked = setmetatable({}, { __mode = "k" })
+local function whenHere(name, f)
+	local due = false
+	local function soon()
+		if due then return end
+		due = true
+		task.delay(0.3, function()
+			due = false
+			f()
+		end)
+	end
+	local function hook(o)
+		if o.Name ~= name then return end
+		local seen = hooked[o] or {}
+		hooked[o] = seen
+		if not seen[f] then
+			seen[f] = true
+			o.ChildAdded:Connect(soon)
+		end
+		soon()
+	end
+	S.arena.ChildAdded:Connect(hook)
+	local o = S.arena:FindFirstChild(name)
+	if o then hook(o) end
+end
+S.whenHere = whenHere
 S.myRoot, S.onTouch, S.onSize, S.edge, S.topbar = myRoot, onTouch, onSize, edge, topbar
 end

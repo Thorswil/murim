@@ -26,6 +26,10 @@ local function removeIfExists(parent, name)
 		old = parent:FindFirstChild(name)
 	end
 end
+-- Deux installations lancées coup sur coup posaient tout en double : seule la dernière va au bout
+local turn = game:GetService("HttpService"):GenerateGUID(false)
+ReplicatedStorage:SetAttribute("MurimInstallation", turn)
+print("Arène murim : installation en cours. Ne relance rien avant le message de fin.")
 -- Les anciennes montagnes gêneraient la nouvelle carte
 if Workspace:FindFirstChild("MurimArena") then Workspace.Terrain:Clear() end
 removeIfExists(Workspace, "MurimArena")
@@ -502,6 +506,14 @@ spawnPad.TopSurface = Enum.SurfaceType.Smooth
 spawnPad.Duration = 0
 spawnPad.Parent = arena
 
+if ReplicatedStorage:GetAttribute("MurimInstallation") ~= turn then
+	arena:Destroy()
+	error("Une installation plus récente a pris le relais : celle-ci s'arrête, rien n'est posé en double.")
+end
+-- Plus aucune attente d'ici à la fin : tout se pose d'un bloc, après un dernier ménage
+removeIfExists(Workspace, "MurimArena")
+removeIfExists(ServerScriptService, "MurimServeur")
+removeIfExists(StarterPlayer.StarterPlayerScripts, "MurimClient")
 arena.Parent = Workspace
 
 -- Lumière de fin de journée
@@ -712,6 +724,14 @@ for _, m in ipairs({
 	s.Name, s.Source, s.Parent = m[1], m[2], client
 end
 client.Parent = StarterPlayer.StarterPlayerScripts
+ReplicatedStorage:SetAttribute("MurimInstallation", nil)
+local function copies(parent, name)
+	local n = 0
+	for _, o in ipairs(parent:GetChildren()) do if o.Name == name then n += 1 end end
+	return n
+end
+local count = { copies(Workspace, "MurimArena"), copies(ServerScriptService, "MurimServeur"), copies(StarterPlayer.StarterPlayerScripts, "MurimClient") }
+if count[1] == 1 and count[2] == 1 and count[3] == 1 then print("Contrôle : 1 arène, 1 serveur, 1 écran.") else warn("Contrôle : copies en trop (" .. table.concat(count, ", ") .. "). Recolle l'installateur une seule fois.") end
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v36d")
-print("Arène murim v36d installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v36e")
+print("Arène murim v36e installée ! Appuie sur Play.")

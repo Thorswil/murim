@@ -4,7 +4,8 @@ local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local Q = { Low = false, Choice = "Auto" }
-local PART = 0.4 -- ce qui reste des particules en qualité légère
+local PART = 0.25 -- ce qui reste des particules en qualité légère
+local LAMPS, REACH = 6, 90 -- lampes du monde allumées à la fois, et jusqu'où (studs)
 local slow = false
 
 -- La valeur d'origine reste écrite sur l'effet, de ce côté-ci seulement : on la rend telle quelle
@@ -22,19 +23,72 @@ local function swap(o, prop, light)
 	end
 end
 local function off() return false end
+local lamps = setmetatable({}, { __mode = "k" }) -- lampes du monde, triées par distance en qualité légère
+local function lamp(o)
+	swap(o, "Shadows", off)
+	local arena = Workspace:FindFirstChild("MurimArena")
+	if Q.Low and lamps[o] == nil and o.Enabled and arena and o:IsDescendantOf(arena) and not o:FindFirstAncestor("Secret") then lamps[o] = true end
+end
+-- Par classe : le monde arrive par morceaux, chaque pièce passe ici, il faut écarter les autres au plus vite
+local KIND = {
+	ParticleEmitter = function(o) swap(o, "Rate", function(full) return full * PART end) end,
+	Beam = function(o) swap(o, "Segments", function(full) return math.min(full, 4) end) end,
+	Fire = function(o) if Q.Low and o.Enabled then lamps[o] = true end end, -- un feu proche brûle toujours
+	Smoke = function(o) swap(o, "Enabled", off) end,
+	PointLight = lamp, SpotLight = lamp,
+}
 local function dress(o)
-	if o:IsA("ParticleEmitter") then
-		swap(o, "Rate", function(full) return full * PART end)
-	elseif o:IsA("Beam") then
-		swap(o, "Segments", function(full) return math.min(full, 4) end)
-	elseif o:IsA("PointLight") or o:IsA("SpotLight") then
-		swap(o, "Shadows", off)
+	local f = KIND[o.ClassName]
+	if f then f(o) end
+end
+-- Seules les lampes les plus proches brillent ; les autres s'éteignent, la lanterne reste visible
+local function dim()
+	local eye, near = Workspace.CurrentCamera.CFrame.Position, {}
+	for o in pairs(lamps) do
+		local at = o.Parent
+		if not at or not o:IsDescendantOf(Workspace) then
+			o.Enabled = true -- partie avec son morceau de monde : elle repassera par ici en revenant
+			lamps[o] = nil
+		else
+			local d = ((at:IsA("Attachment") and at.WorldPosition or at:IsA("BasePart") and at.Position or eye) - eye).Magnitude
+			if o:IsA("Fire") then
+				if o.Enabled ~= (d < REACH) then o.Enabled = d < REACH end
+			elseif d < REACH then table.insert(near, { o, d }) elseif o.Enabled then o.Enabled = false end
+		end
+	end
+	table.sort(near, function(a, b) return a[2] < b[2] end)
+	for i, l in ipairs(near) do
+		local on = i <= LAMPS
+		if l[1].Enabled ~= on then l[1].Enabled = on end
+	end
+end
+local function relight()
+	for o in pairs(lamps) do o.Enabled = true end
+	table.clear(lamps)
+end
+-- L'herbe animée du terrain : coupée si le moteur l'accepte, sinon au plus court
+local turf
+local function grass()
+	local ground = Workspace.Terrain
+	turf = turf or {}
+	for prop, light in pairs({ Decoration = false, GrassLength = 0.1 }) do
+		pcall(function()
+			if Q.Low and turf[prop] == nil then
+				turf[prop] = ground[prop]
+				ground[prop] = light
+			elseif not Q.Low and turf[prop] ~= nil then
+				ground[prop] = turf[prop]
+				turf[prop] = nil
+			end
+		end)
 	end
 end
 local pass = 0
 local function apply()
 	pass += 1
 	local mine = pass
+	grass()
+	if not Q.Low then relight() end
 	for _, o in ipairs(Lighting:GetChildren()) do if o:IsA("BloomEffect") then swap(o, "Enabled", off) end end
 	-- Le monde compte des dizaines de milliers de pièces : on le parcourt par morceaux, pour ne pas figer l'image
 	task.spawn(function()
@@ -66,6 +120,12 @@ function Q.Start(touch)
 	Q.Touch = touch
 	Workspace.DescendantAdded:Connect(function(o) if Q.Low then dress(o) end end)
 	decide()
+	task.spawn(function()
+		while true do
+			task.wait(0.7)
+			if Q.Low then dim() end
+		end
+	end)
 	-- Dix secondes sous 28 images par seconde : on allège, et on ne revient pas en arrière tout seul
 	local frames, since, bad = 0, 0, 0
 	RunService.Heartbeat:Connect(function(dt)

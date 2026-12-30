@@ -11,11 +11,18 @@ local Style = require(folder:WaitForChild("Style"))
 local Build = require(folder:WaitForChild("Build"))
 local Folk = require(folder:WaitForChild("Habitants"))
 local Cultivation = require(folder:WaitForChild("Cultivation"))
+-- Une seule partie à la fois : un second script du serveur écrirait dans les mêmes sauvegardes
+if folder:GetAttribute("Ouvert") then
+	warn("[Murim] Le jeu est installé en double : ce second serveur s'arrête. Recolle l'installateur une seule fois.")
+	return
+end
+folder:SetAttribute("Ouvert", true)
 local actionEvent = folder:WaitForChild("Action")
 local stateEvent = folder:WaitForChild("State")
 local fxEvent = folder:WaitForChild("Fx")
 local workshop = folder:WaitForChild("Workshop")
 local arena = Workspace:WaitForChild("MurimArena")
+for _, o in ipairs(Workspace:GetChildren()) do if o ~= arena and o.Name == "MurimArena" then o:Destroy() end end
 local fighters = arena:WaitForChild("Combattants")
 
 local ANIM = {

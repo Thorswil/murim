@@ -69,14 +69,18 @@ function fx.panel(which)
 end
 function fx.refresh() if current then panels[current].refresh() end end
 for _, ui in pairs(panels) do ui.Close.Activated:Connect(function() setPanel(nil) end) end
-local function openAt(modelName, which)
-	local prompt = arena:WaitForChild(modelName):WaitForChild("Table"):WaitForChild("ProximityPrompt")
-	prompt.Triggered:Connect(function()
-		if current ~= which then setPanel(which) end
-		local folk = require(folder:WaitForChild("Habitants"))
-		if folk.Greet and string.sub(modelName, 1, 4) == "Lieu" then folk.Greet(string.sub(modelName, 5)) end
-	end)
-end
+-- Une seule écoute pour toutes les tables du monde : rien à attendre, même si la table n'est pas encore arrivée sur cet appareil
+local tables = {} -- [nom du lieu] = panneau
+local function openAt(modelName, which) tables[modelName] = which end
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
+	local slab = prompt.Parent
+	local place = slab and slab.Name == "Table" and slab.Parent
+	local which = place and place.Parent == arena and tables[place.Name]
+	if not which then return end
+	if current ~= which then setPanel(which) end
+	local folk = require(folder:WaitForChild("Habitants"))
+	if folk.Greet and string.sub(place.Name, 1, 4) == "Lieu" then folk.Greet(string.sub(place.Name, 5)) end
+end)
 lawBox.Activated:Connect(function()
 	if (player:GetAttribute("Prison") or 0) <= 0 then return end
 	local _, text = workshop:InvokeServer("fine", "payer")
@@ -88,15 +92,15 @@ feudBox.Activated:Connect(function()
 	local _, text = workshop:InvokeServer("pardon", top.Id)
 	tell(text or "Réessaie.")
 end)
-task.spawn(openAt, "Atelier", "lab")
-task.spawn(openAt, "Autel", "sect")
-task.spawn(openAt, "Marche", "market")
-task.spawn(openAt, "Charpentier", "carp")
+openAt("Atelier", "lab")
+openAt("Autel", "sect")
+openAt("Marche", "market")
+openAt("Charpentier", "carp")
 for place, which in pairs({
 	LieuAuberge = "inn", LieuThe = "tea", LieuTailleur = "tailor", LieuArmurerie = "armoury", LieuApothicaire = "pharmacy", LieuBanque = "bank", LieuLibrairie = "library", LieuTrone = "throne", LieuClinique = "clinic", LieuForge = "forge", LieuRelais = "travel", LieuAlliance = "alliance", LieuSiege = "alliance", LieuGuilde = "market", LieuMenuisier = "carp", LieuGarde = "guard",
 	Relais1 = "travel", Relais3 = "travel", Relais4 = "travel",
-}) do task.spawn(openAt, place, which) end
-for _, w in ipairs(Config.Workshops) do task.spawn(openAt, w.Kind .. w.Id, w.Kind == "Forge" and "forge" or "alchimie") end
+}) do openAt(place, which) end
+for _, w in ipairs(Config.Workshops) do openAt(w.Kind .. w.Id, w.Kind == "Forge" and "forge" or "alchimie") end
 -- Le temps restant des chantiers défile
 task.spawn(function()
 	while true do

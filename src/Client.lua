@@ -9,6 +9,12 @@ local Debris = game:GetService("Debris")
 local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
+-- Un second écran enverrait chaque touche deux fois : méditer s'allumerait puis s'éteindrait aussitôt
+if player:GetAttribute("EcranMurim") then
+	warn("[Murim] Le jeu est installé en double : ce second écran s'arrête.")
+	return
+end
+player:SetAttribute("EcranMurim", true)
 local folder = ReplicatedStorage:WaitForChild("Murim")
 local Config = require(folder:WaitForChild("Config"))
 local Style = require(folder:WaitForChild("Style"))

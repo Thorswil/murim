@@ -13,7 +13,14 @@ local setPanel, plan = S.setPanel, S.plan
 do
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { Workspace.Terrain, arena:WaitForChild("Sol") }
+	-- « Sol » est la cour du dojo : loin d'elle, le téléphone ne l'a pas. Le terrain suffit, elle s'ajoute quand elle arrive.
+	local function floor()
+		local list = { Workspace.Terrain }
+		for _, o in ipairs(arena:GetChildren()) do if o.Name == "Sol" then table.insert(list, o) end end
+		params.FilterDescendantsInstances = list
+	end
+	floor()
+	arena.ChildAdded:Connect(function(o) if o.Name == "Sol" then floor() end end)
 	params.IgnoreWater = true
 	local function ground(x, z)
 		local hit = Workspace:Raycast(Vector3.new(x, 900, z), Vector3.new(0, -1000, 0), params)
