@@ -162,7 +162,7 @@ return function(ctx)
 		model.Parent = ctx.fighters
 		pcall(function() root:SetNetworkOwner(nil) end)
 		local e = ctx.newEnt(model, hum, root, nil)
-		ctx.dress(e, { town = { Look = Config.Outfits[id], Outfit = id, Owned = {}, Armour = 0 } })
+		ctx.skin(e, spec.Look, spec.Weapon, id)
 		e.side, e.hitBy, e.nextTech, e.boss = id, {}, now() + 5, spec.Boss
 		e.prey, e.ally = setup.Prey, setup.Ally
 		ctx.giveWeapon(e, spec.Weapon)

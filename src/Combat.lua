@@ -120,7 +120,6 @@ return function(ctx)
 			local damage = power(e, spec, move)
 			if name == "Ultime" and spec.Tech then damage = math.max(damage, spec.Tech) end
 			for i = 1, move.Hits do
-				ctx.play(e, i % 2 == 1 and "Heavy" or "Light", 1.5)
 				if not burst(e, move, i, damage / move.Hits, shape, full) or not alive(e) then return end
 				if i < move.Hits then
 					local token = e.token
@@ -206,7 +205,6 @@ return function(ctx)
 		local move, q = MOVES.Geomgi, Config.QiAttr[e.soul]
 		if not wind(e, target, move.Wind, q.Moves[4]) then return end
 		ctx.face(e, target)
-		ctx.play(e, "Heavy", 1.5)
 		local from, dir = e.root.Position, e.root.CFrame.LookVector
 		local params = RaycastParams.new()
 		params.FilterDescendantsInstances = { ctx.fighters, target.model }

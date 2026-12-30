@@ -59,9 +59,9 @@ do
 		Geomgi = { Cost = 40, Cool = 7, Wind = 0.7, Power = 1.1, Range = 60, Speed = 70 },
 		Ultime = { Cost = 80, Cool = 28, Wind = 1.3, Power = 1.6, Range = 16, Angle = 150, Hits = 3, Break = true },
 	}
-	-- Le Qi que porte quelqu'un : l'art qu'il a choisi, sinon celui de sa faction
+	-- Le Qi que porte quelqu'un : l'art qu'il a choisi, sinon celui de sa faction, sinon celui de sa famille
 	function Config.QiOf(p)
-		local id = p.art or p.faction and p.faction.Id
+		local id = p.art or p.faction and p.faction.Id or Config.BirthHouse(p.birth)
 		return id and Config.QiAttr[id] and id or nil
 	end
 	-- Ce que laissent les manuels lus

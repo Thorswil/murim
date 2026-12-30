@@ -319,10 +319,39 @@ function birth.show(player, p)
 	player:SetAttribute("TutoN", math.floor(p.tutoN))
 end
 
+-- La posture : pleine, elle cède, et la garde s'ouvre en grand
+function town.strain(b, amount)
+	local t, k = now(), Config.Posture
+	if b.static or not alive(b) or t < (b.broken or 0) then return end
+	b.posture, b.postureAt = (b.posture or 0) + amount * 100 / (b.player and 100 or k.Tiers[b.tier or b.boss and 3 or 1]), t
+	if b.posture >= 100 then
+		b.posture, b.broken = 0, t + k.Break
+		stun(b, k.Break)
+		pop(b, "Garde brisée !", "break")
+		fxEvent:FireAllClients("perfect", { Kind = "Brise", On = b.model, Pos = b.root.Position })
+	end
+	b.model:SetAttribute("Posture", math.floor(b.posture))
+end
+-- Parade ou esquive au bon moment : l'autre est ouvert, le prochain coup part plus fort
+function town.perfect(b, a, kind)
+	b.counter = now() + Config.CounterTime
+	setQi(b, b.qi + (kind == "Parade" and 15 or 10))
+	stun(a, kind == "Parade" and 1.1 or a.boss and 0.35 or 0.6)
+	town.strain(a, Config.Posture[kind == "Parade" and "Parry" or "Dodge"])
+	fxEvent:FireAllClients("perfect", { Kind = kind, By = b.model, On = a.model, Pos = b.root.Position + b.root.CFrame.LookVector * 2 })
+end
+
 local function strike(a, b, damage, opts)
 	local t = now()
 	local bp = b.player and profiles[b.player]
 	if t < b.invuln or (bp and bp.god) then
+		if b.dodgeAt and t - b.dodgeAt <= Config.DodgeWindow and not (bp and bp.god) then
+			b.dodgeAt = nil -- une seule récompense par esquive
+			a.fought, b.fought = t, t
+			pop(b, "Esquive parfaite !", "parry")
+			town.perfect(b, a, "Esquive")
+			return false
+		end
 		pop(b, "Esquive", "info")
 		return false
 	end
@@ -356,8 +385,6 @@ local function strike(a, b, damage, opts)
 	if b.blocking and facing then
 		if t - b.blockStart <= Config.ParryWindow * (bp and bp.town.Manuals.Faucon and 1.25 or 1) then
 			if b.player then birth.step(b.player, "Parer", 1) end
-			setQi(b, b.qi + 15)
-			stun(a, 1.1)
 			local back = bp and Config.ArtFx(bp.art, "Parry", 0) or 0
 			back = math.floor(back * (a.veil or 1) + 0.5)
 			if back > 0 and not a.static and a.hum.Health > back + 1 then
@@ -366,6 +393,7 @@ local function strike(a, b, damage, opts)
 			end
 			pop(b, "Parade parfaite !", "parry")
 			fxEvent:FireAllClients("spark", { Pos = b.root.Position + b.root.CFrame.LookVector * 2, Perfect = true })
+			town.perfect(b, a, "Parade")
 			return false
 		elseif opts.Break or (b.player and b.qi < 6) then
 			stun(b, 0.9)
@@ -380,6 +408,11 @@ local function strike(a, b, damage, opts)
 		end
 	elseif opts.Stun and opts.Stun > 0 then
 		stun(b, b.boss and opts.Stun * 0.5 or opts.Stun)
+	end
+	if t < (b.broken or 0) then damage *= Config.Posture.Power end
+	if t < (a.counter or 0) then
+		a.counter = nil
+		damage *= Config.CounterPower
 	end
 	if t < b.reduce then damage *= 0.5 end
 	if bp then damage *= Config.ArtFx(bp.art, "Taken") end
@@ -424,6 +457,7 @@ local function strike(a, b, damage, opts)
 	end
 	pop(b, blocked and "Bloqué  " .. damage or tostring(damage), blocked and "block" or opts.Tech and "tech" or "hit")
 	push(b, a.root.Position, (opts.Knock or 0) * (blocked and 0.3 or 1))
+	town.strain(b, Config.Posture[opts.Tech and "Tech" or opts.Heavy and "Heavy" or "Light"] * (blocked and Config.Posture.Guard or 1))
 	fxEvent:FireAllClients("impact", {
 		Pos = b.root.Position, Color = opts.Color, Final = b.hum.Health <= 0 and not b.static, By = a.model, On = b.model,
 	})
@@ -454,6 +488,13 @@ local function findTargets(a, range, angle, max)
 	return out
 end
 
+-- Un geste propre à l'arme tenue ; les coups rapprochés s'enchaînent
+function town.swing(e, heavy, wind, rest)
+	local t = now()
+	e.chain = t - (e.swungAt or 0) < 1.3 and e.swungHeavy == heavy and (e.chain or 0) + 1 or 1
+	e.swungAt, e.swungHeavy = t, heavy
+	fxEvent:FireAllClients("swing", { Model = e.model, Heavy = heavy, N = e.chain, Wind = wind, Rest = rest })
+end
 local function basicAttack(e, heavy, weaponId)
 	local w = Config.Weapons[weaponId]
 	local t = now()
@@ -475,7 +516,7 @@ local function basicAttack(e, heavy, weaponId)
 	e.model:SetAttribute("Garde", false)
 	e.token += 1
 	local token = e.token
-	play(e, heavy and "Heavy" or "Light", heavy and 1 or 1.5)
+	town.swing(e, heavy, duration * 0.35, duration * 0.65)
 	task.delay(duration * 0.35, function()
 		if e.token ~= token or not alive(e) then return end
 		fxEvent:FireAllClients("slash", {
@@ -514,7 +555,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Veil = p.ent and p.ent.veil })
+		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -576,7 +617,7 @@ local function castTechnique(e, tech)
 		else
 			tell(player, "Tu cherches le geste : " .. mastery.Xp .. " / " .. need)
 		end
-		play(e, "Light", 1)
+		town.swing(e, false, 0.2, 0.3)
 		sendState(player)
 		return
 	end
@@ -620,7 +661,6 @@ local function castTechnique(e, tech)
 		local landed = false
 		for i = 1, r.Hits do
 			if e.token ~= token or not alive(e) then break end
-			play(e, i % 2 == 1 and "Heavy" or "Light", 1.6)
 			fxEvent:FireAllClients("tech", {
 				CF = e.root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Qi = soul, Principle = tech.Principle,
 				Seed = Style.Seed(tech.Style, player.UserId), Shape = tech.Shape, Index = i, Full = mastery.Stars >= Config.MaxStars,
@@ -692,7 +732,10 @@ local function giveWeapon(e, weaponId)
 	local old = e.model:FindFirstChild("ArmeMurim")
 	if old then old:Destroy() end
 	local hand = e.model:FindFirstChild("RightHand") or e.model:FindFirstChild("Right Arm")
-	if not hand or weaponId == "Poing" then return end
+	local held = e.player and profiles[e.player] and town.blade(profiles[e.player], weaponId)
+	-- Le style de geste : une lame large ou courbe se manie comme un sabre
+	e.model:SetAttribute("Geste", weaponId == "Epee" and (e.sabre or held and (held.Shape == 2 or held.Shape == 4)) and "Sabre" or weaponId)
+	if not hand or weaponId == "Poing" or e.own then return end -- e.own : il tient déjà l'objet de sa maison
 	-- Où va chaque pièce : dans la main, au fourreau contre la hanche, ou en travers du dos
 	local owner = e.player and profiles[e.player]
 	local own = owner and town.blade(owner, weaponId)
@@ -832,6 +875,10 @@ local function giveWeapon(e, weaponId)
 			piece(Vector3.new(0.22, 0.62, 0.16), CFrame.new(0, 0, -0.55), Color3.fromRGB(150, 160, 180), M.Metal)
 			straight(0.08, 0.38, 3.8, night, Color3.fromRGB(80, 84, 116))
 			piece(Vector3.new(0.13, 0.04, 3.5), CFrame.new(0, 0, -2.45), moon, M.Neon)
+		elseif e.sabre then
+			handle(Color3.fromRGB(120, 30, 30), gold, 1.2)
+			piece(Vector3.new(0.12, 0.66, 0.66), roll(-0.56), gold, M.Metal, "Cylinder")
+			curved(0.11, 0.38, 0.6, 3.4, 12, steel, Color3.fromRGB(236, 242, 248))
 		else
 			handle(Color3.fromRGB(150, 34, 34), Color3.fromRGB(120, 108, 100), 1)
 			piece(Vector3.new(0.22, 0.6, 0.14), CFrame.new(0, 0, -0.55), Color3.fromRGB(120, 108, 100), M.Metal)
@@ -894,6 +941,23 @@ local BODY = { -- [nom R15] = { nom R6, couleur, épaisseur }
 	{ "LeftUpperArm", "Left Arm", "A", 0.12 }, { "RightUpperArm", "Right Arm", "A", 0.12 }, { "LeftLowerArm", "", "A", 0.18 }, { "RightLowerArm", "", "A", 0.18 },
 	{ "LeftUpperLeg", "Left Leg", "B", 0.1 }, { "RightUpperLeg", "Right Leg", "B", 0.1 }, { "LeftLowerLeg", "", "C", 0.12 }, { "RightLowerLeg", "", "C", 0.12 },
 }
+function town.crest(part, glyph) pcall(function() require(folder:WaitForChild("Gens")).Crest(part, glyph) end) end
+-- Un combattant garde le corps de l'habitant qu'il était : visage, cheveux, tenue, taille. look : { Job, Seed, Scale }
+function town.skin(e, look, weaponId, id)
+	local ok, why = pcall(function()
+		local People = require(folder:WaitForChild("Gens"))
+		local body = People.Look(look.Seed or 1, look.Job)
+		local own = body.Prop == "Maitre"
+		if not own and weaponId ~= "Poing" then body.Prop = "Aucun" end -- l'arme de combat remplace l'objet qu'il portait
+		People.Wear(e.model, body, look.Scale, look.Seed or 1)
+		e.own = own
+	end)
+	e.sabre = id and Config.SabreHouses[id] or nil
+	if ok then return true end
+	warn("[Murim] Apparence de " .. tostring(look.Job) .. " :", why)
+	if id then town.dress(e, { town = { Look = Config.Outfits[id], Outfit = id, Owned = {}, Armour = 0 } }) end
+	return false
+end
 function town.dress(e, p)
 	local old = e.model:FindFirstChild("TenueMurim")
 	if old then old:Destroy() end
@@ -911,6 +975,7 @@ function town.dress(e, p)
 		q.Parent = m
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0, weld.Part1, weld.Parent = limb, q, q
+		return q
 	end
 	local chest = e.model:FindFirstChild("UpperTorso") or e.model:FindFirstChild("Torso")
 	local hips = e.model:FindFirstChild("LowerTorso") or chest
@@ -950,6 +1015,7 @@ function town.dress(e, p)
 			local long = wear < 30 and 1.5 or 3
 			put(chest, Vector3.new(c.X * 1.05, long, 0.08), CFrame.new(0, c.Y / 2 - long / 2, c.Z / 2 + 0.24) * CFrame.Angles(math.rad(-7), 0, 0), tint("B"))
 		end
+		if look.Glyph then town.crest(put(chest, Vector3.new(1, 1, 0.05), CFrame.new(0, c.Y * 0.06, c.Z / 2 + (look.Cape and 0.42 or 0.14)) * CFrame.Angles(math.rad(look.Cape and -7 or 0), 0, 0), tint("C")), look.Glyph) end
 		if look.Mask and head then put(head, Vector3.new(head.Size.X * 1.05, head.Size.Y * 0.4, head.Size.Z * 1.05), CFrame.new(0, -head.Size.Y * 0.24, 0), tint("B")) end
 	end
 	if armour then
@@ -980,7 +1046,7 @@ end
 -- Ceinture aux couleurs de la secte et blason au-dessus de la tête
 local function dress(e)
 	local p = profiles[e.player]
-	for _, n in ipairs({ "CeintureMurim", "BlasonMurim" }) do
+	for _, n in ipairs({ "CeintureMurim", "BlasonMurim", "EcussonMurim" }) do
 		local old = e.model:FindFirstChild(n, true)
 		if old then old:Destroy() end
 	end
@@ -998,6 +1064,21 @@ local function dress(e)
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0, weld.Part1, weld.Parent = waist, belt, belt
 		belt.Parent = e.model
+	end
+	-- Son propre blason, brodé dans le dos quand la tenue n'en porte pas déjà un
+	local back = e.model:FindFirstChild("UpperTorso") or e.model:FindFirstChild("Torso")
+	local worn = p.costume or p.town.Outfit and Config.Outfits[p.town.Outfit]
+	if back and not (worn and worn.Glyph) and not e.forging then
+		local patch = Instance.new("Part")
+		patch.Name, patch.Size, patch.Transparency = "EcussonMurim", Vector3.new(1.1, 1.1, 0.05), 1
+		patch.CanCollide, patch.CanQuery, patch.CanTouch, patch.Massless = false, false, false, true
+		patch.CFrame = back.CFrame * CFrame.new(0, 0.05, back.Size.Z / 2 + (worn and worn.Cape and 0.42 or 0.12)) * CFrame.Angles(math.rad(worn and worn.Cape and -7 or 0), 0, 0)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1, weld.Parent = back, patch, patch
+		local g = Instance.new("SurfaceGui")
+		g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.MaxDistance = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(100, 100), 1, 90
+		Config.DrawEmblem(g, p.sect)
+		g.Parent, patch.Parent = patch, e.model
 	end
 	local head = e.model:FindFirstChild("Head")
 	if head then
@@ -2050,7 +2131,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		stopMeditating(e)
 		breakBan(e, "Esquive")
 		e.dodge = t + (p.town.Manuals.Nuage and 0.8 or 0.95) * Config.BodyFx(p, "Dodge", 1)
-		e.invuln = t + 0.35
+		e.invuln, e.dodgeAt = t + 0.35, t
 		e.blocking = false
 		e.model:SetAttribute("Garde", false)
 	elseif kind == "meditate" then
@@ -2157,6 +2238,10 @@ function birth.start(player, p, origin)
 		Family = origin == "Famille" and luck:NextInteger(1, #Config.Families) or nil,
 	}
 	p.town.Constitution = Config.DrawBody(luck:NextNumber())
+	-- Né dans une maison, on en porte la tenue et l'emblème ; son Qi vient de Config.QiOf
+	local robe = Config.BirthHouse(p.birth) or origin == "Disciple" and "Disciple" or nil
+	if robe then p.town.Owned[robe], p.town.Outfit = 100, robe end
+	dress(e)
 	applyBody(e, false)
 	if first and Config.Origins[origin].Gold > 0 then addRes(player, "Or", Config.Origins[origin].Gold) end
 	stopClimbing(e)
@@ -2577,10 +2662,10 @@ local function foeAttack(e, target, kind, spec)
 		fxEvent:FireAllClients("cast", { Model = e.model, Name = spec.Name, Color = spec.Color, Time = windup, Seed = spec.Seed, Hits = 1 })
 	else
 		fxEvent:FireAllClients("warn", { Model = e.model, Time = windup, Light = kind == "light" })
+		town.swing(e, kind == "heavy", windup, kind == "light" and 0.3 or 0.6)
 	end
 	task.wait(windup)
 	if e.token ~= token or not alive(e) then return end
-	play(e, kind == "light" and "Light" or "Heavy", 1.3)
 	if kind == "tech" then
 		fxEvent:FireAllClients("tech", { CF = e.root.CFrame, Range = 13, Angle = 110, Color = spec.Color, Principle = "Lourd", Index = 1, Seed = spec.Seed, Shape = spec.Shape })
 		for _, b in ipairs(findTargets(e, 13, 110, 4)) do
@@ -2590,7 +2675,7 @@ local function foeAttack(e, target, kind, spec)
 		local heavy = kind == "heavy"
 		fxEvent:FireAllClients("slash", { CF = e.root.CFrame, Range = 8, Angle = heavy and 120 or 80, Heavy = heavy, Weapon = spec.Weapon, Model = e.model })
 		for _, b in ipairs(findTargets(e, 8, 100, heavy and 3 or 1)) do
-			strike(e, b, heavy and spec.Heavy or spec.Light, { Stun = heavy and 0.4 or 0.15, Knock = heavy and 25 or 4 })
+			strike(e, b, heavy and spec.Heavy or spec.Light, { Stun = heavy and 0.4 or 0.15, Knock = heavy and 25 or 4, Heavy = heavy })
 		end
 	end
 	task.wait(kind == "light" and 0.3 or 0.6)
@@ -2640,6 +2725,7 @@ local function runMaster()
 		local e = newEnt(model, hum, root, nil)
 		e.boss = true
 		e.hitBy = {}
+		town.skin(e, { Job = "Maître du dojo", Seed = 77 }, "Epee")
 		giveWeapon(e, "Epee")
 		play(e, "Idle")
 		e.nextTech = now() + 8
@@ -2694,6 +2780,7 @@ task.spawn(function()
 		if ok and hum and root then
 			root.Anchored = true
 			model.Parent = arena
+			town.skin({ model = model }, { Job = npc[1], Seed = 41 }, "Poing")
 			local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
 			animator.Parent = hum
 			local anim = Instance.new("Animation")
@@ -2777,8 +2864,9 @@ local function runBandit(spec, camp, index)
 		model.Parent = fighters
 		pcall(function() root:SetNetworkOwner(nil) end)
 		local e = newEnt(model, hum, root, nil)
-		if spec.Look then town.dress(e, { town = { Look = Config.Outfits[spec.Look], Outfit = spec.Look, Owned = {}, Armour = 0 } }) end
 		e.boss = spec.Boss
+		local job = spec.Look and (spec.Boss and "Ancien " or "Disciple ") .. spec.Look or spec.Boss and "Chef des bandits" or "Bandit"
+		town.skin(e, { Job = job, Seed = math.floor(camp.X) % 997 + index * 13 + 1 }, spec.Weapon, spec.Look or "ForetVerte")
 		e.side = spec.Look or "ForetVerte" -- les siens ne l'attaquent pas
 		e.hitBy = {}
 		e.nextTech = now() + 4
@@ -2848,7 +2936,7 @@ do
 	local ctx = {
 		Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
 		now = now, tell = tell, alive = alive, flat = flat, near = law.near, atHQ = atHQ, nearEnough = nearEnough, ground = ground, applyBody = applyBody, setQi = setQi, addRes = addRes,
-		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, play = play,
+		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, skin = town.skin, play = play,
 		strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,
 		face = face, foeFight = foeFight, walkAnim = walkAnim, mayAttack = mayAttack,
 		fighting = function(p) return p.ent ~= nil and now() < (p.ent.fought or 0) + 5 end,
@@ -2893,6 +2981,10 @@ end)
 while true do
 	local dt = task.wait(0.25)
 	for _, e in pairs(ents) do
+		if (e.posture or 0) > 0 and now() > e.postureAt + Config.Posture.Rest then
+			e.posture = math.max(0, e.posture - Config.Posture.Heal * dt)
+			e.model:SetAttribute("Posture", math.floor(e.posture))
+		end
 		if e.static then
 			if e.lastHit and now() - e.lastHit > 3 then
 				e.hum.Health = e.hum.MaxHealth

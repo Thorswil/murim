@@ -209,7 +209,11 @@ function C.HpShown(c)
 end
 function C.Regen(c, outside) return grow(c, "Regen") * C.NeigongFx(c, "Regen", 1) * (outside and c.Realm >= 6 and 2 or 1) end
 function C.Force(c) return C.Realms[c.Realm].Force end
-function C.Speed(c) return c.Realm >= 4 and 1.05 or 1 end
+-- Le corps s'allège à chaque royaume : marche et course (Speed), pas léger en plus (Rush), hauteur des bonds (Jump)
+C.Pace = { Speed = { 1, 1.03, 1.08, 1.16, 1.26, 1.36, 1.45 }, Rush = { 1, 1.02, 1.05, 1.08, 1.12, 1.16, 1.2 }, Jump = { 1, 1.06, 1.15, 1.3, 1.5, 1.7, 1.9 } }
+function C.Speed(c) return C.Pace.Speed[c.Realm] end
+function C.Rush(c) return C.Pace.Rush[c.Realm] end
+function C.Jump(c) return C.Pace.Jump[c.Realm] end
 -- Aura (royaume 4+) et Ganggi (royaume 5+) actifs en combat ; cachés si souffle masqué ou abaissé
 function C.AuraPower(c)
 	if not c or c.StealthActive then return 1 end

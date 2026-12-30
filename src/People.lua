@@ -62,6 +62,10 @@ local JOBS = {
 	["Jeune maître Namgung"] = { Sex = "M", Age = 0, Outfit = "Noble", Set = 1, Hair = "Chignon", Prop = "Epee" },
 	["Veilleur de nuit"] = { Sex = "M", Age = 2, Outfit = "Gilet", Set = 6, Hat = "Bonnet", Beard = "Moustache", Prop = "Lanterne" },
 	Paysan = { Outfit = "Paysan", Hat = "Paille", Prop = "Aucun" },
+	Bandit = { Sex = "M", Outfit = "Gilet", Set = 10, Hat = "Bandeau", Prop = "Epee" },
+	["Chef des bandits"] = { Sex = "M", Age = 1, Wide = 1.28, Tall = 1.12, Outfit = "Gilet", Set = 13, Hair = "Long", Beard = "Pleine", Prop = "Lance", Scar = true },
+	["Maître du dojo"] = { Sex = "M", Age = 2, Tall = 1.06, Outfit = "Noble", Set = 6, Hair = "Chignon", Beard = "Longue", Prop = "Epee" },
+	["Maître charpentier"] = { Sex = "M", Age = 1, Wide = 1.16, Outfit = "Tablier", Set = 7, Beard = "Pleine", Prop = "Aucun" },
 	Enfant = { Age = 0, Prop = "Aucun", Beard = "Aucune", Hat = "Aucun" },
 	Voyageur = { Outfit = "Cape", Hat = "Voile", Prop = "Epee" },
 }
@@ -81,13 +85,15 @@ do
 		Soleil = { Sex = "M", Age = 0, Tall = 1.1, Outfit = "Noble", Hair = "Queue", Skin = 3 }, Potala = { Sex = "M", Age = 2, Wide = 1.16, Outfit = "Moine", Hair = "Chauve", Dots = true, Noble = true, Skin = 3 },
 		Hao = { Sex = "F", Age = 1, Tall = 1.06, Outfit = "Noble", Hair = "Epingles" },
 	}
+	local signs = {}
+	for _, d in ipairs(ok and Config.Domains or {}) do signs[d.Id] = d.Glyph end
 	for id, h in pairs(ok and Config.Houses or {}) do
 		local c, look = { h[1], h[2], h[3] }, h.Look
 		local monk = look == "Moine"
 		local function job(o)
 			o.Sex, o.Mask = o.Sex or h.Sex, h.Mask
 			if monk then o.Outfit, o.Hair, o.Dots = "Moine", "Chauve", true end
-			o.Set, o.Own, o.Plaque = c, true, true
+			o.Set, o.Own, o.Plaque, o.Emblem = c, true, true, signs[id]
 			return o
 		end
 		local blade = Config.Arts[id].Weapon == "Epee" and "Epee" or "Aucun"
@@ -96,7 +102,7 @@ do
 		JOBS["Ancien " .. id] = job({ Age = 2, Outfit = (look == "Paysan" or look == "Torse") and look or "Noble", Prop = (monk or look == "Paysan") and "Baton" or "Rouleau" })
 		local m = MASTERS[id]
 		m.Set, m.Prop, m.Own = c, "Maitre", true
-		m.House, m.Plaque = id, true
+		m.House, m.Plaque, m.Emblem = id, true, signs[id]
 		JOBS["Maître " .. id] = m
 	end
 end
@@ -121,7 +127,7 @@ function People.Look(seed, job)
 		Hair = fixed.Hair or HAIR[sex][roll(#HAIR[sex])], HairColor = age == 2 and (roll(2) == 1 and WHITE or GREY) or (roll(3) == 1 and BROWN or BLACK),
 		Beard = fixed.Beard, Hat = fixed.Hat, Prop = fixed.Prop or PROPS[roll(#PROPS)],
 		Eyes = roll(4), Brow = roll(3), Mouth = roll(4), Iris = ({ rgb(70, 46, 34), rgb(40, 34, 40), rgb(96, 70, 40), rgb(70, 96, 120) })[roll(4)],
-		Scar = fixed.Scar or (sex == "M" and roll(9) == 1), Mole = roll(6) == 1, Plume = fixed.Plume, Dots = fixed.Dots, Noble = fixed.Noble, Mask = fixed.Mask, House = fixed.House, Own = fixed.Own, Plaque = fixed.Plaque,
+		Scar = fixed.Scar or (sex == "M" and roll(9) == 1), Mole = roll(6) == 1, Plume = fixed.Plume, Dots = fixed.Dots, Noble = fixed.Noble, Mask = fixed.Mask, House = fixed.House, Own = fixed.Own, Plaque = fixed.Plaque, Emblem = fixed.Emblem,
 	}
 	if sex == "M" and not fixed.Beard and age > 0 then look.Beard = ({ "Moustache", "Bouc", "Pleine", "Aucune", "Longue" })[roll(age == 2 and 5 or 4)] end
 	if sex == "M" and age == 2 and not fixed.Hair and roll(3) == 1 then look.Hair = "Degarni" end
@@ -205,6 +211,22 @@ local function face(head, look)
 	if look.Mole then dot(42, 88, 4, 4, rgb(80, 46, 40), 0, true) end
 	if look.Bundle or look.Outfit == "Robe" and look.Eyes == 1 then dot(60, 38, 5, 9, rgb(200, 50, 50), 0, true) end
 	g.Parent = head
+end
+
+-- Un emblème brodé : le signe de la maison dans un cercle clair
+function People.Crest(part, glyph)
+	local g = Instance.new("SurfaceGui")
+	g.Name, g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.MaxDistance = "Embleme", Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(100, 100), 1, 90
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.new(0, 50, 0, 50), UDim2.new(0, 92, 0, 92)
+	ring.BackgroundColor3, ring.BorderSizePixel = rgb(244, 236, 220), 0
+	local round = Instance.new("UICorner")
+	round.CornerRadius, round.Parent = UDim.new(0.5, 0), ring
+	local sign = Instance.new("TextLabel")
+	sign.AnchorPoint, sign.Position, sign.Size = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.new(0.8, 0, 0.8, 0)
+	sign.BackgroundTransparency, sign.Text, sign.TextColor3, sign.Font, sign.TextScaled = 1, glyph, part.Color:Lerp(INK, 0.35), Enum.Font.GothamBlack, true
+	sign.Parent, ring.Parent, g.Parent = ring, g, part
+	return g
 end
 
 ------------------------------------------------------------------
@@ -317,6 +339,12 @@ function People.new(parent, look, scale, seed)
 			local a = i / 8 * math.pi
 			add("T", V(0.26, 0.26, 0.26), CF(math.cos(a) * 0.72, 3.75 - math.sin(a) * 0.85, -0.6), rgb(92, 52, 34), M.Wood, BALL)
 		end
+	end
+
+	-- L'emblème de sa maison, brodé dans le dos
+	if look.Emblem then
+		local back = (outfit == "Cape" and 0.86 or outfit == "Noble" and 0.7 or outfit == "Paysan" and 0.84 or 0.62)
+		People.Crest(add("T", V(1.15, 1.15, 0.05), CF(0, 3.15, back), C, M.Fabric), look.Emblem)
 	end
 
 	-- Bras, manches et mains
@@ -686,7 +714,7 @@ function People.new(parent, look, scale, seed)
 	-- Bras portés d'office par la tenue : ombrelle, plateau, nouveau-né…
 	local BUSY = { Repos = true, Parle = true, Regarde = true, Assis = true, Comptoir = true, Chante = true }
 	local carry = look.Bundle and "Berce" or (prop == "Plateau" or prop == "Boulier" or prop == "Rouleau") and "Tient" or (prop == "Ombrelle" or prop == "Lance") and "Droit" or prop == "Planche" and "Epaule" or nil
-	local self = { Model = model, Head = head, Walked = 0 }
+	local self = { Model = model, Head = head, Walked = 0, Pieces = pieces }
 	-- pose : { Kind, T (temps), Lean }. Remplit parts et frames, à envoyer d'un coup.
 	function self.Frame(where, pose, parts, frames)
 		local t, kind = pose.T or 0, pose.Kind or "Repos"
@@ -855,6 +883,86 @@ function People.new(parent, look, scale, seed)
 		end
 	end
 	return self
+end
+
+------------------------------------------------------------------
+-- Habiller un combattant : le même corps que l'habitant, cousu sur un squelette R15 qui sait se battre.
+-- Même graine et même métier = exactement la même personne : cheveux, visage, tenue et taille ne changent pas quand il se lève.
+------------------------------------------------------------------
+local BONES = { -- [membre] = { haut, bas, extrémité, attache du bas, attache de l'extrémité }
+	RA = { "RightUpperArm", "RightLowerArm", "RightHand", "RightElbowRigAttachment", "RightWristRigAttachment" },
+	LA = { "LeftUpperArm", "LeftLowerArm", "LeftHand", "LeftElbowRigAttachment", "LeftWristRigAttachment" },
+	RL = { "RightUpperLeg", "RightLowerLeg", "RightFoot", "RightKneeRigAttachment", "RightAnkleRigAttachment" },
+	LL = { "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "LeftKneeRigAttachment", "LeftAnkleRigAttachment" },
+}
+local LINKS = {
+	{ "HumanoidRootPart", "LowerTorso", "Root" }, { "LowerTorso", "UpperTorso", "Waist" }, { "UpperTorso", "Head", "Neck" },
+	{ "UpperTorso", "RightUpperArm", "RightShoulder" }, { "RightUpperArm", "RightLowerArm", "RightElbow" }, { "RightLowerArm", "RightHand", "RightWrist" },
+	{ "UpperTorso", "LeftUpperArm", "LeftShoulder" }, { "LeftUpperArm", "LeftLowerArm", "LeftElbow" }, { "LeftLowerArm", "LeftHand", "LeftWrist" },
+	{ "LowerTorso", "RightUpperLeg", "RightHip" }, { "RightUpperLeg", "RightLowerLeg", "RightKnee" }, { "RightLowerLeg", "RightFoot", "RightAnkle" },
+	{ "LowerTorso", "LeftUpperLeg", "LeftHip" }, { "LeftUpperLeg", "LeftLowerLeg", "LeftKnee" }, { "LeftLowerLeg", "LeftFoot", "LeftAnkle" },
+}
+function People.Wear(rig, look, scale, seed)
+	local s = (scale or 1) * 1.06
+	local sx, sy = s * look.Wide, s * look.Tall
+	rig:ScaleTo(sy)
+	-- Où est chaque membre quand le squelette se tient droit
+	local rest, limbs = { HumanoidRootPart = CF() }, {}
+	for _, l in ipairs(LINKS) do
+		local a, b = rig:FindFirstChild(l[1]), rig:FindFirstChild(l[2])
+		local from, to = a:FindFirstChild(l[3] .. "RigAttachment"), b:FindFirstChild(l[3] .. "RigAttachment")
+		rest[l[2]] = rest[l[1]] * from.CFrame * to.CFrame:Inverse()
+		limbs[l[2]] = b
+	end
+	local foot = limbs.RightFoot
+	local floor = rest.RightFoot.Position.Y - foot.Size.Y / 2
+	local hum = rig:FindFirstChildOfClass("Humanoid")
+	if hum then hum.AutomaticScalingEnabled, hum.HipHeight = false, -floor - rig:FindFirstChild("HumanoidRootPart").Size.Y / 2 end -- les pieds au sol, quelle que soit la taille
+	local stand = CF(0, floor, 0)
+	local at = {
+		T = CF(0, 2 * sy, 0), H = CF(0, 4 * sy, 0), B = CF(),
+		RA = CF(PIVOT.RA.X * sx, 3.75 * sy, 0), LA = CF(PIVOT.LA.X * sx, 3.75 * sy, 0), RL = CF(0.5 * sx, 2 * sy, 0), LL = CF(-0.5 * sx, 2 * sy, 0),
+	}
+	local body = People.new(nil, look, scale, seed)
+	local skin = Instance.new("Model")
+	skin.Name = "Peau"
+	local function sew(part, where, bone)
+		part.Anchored, part.Massless, part.Parent = false, true, skin
+		local offset = rest[bone]:Inverse() * where
+		part.CFrame = limbs[bone].CFrame * offset
+		local weld = Instance.new("Weld")
+		weld.Part0, weld.Part1, weld.C0, weld.Parent = limbs[bone], part, offset, part
+	end
+	local waist = (rest.UpperTorso * limbs.UpperTorso:FindFirstChild("WaistRigAttachment").CFrame).Position.Y
+	for _, p in ipairs(body.Pieces) do
+		local where = stand * at[p.Limb] * p.Offset
+		local y = where.Position.Y
+		local b = BONES[p.Limb]
+		if p.Limb == "H" then
+			sew(p.Part, where, "Head")
+		elseif not b then
+			sew(p.Part, where, y < waist and "LowerTorso" or "UpperTorso")
+		else
+			local joint = (rest[b[1]] * limbs[b[1]]:FindFirstChild(b[4]).CFrame).Position.Y
+			local wrist = (rest[b[2]] * limbs[b[2]]:FindFirstChild(b[5]).CFrame).Position.Y
+			local half = p.Part.Size.Y / 2
+			-- Une manche d'un seul tenant est coupée au coude, une jambe au genou
+			if where.UpVector.Y > 0.999 and p.Part.Shape == Enum.PartType.Block and y + half > joint + 0.2 and y - half < joint - 0.2 then
+				local low = p.Part:Clone()
+				local up, down = y + half - joint, joint - y + half
+				p.Part.Size, low.Size = V(p.Part.Size.X, up, p.Part.Size.Z), V(p.Part.Size.X * 0.99, down, p.Part.Size.Z * 0.99)
+				sew(p.Part, where + V(0, joint + up / 2 - y, 0), b[1])
+				sew(low, where + V(0, joint - down / 2 - y, 0), b[2])
+			else
+				sew(p.Part, where, y > joint and b[1] or y > wrist and b[2] or b[3])
+			end
+		end
+	end
+	for _, limb in pairs(limbs) do limb.Transparency = 1 end
+	for _, d in ipairs(limbs.Head:GetChildren()) do if d:IsA("Decal") then d:Destroy() end end
+	body.Model:Destroy()
+	skin.Parent = rig
+	return skin
 end
 
 -- Personnage des films : même interface que dans le reste du jeu

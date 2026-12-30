@@ -573,6 +573,11 @@ end
 ------------------------------------------------------------------
 -- À l'écran
 ------------------------------------------------------------------
+-- La graine du chef d'une maison : son corps est le même à l'écran et au combat
+function Folk.Master(id)
+	for i, who in ipairs(list) do if who.Extra.Master and who.House == id then return i * 3 + 1 end end
+	return 1
+end
 -- ctx : make, label, busy() (film ou placement en cours), fame() (nom de la réputation), root()
 function Folk.Start(ctx)
 	local People = require(folder:WaitForChild("Gens"))

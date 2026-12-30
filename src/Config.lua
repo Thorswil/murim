@@ -63,11 +63,22 @@ end
 -- Pas léger (qinggong). Avec du Qi on file, sans Qi on court comme tout le monde.
 Config.WalkSpeed, Config.RunSpeed, Config.LightCost = 16, 23, 3
 function Config.LightSpeed(qi, qiMax) return Config.RunSpeed + 0.15 * math.min(qiMax, Config.LightQiMax) * math.clamp(qi / (0.4 * qiMax), 0, 1) end
+-- Saut mural : on part vers là où l'on se dirige, sinon vers là où l'on regarde, sans jamais rentrer dans le mur
+function Config.WallLeap(normal, move, look)
+	local wish = move.Magnitude > 0.1 and move or look
+	wish = Vector3.new(wish.X, 0, wish.Z)
+	if wish.Magnitude > 0.05 then wish = wish.Unit end
+	local away = wish.X * normal.X + wish.Z * normal.Z
+	local least = 0.45 -- toujours assez d'élan pour décoller du mur
+	if away < least then wish = wish + normal * (least - away) end
+	wish = Vector3.new(wish.X, 0, wish.Z)
+	return wish.Unit
+end
 Config.LightQiMax = 200 -- au-delà, plus de Qi dure plus longtemps mais ne fait plus courir plus vite
 -- Touches : chacun peut les changer
-Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention" }
+Config.KeyOrder = { "L", "H", "P", "Leger", "Esquive", "Cible", "Mediter", "Perso", "Carte", "Aide", "Atelier", "Secte", "QG", "Epee", "Poing", "Lance", "Pilule1", "Pilule2", "Pilule3", "Pilule4", "Percee", "Jauger", "Tortue", "Masque", "Intention" }
 Config.KeyActions = {
-	L = { "Attaque légère", "Clic" }, H = { "Attaque lourde", "R" }, P = { "Parade", "F" }, Leger = { "Pas léger (maintenir)", "LeftShift" }, Esquive = { "Esquive", "Q" },
+	L = { "Attaque légère", "Clic" }, H = { "Attaque lourde", "R" }, P = { "Parade", "F" }, Leger = { "Pas léger (maintenir)", "LeftShift" }, Esquive = { "Esquive", "Q" }, Cible = { "Verrouiller une cible", "Z" },
 	Mediter = { "Méditer", "G" }, Perso = { "Mon personnage", "C" }, Carte = { "Carte du monde", "M" }, Aide = { "Afficher l'aide", "H" }, Atelier = { "Atelier de techniques", "T" }, Secte = { "Secte", "Y" }, QG = { "Quartier général", "U" },
 	Epee = { "Prendre l'épée", "One" }, Poing = { "Combattre à mains nues", "Two" }, Lance = { "Prendre la lance", "Three" },
 	Pilule1 = { "Pilule de sang", "Four" }, Pilule2 = { "Pilule de Qi", "Five" }, Pilule3 = { "Pilule du tigre", "Six" }, Pilule4 = { "Pilule de purge", "Seven" },
@@ -79,6 +90,11 @@ Config.LearnNeeded = 8 -- essais pour réapprendre une technique avec une autre 
 Config.MaxStars = 12
 Config.ComboWindow = 1.2 -- temps maximum entre deux touches d'une suite
 Config.ParryWindow = 0.35
+Config.DodgeWindow = 0.2 -- esquivé pile à temps : l'autre est déséquilibré
+Config.CounterTime, Config.CounterPower = 1.6, 1.3 -- le premier coup après une défense parfaite
+Config.SwingSpeed = 0.55 -- allure pendant qu'on frappe
+-- Posture : elle monte à chaque coup encaissé, bien plus vite en garde. Pleine, elle cède.
+Config.Posture = { Light = 5, Heavy = 12, Tech = 12, Guard = 2.3, Parry = 34, Dodge = 18, Rest = 1.5, Heal = 14, Break = 1.6, Power = 1.35, Tiers = { 70, 100, 150, 220 } }
 
 Config.WeaponOrder = { "Epee", "Poing", "Lance" }
 Config.Weapons = {
@@ -470,6 +486,11 @@ function Config.Draw(order, list, k)
 		if left < 0 then return id end
 	end
 	return order[1]
+end
+-- La maison où l'on est né : sa tenue, son emblème et son Qi dès le premier jour
+function Config.BirthHouse(birth)
+	local family = birth and Config.Families[birth.Family or 0]
+	return family and (family.Id or family.Name) or nil
 end
 function Config.OriginText(birth)
 	local family = Config.Families[birth.Family or 0]

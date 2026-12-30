@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v29, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v30, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -15,9 +15,10 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v27 : Shaolin (3 933 pièces) et Wudang (3 639) refaits sur le modèle du Mont Hua, chacun avec bibliothèque, alchimie, forge, grotte et 3 manuels ; éléments communs dans `Ailes.lua`, emplacements dans `Config.Quarters` ; escaliers intérieurs de 6 studs dans les grandes salles. `CASE=1 python3 lieux.py <Id>` contrôle finement les trajets à pied (couloir de 4 studs) sans rien écrire
 - v28 : clan Tang (`Tang.lua`, 3 952 pièces) et famille Namgung (`Namgung.lua`, 3 998) refaits sur le même modèle, chacun avec bibliothèque, alchimie, forge, grotte et 3 manuels ; rayon des deux domaines porté à 310
 - v29 : Culte refait (`Culte.lua`, 3 781 pièces : forteresse de la Flamme Sacrée, autel vénéré, glyphe 火) ; Secte Hao = 24e domaine (`Hao.lua`, 3 318 pièces, caché, Vallon des Lanternes), rejoignable, avec chef, arts, manuels, quartiers et second point d'écoute. Rien au bord de la route à moins de 130 studs des grandes portes (`gateNear` dans `Wilds.lua`), sabres des Peng écartés de la porte. Un nouveau domaine se met toujours en dernier dans `Config.Domains` (relais sauvés par numéro)
+- v30 : un PNJ frappé garde son corps (`People.Wear` coud le corps de l'habitant sur le R15, `town.skin` côté serveur, `Folk.Master`), emblème de maison dans le dos ; né dans une famille = tenue, emblème et Qi de la maison (`Config.BirthHouse`) ; gestes par arme (`Style.Stances/Guards/Swing`, attribut `Geste`, événement `swing`) ; module écran `Duel.lua` (attitudes, ralenti, posture, verrouillage touche Cible) ; posture et défenses parfaites (`town.strain`, `town.perfect`, `Config.Posture`) ; allure x0,55 en frappant ; `C.Pace` (marche, pas léger, saut par royaume, envoyés en privé) ; `Config.WallLeap`. Server.lua assemblé : 195,6 ko sur 200, tout nouveau code serveur va dans un module
 
 ## Restant / bugs connus
-- Non testé dans Studio : v18 à v29 (surtout fluidité, StreamingEnabled à cocher à la main)
+- Non testé dans Studio : v18 à v30 (surtout fluidité, StreamingEnabled à cocher à la main)
 - Contrôle d'épée des chefs absent
 - Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
 - Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma

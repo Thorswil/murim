@@ -14,7 +14,7 @@ do
 		model.Parent = fighters
 		pcall(function() root:SetNetworkOwner(nil) end)
 		local e = newEnt(model, hum, root, nil)
-		town.dress(e, { town = { Look = Config.Outfits[fight.Id], Outfit = fight.Id, Owned = {}, Armour = 0 } })
+		town.skin(e, { Job = (spec.Tier == 4 and "Maître " or spec.Tier == 3 and "Ancien " or "Disciple ") .. fight.Id, Seed = spec.Tier == 4 and Folk.Master(fight.Id) or math.floor(at.X * 7 + at.Z * 3) % 900 + 1 }, spec.Weapon, fight.Id)
 		e.boss, e.hitBy, e.nextTech = spec.Boss, {}, now() + 5
 		giveWeapon(e, spec.Weapon)
 		play(e, "Idle")

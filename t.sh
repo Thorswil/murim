@@ -1,3 +1,3 @@
-cd /home/user/murim; for f in test test_rancune test_v21 test_ecran test_portes test_ombres test_combat test_qi test_corps; do python3 $f.py & done; wait
-for p in t:to tr:tr tv:tv te:te tp:tp tq:tq tc:tc tk:tk tk2:tk2 tb:tb; do timeout 100 /home/user/luau/luau -O2 /tmp/${p%%:*}.lua > /tmp/${p##*:}.txt 2>&1 & done; wait
-for f in to tr tv te tp tq tc tk tk2 tb; do grep -v "^ok" /tmp/$f.txt | cut -c1-600; grep -c "^ok" /tmp/$f.txt; done
+cd /home/user/murim; for f in test test_rancune test_v21 test_ecran test_portes test_ombres test_combat test_qi test_corps test_duel; do python3 $f.py & done; wait
+for p in t:to tr:tr tv:tv te:te tp:tp tq:tq tc:tc tk:tk tk2:tk2 tb:tb td:td td2:td2; do timeout 100 /home/user/luau/luau -O2 /tmp/${p%%:*}.lua > /tmp/${p##*:}.txt 2>&1 & done; wait
+for f in to tr tv te tp tq tc tk tk2 tb td td2; do grep -v "^ok" /tmp/$f.txt | cut -c1-600; grep -c "^ok" /tmp/$f.txt; done

@@ -141,11 +141,16 @@ function law.count(player, house)
 	end
 	return mine, all
 end
+-- L'apparence exacte de l'habitant i, la même que sur l'écran des joueurs (module Habitants)
+function law.look(i)
+	local who = Folk.List[i]
+	return { Seed = i * 3 + 1, Job = who.Extra.Style or who.Job, Scale = who.Extra.Scale }
+end
 -- Un garde en faction quitte son poste et devient un combattant
 function law.summon(player, p, i, cf)
 	local t = now()
 	law.show({ { I = i, Kind = "Parti", At = cf, Free = t + 90 } })
-	task.spawn(law.run, player, p, Folk.List[i].Job == "Garde" and GUARD or Folk.List[i].Job == "Chef de l'Alliance" and CHIEF or CAPTAIN, cf + Vector3.new(0, 3, 0))
+	task.spawn(law.run, player, p, Folk.List[i].Job == "Garde" and GUARD or Folk.List[i].Job == "Chef de l'Alliance" and CHIEF or CAPTAIN, cf + Vector3.new(0, 3, 0), nil, law.look(i))
 end
 function law.level(p) return p.wanted >= 300 and 3 or p.wanted >= 100 and 2 or 1 end
 function law.chase(player, p, delay)
@@ -199,7 +204,7 @@ function law.leap(e, target)
 	e.model:PivotTo(CFrame.new(goal + Vector3.new(0, 2, 0)))
 	e.root.AssemblyLinearVelocity = Vector3.zero
 end
-function law.run(player, p, spec, at, house)
+function law.run(player, p, spec, at, house, look)
 	local ok, model, hum, root = pcall(buildHuman, spec.Title or spec.Boss and "Capitaine de la garde" or "Garde de Luoyang", spec.Cloth or spec.Boss and Color3.fromRGB(130, 34, 34) or Color3.fromRGB(46, 58, 92), Color3.fromRGB(36, 32, 40), spec.Health, spec.Speed, at)
 	if not ok or not hum or not root then
 		warn("[Murim] Un garde n'a pas pu apparaître :", model)
@@ -210,11 +215,8 @@ function law.run(player, p, spec, at, house)
 	local e = newEnt(model, hum, root, nil)
 	e.law, e.boss, e.hitBy, e.nextTech, e.house = player, spec.Boss, {}, now() + 3, house
 	law.guards[e] = true
-	if house then
-		town.dress(e, { town = { Look = Config.Outfits[house], Outfit = house, Owned = {}, Armour = 0 } })
-	else
-		pcall(law.armour, model, spec.Boss)
-	end
+	look = look or spec.Look or { Job = spec.Boss and "Capitaine de la garde" or "Garde", Seed = math.random(1, 900) }
+	if not town.skin(e, look, spec.Weapon, house) and not house then pcall(law.armour, model, spec.Boss) end
 	giveWeapon(e, spec.Weapon)
 	play(e, "Idle")
 	local rng = Random.new()
@@ -310,7 +312,8 @@ function law.warrior(id, job, i)
 		Tier = master and 4 or elder and 3 or (guard or inner) and 2 or 1, Qi = id,
 		Title = master and art.Master or inner and "Disciple interne · " .. law.house[id].Name or string.match(job, "^%S+") .. " · " .. law.house[id].Name, Cloth = cloth, Weapon = art.Weapon, Color = law.house[id].Color,
 		Health = math.floor((master and 420 or elder and 170 or guard and 115 or inner and 105 or 85) * k), Light = (master and 10 or elder and 8 or guard and 7 or 6) * k, Heavy = (master and 18 or elder and 14 or guard and 12 or 10) * k,
-		Speed = master and 20 or 19,
+		Speed = master and 27 or elder and 23 or inner and 20 or 18, -- le royaume se voit dans les jambes
+		Look = { Job = (master and "Maître " or elder and "Ancien " or guard and "Garde " or "Disciple ") .. id, Seed = i and i * 3 + 1 or math.random(1, 900) },
 	}
 	if master then spec.Boss, spec.Tech, spec.TechDelay, spec.Name, spec.Seed, spec.Shape = true, 26 * k, 7, art.Tech, #id * 311, #id % 6 + 1 end
 	return spec
@@ -319,7 +322,7 @@ end
 function law.rise(player, p, i, cf)
 	local who = Folk.List[i]
 	law.show({ { I = i, Kind = "Parti", At = cf, Free = now() + 60 } })
-	task.spawn(law.run, player, p, law.warrior(who.House, who.Job, i), cf + Vector3.new(0, 3, 0), who.House)
+	task.spawn(law.run, player, p, law.warrior(who.House, who.Job, i), cf + Vector3.new(0, 3, 0), who.House, law.look(i))
 end
 function law.affront(player, p, i, cf, damage)
 	local who = Folk.List[i]

@@ -277,7 +277,7 @@ local function showHelp(on)
 	helpOn = on
 	techList.Visible = on
 	help.Visible = on and not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
-	help.Text = keyed("[L] : légère   ·   [H] : lourde   ·   [P] : parade   ·   [Esquive] : esquive   ·   [Leger] maintenu : pas léger   ·   [Mediter] : méditer   ·   [Epee] [Poing] [Lance] : arme\n[Perso] : mon personnage   ·   [Atelier] : techniques   ·   [Secte] : secte   ·   [QG] : QG   ·   Espace contre un mur : grimper   ·   [Aide] : cacher")
+	help.Text = keyed("[L] : légère   ·   [H] : lourde   ·   [P] : parade   ·   [Esquive] : esquive   ·   [Cible] : verrouiller   ·   [Leger] maintenu : pas léger   ·   [Mediter] : méditer   ·   [Epee] [Poing] [Lance] : arme\n[Perso] : mon personnage   ·   [Atelier] : techniques   ·   [Secte] : secte   ·   [QG] : QG   ·   Espace contre un mur : grimper   ·   [Aide] : cacher")
 	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not on) end) -- elle recouvrirait les techniques
 end
 ACTIONS.Aide = function() showHelp(not helpOn) end
@@ -304,6 +304,7 @@ local function ringed(pos)
 	return Vector3.new(d.X, 0, d.Z).Magnitude <= Config.RingRadius
 end
 
+local duel = {} -- verrouillage et rythme des coups, rempli par le module Duel
 local faceId = 0
 local function faceNearest()
 	local root, hum = myRoot()
@@ -325,6 +326,7 @@ local function faceNearest()
 			end
 		end
 	end
+	best = duel.Target and duel.Target() or best
 	if not best then return end
 	local target = Vector3.new(best.Position.X, root.Position.Y, best.Position.Z)
 	if (target - root.Position).Magnitude < 0.5 then return end
@@ -406,6 +408,7 @@ local setPanel -- défini avec l'atelier
 local wantLight = false -- pas léger demandé
 ACTIONS.L, ACTIONS.H, ACTIONS.P = function() press("L") end, function() press("H") end, function() press("P") end
 ACTIONS.Esquive = dodge
+ACTIONS.Cible = function() if not panelOpen and not placing and duel.Lock then duel.Lock() end end
 ACTIONS.Leger = function() wantLight = true end
 ACTIONS.Mediter = function() if not panelOpen and not placing then actionEvent:FireServer("meditate") end end
 for id, which in pairs({ Atelier = "lab", Secte = "sect", QG = "hq", Perso = "me" }) do ACTIONS[id] = function() if not placing then setPanel(which) end end end
@@ -441,6 +444,7 @@ if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 	touch("Lourde", -165, -140, 66, KEYCOLOR.H, function() press("H") end)
 	touch("Parade", -90, -165, 66, KEYCOLOR.P, function() press("P") end, release)
 	touch("Esquive", -245, -50, 58, GREY, dodge)
+	touch("Cible", -245, -118, 50, GREY, function() ACTIONS.Cible() end)
 	touch("Qi", -240, -118, 48, GREY, function() actionEvent:FireServer("meditate") end)
 	touch("Secte", -92, -240, 48, GREY, function() setPanel("sect") end)
 	touch("QG", -92, -300, 48, GREY, function() setPanel("hq") end)
@@ -1193,14 +1197,16 @@ task.spawn(function() workshop:InvokeServer("get") end)
 ------------------------------------------------------------------
 -- Animation du corps, articulation par articulation
 ------------------------------------------------------------------
-local JOINT = {
-	RS = "RightShoulder", RE = "RightElbow", LS = "LeftShoulder", LE = "LeftElbow", W = "Waist", N = "Neck",
-	RH = "RightHip", RK = "RightKnee", LH = "LeftHip", LK = "LeftKnee", R = "Root",
-}
-local bodies = setmetatable({}, { __mode = "k" }) -- [Model] = articulations
 local posing = {} -- [Model] = technique en cours
 local sitting = {} -- [Model] = 0 à 1
 local holds = {} -- [Model] = garde ou escalade en cours
+local relax, applyPose
+do
+local JOINT = {
+	RS = "RightShoulder", RE = "RightElbow", RW = "RightWrist", LS = "LeftShoulder", LE = "LeftElbow", W = "Waist", N = "Neck",
+	RH = "RightHip", RK = "RightKnee", LH = "LeftHip", LK = "LeftKnee", R = "Root",
+}
+local bodies = setmetatable({}, { __mode = "k" }) -- [Model] = articulations
 local written = setmetatable({}, { __mode = "k" }) -- dernière valeur posée par nous
 
 local function jointsOf(model)
@@ -1217,16 +1223,17 @@ local function jointsOf(model)
 	bodies[model] = found
 	return found
 end
-local function relax(model)
+function relax(model)
 	for _, joint in pairs(jointsOf(model)) do
 		if written[joint] == joint.Transform then joint.Transform = CFrame.identity end
 		written[joint] = nil
 	end
 end
-local function applyPose(model, pose, weight, lift)
+local LEGS = { RH = true, RK = true, LH = true, LK = true, R = true }
+function applyPose(model, pose, weight, lift, upper)
 	for id, joint in pairs(jointsOf(model)) do
 		local v = pose[id]
-		if not v then continue end
+		if not v or upper and LEGS[id] then continue end
 		-- Une pose peut ne donner que les premiers angles : les autres valent 0
 		local goal = CFrame.Angles(math.rad(v[1] or 0), math.rad(v[2] or 0), math.rad(v[3] or 0))
 		if id == "R" then goal = CFrame.new(v[4] or 0, (v[5] or 0) + (lift or 0), v[6] or 0) * goal end
@@ -1237,6 +1244,7 @@ local function applyPose(model, pose, weight, lift)
 		written[joint] = joint.Transform
 	end
 end
+end
 RunService.Stepped:Connect(function(_, dt)
 	for model, p in pairs(posing) do
 		local t = os.clock() - p.Start
@@ -1245,7 +1253,10 @@ RunService.Stepped:Connect(function(_, dt)
 			relax(model)
 		else
 			local pose, weight = Style.Sample(p.Built, t)
-			applyPose(model, pose, weight)
+			-- Frapper en courant : le buste frappe, les jambes continuent
+			local root = p.Built.Swing and model:FindFirstChild("HumanoidRootPart")
+			local v = root and root.AssemblyLinearVelocity
+			applyPose(model, pose, weight, nil, v and v.X * v.X + v.Z * v.Z > 16)
 		end
 	end
 	-- Garde et escalade
@@ -1262,7 +1273,7 @@ RunService.Stepped:Connect(function(_, dt)
 				h.last = root and root.Position
 				h.Pose = Style.Climb(math.sin(h.y * 0.9))
 			elseif goal == 1 then
-				h.Pose, h.last = Style.Guard, nil
+				h.Pose, h.last = Style.Guards[model:GetAttribute("Geste") or "Poing"] or Style.Guards.Poing, nil
 			end
 			if h.k <= 0 and goal == 0 then
 				holds[model] = nil
@@ -1406,7 +1417,7 @@ function fx.pop(d)
 	Debris:AddItem(holder, 1)
 end
 function fx.slash(d)
-	if d.Model and posing[d.Model] then posing[d.Model].Start = math.min(posing[d.Model].Start, os.clock() - posing[d.Model].Built.Length) end -- un coup normal coupe la fin du geste
+	if d.Model and posing[d.Model] and not posing[d.Model].Built.Swing then posing[d.Model].Start = math.min(posing[d.Model].Start, os.clock() - posing[d.Model].Built.Length) end -- un coup normal coupe la fin du geste
 	if not near(d.CF.Position) then return end
 	arc(d.CF, d.Range * 0.7, d.Angle, PAPER, d.Heavy and 1.6 or 0.9, d.Heavy and 0.28 or 0.18, d.Heavy and 0.7 or math.random() - 0.5)
 end
@@ -1447,7 +1458,7 @@ end
 function fx.cast(d)
 	local root = d.Model and d.Model:FindFirstChild("HumanoidRootPart")
 	if not root or not near(root.Position) then return end
-	if d.Seed then posing[d.Model] = { Start = os.clock(), Built = Style.Build(d.Seed, d.Time, d.Hits or 1) } end
+	if d.Seed then posing[d.Model] = { Start = os.clock(), Built = Style.Build(d.Seed, d.Time, d.Hits or 1, d.Model:GetAttribute("Geste")) } end
 	-- Nom de la technique, façon case de manhwa
 	local bb = make("BillboardGui", { Size = UDim2.new(0, 460, 0, 60), StudsOffset = Vector3.new(0, 5.5, 0), AlwaysOnTop = true }, root)
 	local l = label({
@@ -1630,6 +1641,11 @@ function fx.leap(d) -- pas léger d'un garde
 	for _, pos in ipairs({ d.From, d.To }) do if near(pos) then fx.ring(pos - Vector3.new(0, 2.4, 0), PAPER, 1, 9, 0.35) end end
 end
 require(folder:WaitForChild("QiEcran")).Effects({ fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, arc = arc, fxFolder = fxFolder, player = player })
+require(folder:WaitForChild("Duel")).Start({
+	fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, player = player, posing = posing, relax = relax, applyPose = applyPose, gui = gui,
+	fighters = fighters, myRoot = myRoot, ringed = ringed, tell = tell, face = faceNearest,
+	busy = function(model) return holds[model] ~= nil or (sitting[model] or 0) > 0 end, closed = function() return panelOpen or placing ~= nil and placing ~= false end,
+}, duel)
 -- Le Qi arrive en privé. Posé ici, l'attribut reste sur cet écran : ni le serveur ni les autres ne le voient.
 function fx.qi(q, max)
 	player:SetAttribute("Qi", q)
@@ -1750,7 +1766,7 @@ do
 	RunService.Heartbeat:Connect(function(dt)
 		local root, hum = myRoot()
 		if not root then return end
-		if hum.Health < lastHealth or comboCount > 0 then calm = 0 end
+		if hum.Health < lastHealth then calm = 0 end
 		lastHealth = hum.Health
 		calm += dt
 		local model = player.Character
@@ -1763,6 +1779,8 @@ do
 		local fast = wish and on
 		local speedMult = state.Speed or 1 -- reçu en privé : un attribut public trahirait le royaume
 		local goal = (fast and Config.LightSpeed(player:GetAttribute("Qi") or 0, player:GetAttribute("QiMax") or Config.MaxQi) or Config.WalkSpeed) * speedMult
+		if fast then goal *= state.Rush or 1 end
+		if os.clock() < (duel.Until or 0) then goal *= Config.SwingSpeed end -- on frappe sans s'arrêter
 		if (model:GetAttribute("Ralenti") or 0) > Workspace:GetServerTimeNow() then goal *= 0.55 end
 		if math.abs(hum.WalkSpeed - goal) > 0.05 then hum.WalkSpeed = goal > hum.WalkSpeed and math.min(goal, hum.WalkSpeed + dt * 45) or math.max(goal, hum.WalkSpeed - dt * 90) end
 		-- Des bonds plus longs aussi
@@ -1772,7 +1790,8 @@ do
 			base = jumps[hum]
 		end
 		local boost = fast and (player:GetAttribute("Qi") or 0) > 0
-		hum.JumpPower, hum.JumpHeight = base[1] * (boost and 1.3 or 1), base[2] * (boost and 1.65 or 1)
+		local high = state.Jump or 1 -- le royaume donne la hauteur ; la puissance en est la racine
+		hum.JumpPower, hum.JumpHeight = base[1] * (boost and 1.3 or 1) * math.sqrt(high), base[2] * (boost and 1.65 or 1) * high
 	end)
 	-- Tout le monde voit le souffle sous les pieds, et la course bras en arrière
 	local nextPuff, leaning = 0, {}
@@ -1951,14 +1970,13 @@ do
 			return
 		end
 		leaps += 1
-		-- Vers la direction choisie si elle s'éloigne du mur, sinon tout droit
-		local dir = normal
-		local move = hum.MoveDirection
-		if move.Magnitude > 0.1 and move:Dot(normal) > 0.35 then dir = level(move).Unit end
+		-- On rebondit vers là où l'on se dirige, sinon vers là où l'on regarde
+		local look, power = camera.CFrame.LookVector, math.sqrt(state.Jump or 1)
+		local dir = Config.WallLeap(normal, hum.MoveDirection, look)
 		actionEvent:FireServer("leap")
-		stop(UP * (46 + body * 0.6))
+		stop(UP * (46 + body * 0.6 + math.clamp(look.Y, 0, 0.8) * 14) * power) -- lever les yeux fait monter plus haut
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + dir)
-		flight = { Dir = dir, Start = os.clock(), Push = slide(dir * Config.LeapSpeed(body), 0.5) }
+		flight = { Dir = dir, Start = os.clock(), Push = slide(dir * Config.LeapSpeed(body) * power, 0.5) }
 		fx.ring(root.Position, Config.Colors[state.Color].Color, 2, 9, 0.35)
 	end
 

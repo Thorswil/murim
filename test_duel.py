@@ -1,0 +1,73 @@
+# Posture, parade et esquive parfaites, gestes, apparence des combattants, naissance, saut mural
+src=open('/home/user/murim/test.py').read().replace("open('/tmp/t.lua','w').write(mock)","")
+ns={};exec(src,ns);m=ns['mock'];m=m[:m.index('local hp=function()')]
+m+=r'''
+people=true
+local PA=obj("Player",{Name="V",UserId=11,DisplayName="V"}) PA.Character=rig("V",V.new(4000,3,900)) DB.Joueur_11={Version=1,Rep=0,Birth={Origin="Orphelin",Talent="Ordinaire"},Techs={},Weapon="Epee",Color=1,Res={Or=100},Passes={Peng=1e18,Zzz=5,Tang="x"},Met={Peng=1}} PL.PlayerAdded:Fire(PA) run(2) PL.GetPlayers=function() return {PA} end
+P1.Character.ch.HumanoidRootPart.Position=V.new(-900,3,900) P2.Character.ch.HumanoidRootPart.Position=V.new(-900,3,900)
+local r,h=PA.Character.ch.HumanoidRootPart,PA.Character.ch.Humanoid h.MaxHealth=1e6 h.Health=1e6
+local cx=COMM.ctx local D=FAC.ById local function A(k,a) run(1) return ws.OnServerInvoke(PA,k,a) end local function go(p) groundY=p.Y-3 r.Position=p r.CFrame=cf(p,V.new(0,0,-1)) end
+local ev={} local a0=fx.FireAllClients fx.FireAllClients=function(s,k,d,...) table.insert(ev,{k,d,T}) return a0(s,k,d,...) end local function n(k,f) local c=0 for _,x in ev do if x[1]==k and (not f or f(x[2])) then c+=1 end end return c end
+local me for _,e in cx.ents do if e.player==PA then me=e end end
+
+-- posture, défenses parfaites, contre
+local POS=CFG.Posture
+local LAWS=cx.law
+local worn={} local G={Look=function(seed,job) return {Prop=job:find("Maître") and "Maitre" or "Epee",Job=job,Seed=seed} end,Wear=function(m,look,scale,seed) table.insert(worn,{look.Job,seed,scale,look.Prop}) end,Crest=function() end} for k,v in G do GENS[k]=v end fold.ch.Gens=GENS
+local function foe(id,job,z) local s=LAWS.warrior(id,job,1) local _,m,hu,ro=pcall(cx.buildHuman,"X",nil,nil,s.Health,s.Speed,cf(V.new(3900,26.75,900+(z or 5)))) ro.Position=V.new(3900,26.75,900+(z or 5)) ro.CFrame=cf(ro.Position,V.new(0,0,-1)) hu.MaxHealth=1e6 hu.Health=1e6 local e=cx.newEnt(m,hu,ro,nil) e.tier=s.Tier e.boss=s.Boss return e,s end
+go(V.new(3900,26.75,900)) h.MaxHealth=1e6 h.Health=1e6 r.CFrame=cf(r.Position,V.new(0,0,1))
+local function hit(a,b,d,o) local x=b.hum.Health cx.strike(a,b,d,o or {}) return x-b.hum.Health end
+local e=foe("MontHua","Disciple") local base=hit(me,e,10) check("un coup léger entame la posture : "..e.posture,e.posture>5 and e.posture<10 and e.model.at.Posture==math.floor(e.posture))
+run(1) local before=e.posture run(8) check("elle se reprend seule : "..before.." puis "..e.posture,e.posture==0 and e.model.at.Posture==0)
+local n1=0 repeat hit(me,e,10,{Heavy=true}) n1+=1 until e.broken or n1>40 check("garde brisée après "..n1.." lourds",e.broken~=nil and n1>=5 and n1<=10 and e.stun>T+1.4 and n("perfect",function(d) return d.Kind=="Brise" end)==1)
+local open=hit(me,e,10) check("brisée, elle encaisse plus : "..open.." contre "..base,math.abs(open/base-POS.Power)<=0.06)
+run(3) e.blocking=true e.guardAt=-99 e.blockAt=-99 e.posture=0 e.broken=nil hit(me,e,10,{Heavy=true}) check("en garde, la posture monte plus vite : "..e.posture,e.posture>12*100/70*2)
+e.blocking=false local m4=foe("MontHua","Maître") m4.posture=0 hit(me,m4,10,{Heavy=true}) check("un maître tient mieux : "..m4.posture,m4.posture<6)
+-- esquive parfaite puis contre
+e.posture,e.stun=0,0 me.stun,me.blocking,me.invuln=0,false,0 me.qi=20 ev={} run(3) act.OnServerEvent:Fire(PA,"dodge") check("l'esquive part",me.dodgeAt==T) local lost=hit(e,me,30) check("esquive parfaite",lost==0 and n("perfect",function(d) return d.Kind=="Esquive" and d.By==me.model end)==1 and me.counter>T and e.stun>T and e.posture>0)
+hit(e,me,30) check("une seule récompense par esquive",n("perfect")==1) local c1=hit(me,e,10) check("le contre part plus fort : "..c1,math.abs(c1/base-CFG.CounterPower)<0.01 and me.counter==nil)
+run(4) ev={} act.OnServerEvent:Fire(PA,"dodge") run(0.27) hit(e,me,30) check("esquive trop tôt : pas de récompense",n("perfect")==0) run(3)
+-- gestes
+ev={} act.OnServerEvent:Fire(PA,"key","L") run(0.9) act.OnServerEvent:Fire(PA,"release") local sw for _,x in ev do if x[1]=="swing" then sw=x[2] end end check("un coup envoie son geste",sw and sw.Model==me.model and sw.Wind>0 and sw.Rest>0 and sw.N>=1) check("arme connue de l'écran : "..tostring(me.model.at.Geste),me.model.at.Geste=="Epee")
+-- apparence
+worn={} local e2=foe("Peng","Disciple",9) check("habillé comme l'habitant",cx.skin(e2,{Job="Disciple Peng",Seed=19,Scale=1.1},"Epee","Peng") and worn[1][1]=="Disciple Peng" and worn[1][2]==19 and worn[1][3]==1.1 and worn[1][4]=="Aucun" and e2.sabre) cx.giveWeapon(e2,"Epee") check("un Peng manie le sabre",e2.model.at.Geste=="Sabre")
+cx.skin(m4,{Job="Maître MontHua",Seed=4},"Epee","MontHua") check("un maître garde son objet",m4.own and worn[2][4]=="Maitre")
+local ok=true for i,who in cx.Folk.List do local l=LAWS.look(i) if l.Seed~=i*3+1 or l.Job~=(who.Extra.Style or who.Job) then ok=false end end check("même personne debout et au combat",ok)
+-- naissance dans une famille
+local fam for i,f in CFG.Families do if f.Id=="Tang" or f.Name=="Tang" then fam=i end end local house=CFG.BirthHouse({Family=fam}) check("maison de naissance : "..tostring(house),house~=nil and CFG.Outfits[house]~=nil and CFG.Outfits[house].Glyph~=nil and CFG.QiAttr[house]~=nil and CFG.QiOf({birth={Family=fam}})==house and CFG.BirthHouse({})==nil and CFG.BirthHouse(nil)==nil)
+for i,f in CFG.Families do local id=CFG.BirthHouse({Family=i}) if not CFG.Outfits[id] then check("famille sans tenue "..tostring(id),false) end end
+-- saut mural
+local N=V.new(0,0,1) local function near2(a,b) return math.abs(a-b)<0.02 end local j=CFG.WallLeap(N,V.new(1,0,0),V.new(0,0,-1)) check(string.format("rebond de côté %.2f %.2f",j.X,j.Z),j.X>0.85 and j.Z>0.3) j=CFG.WallLeap(N,V.new(),V.new(0.7,0.5,0.7)) check("rebond vers le regard",near2(j.X,j.Z) and j.X>0.6 and j.Y==0) j=CFG.WallLeap(N,V.new(0,0,-1),V.new(0,0,-1)) check("jamais dans le mur",near2(j.Z,1) and near2(j.X,0)) j=CFG.WallLeap(N,V.new(0,0,-1),V.new(0,1,0)) check("vecteurs bornés",near2(j.Magnitude,1))
+for i=2,7 do for _,k in {"Speed","Rush","Jump"} do assert(CUL.Pace[k][i]>CUL.Pace[k][i-1]) end end check("chaque royaume va plus vite et plus haut",true)
+check("maître plus rapide qu'un disciple",LAWS.warrior("MontHua","Maître",1).Speed>LAWS.warrior("MontHua","Disciple",1).Speed*1.4)
+'''
+m=m.replace('local function require(m) ','local GENS={} local function require(m) if m==GENS then return GENS end ',1)
+open('/tmp/td.lua','w').write(m)
+rd=lambda f:open('/home/user/murim/src/'+f).read()
+# L'écran du duel (Duel.lua) avec de vrais vecteurs : gestes, ralenti, barres, verrouillage
+q=open('/home/user/murim/test_qi.py').read(); ns={}; exec(q[:q.index("open('/tmp/tk.lua'")],ns); pre=ns['lua']; pre=pre[:pre.index('local Q=(function()')]
+pre=pre.replace('Heartbeat={Connect=function(_,f) beat=f end}','Stepped={Connect=function(_,f) step=f end},BindToRenderStep=function(_,n,p,f) cam=f end').replace('KeyboardEnabled=not touch}','KeyboardEnabled=not touch,InputBegan={Connect=function(_,f) mouse=f end}},Lighting=node("L")').replace('local tags={','local step,cam,mouse local tags={',1).replace('TOUCH','false')
+d2=pre+r'''
+local memo={} local function en2(p) if not memo[p] then memo[p]=setmetatable({n=p,Value=1},{__index=function(s,k) return en2(p.."."..k) end}) end return memo[p] end Enum=en2("E")
+local rd={} local rn=Random.new
+local Style=(function() '''+rd('Style.lua')+r''' end)()
+local CFGM,STYM={},{} local D=(function() local script={Parent={WaitForChild=function(_,n) return n=="Style" and STYM or CFGM end}} local require=function(m) return m==STYM and Style or Config end '''+rd('Duel.lua')+r''' end)()
+function N:FindFirstChildOfClass(n) for _,c in self.ch do if c.ClassName==n then return c end end end function N:Play() end
+local function make(c,p,par) return node(c,p,par) end local folder=node("Folder",{},WS) local function fxPart(p) return make("Part",p,folder) end local function fade(p,s) assert(s>0) Debris:AddItem(p,s) end
+local shown,poses,faces={},0,0 local fx={ring=function(p) assert(p.X) end,shake=function() end} local posing={} local F2=node("Folder",{},WS) local closed=false local said
+local function man(x,z,par) local m=node("Model",{Name="M"},par) make("Part",{Name="HumanoidRootPart",Size=V.new(2,2,1),CFrame=CFrame.new(x,3,z)},m) make("Part",{Name="UpperTorso",Size=V.new(2,2,1),CFrame=CFrame.new(x,3,z),Transparency=0},m) local h=make("Humanoid",{Health=100,MoveDirection=V.new()},m) m.Hum=h return m end
+local me=man(0,0,WS) pl.Character=me local cm=WS.CurrentCamera cm.CFrame=CFrame.lookAt(V.new(0,8,14),V.new(0,3,0)) cm.Focus=CFrame.new(0,4,0) cm.CameraType=Enum.CameraType.Custom
+local duel={} D.Start({fx=fx,make=make,near=function(p) return p.Magnitude<150 end,fxPart=fxPart,fade=fade,player=pl,posing=posing,relax=function() end,applyPose=function(m,p,w) assert(w>=0 and w<=1) poses+=1 shown[m]=p end,gui=node("G",{},WS),fighters=F2,myRoot=function() return me.ch[1],me.Hum end,ringed=function() return false end,tell=function(t) said=t end,face=function() faces+=1 end,busy=function() return false end,closed=function() return closed end},duel)
+local n=0 local function ok(t,c) n+=1 print((c and "ok   " or "ECHEC ")..t) end local function tick(s) for i=1,math.ceil(s/0.05) do T+=0.05 for m,p in posing do if T-p.Start>=p.Built.Length then posing[m]=nil else for j,v in (Style.Sample(p.Built,T-p.Start)) do for _,x in v do assert(x==x) end end end end step(0,0.05) cam(0.05) age(0) end end
+duel.Lock() ok("personne : "..tostring(said),duel.Target()==nil and said~=nil)
+local a,b,c=man(3,-20,F2),man(0,18,F2),man(0,-58,F2) duel.Lock() ok("verrouille devant, pas derrière",duel.Target()==a.ch[1]) tick(2)
+local l=cm.CFrame.LookVector ok(string.format("la caméra fait face : %.2f %.2f",l.X,l.Z),l.Z<-0.9 and l.X>0.05 and l.Y<0) ok("sans bouger on reste tourné vers lui",faces>5)
+a.Hum.Health=0 tick(.1) ok("mort : le suivant à moins de 30 pas",duel.Target()==b.ch[1]) b.ch[1].CFrame=CFrame.new(0,3,90) tick(.1) ok("trop loin : relâche",duel.Target()==nil)
+b.ch[1].CFrame=CFrame.new(5,3,-9) mouse({UserInputType=Enum.UserInputType.MouseButton3},false) ok("clic de la molette",duel.Target()==b.ch[1]) duel.Lock() ok("même touche : relâche",duel.Target()==nil)
+for _,w in {"Epee","Sabre","Lance","Poing"} do for _,m in {me,b} do m.at.Geste=w end local seen={} for k=1,4 do for _,hv in {false,true} do fx.swing({Model=me,Heavy=hv,N=k,Wind=.25,Rest=.45}) assert(duel.Until>T) local p=Style.Sample(posing[me].Built,.26) seen[string.format("%d %d %d",p.RS[1],p.RE[1],p.W[2])]=true tick(k==1 and .9 or .35) end end local q=0 for _ in seen do q+=1 end ok(w.." : "..q.." coups différents",q>=4) end
+me.at.Geste="Epee" me.at.Range="Dos" tick(1) local p0=poses shown[me]=nil tick(1) ok("arme rangée : pose normale",shown[me]==nil) me.at.Range=nil tick(1) ok("arme en main : attitude",shown[me]~=nil)
+fx.swing({Model=me,Heavy=false,N=1,Wind=.3,Rest=.4}) local s0=posing[me].Start fx.perfect({Kind="Parade",By=me,On=b,Pos=V.new(0,3,-2)}) tick(.3) ok("ralenti : le geste retarde",posing[me] and posing[me].Start>s0+.15) fx.perfect({Kind="Esquive",By=me,On=b,Pos=V.new(0,3,-2)}) fx.perfect({Kind="Brise",On=b,Pos=V.new(0,3,-2)}) tick(3) age(9)
+b.at.Posture=60 tick(.2) local function bar() for _,x in b.ch[1].ch do if x.Name=="PostureMurim" then return x end end end ok("barre de posture",bar()~=nil) b.at.Posture=0 tick(.2) ok("vide : elle disparaît",bar()==nil)
+ok("effets nettoyés : "..#folder.ch,#folder.ch==0)
+'''
+open('/tmp/td2.lua','w').write(d2)

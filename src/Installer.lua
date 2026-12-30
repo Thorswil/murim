@@ -589,6 +589,8 @@ for _, m in ipairs({
 @@VOIEECRAN@@]==] },
 	{ "QiEcran", [==[
 @@QIECRAN@@]==] },
+	{ "Duel", [==[
+@@DUEL@@]==] },
 }) do
 	local s = Instance.new("ModuleScript")
 	s.Name, s.Source, s.Parent = m[1], m[2], folder
@@ -624,5 +626,5 @@ client.Source = [==[
 @@CLIENT@@]==]
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v29")
-print("Arène murim v29 installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v30")
+print("Arène murim v30 installée ! Appuie sur Play.")
