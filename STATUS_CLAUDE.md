@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v35, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v35b, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -25,6 +25,7 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v34b : mini-carte réduite (100 px, 640 studs), carte sur la touche gravée M aussi en AZERTY. `KeyCode` suit la place anglaise : `Comma` = « ; », `Period` = « : », `Minus` = « ) », `Zero` = « à » ; toujours annoncer à Lionel la touche gravée.
 - v35 (Lot F) : `Client.lua` découpé, même comportement (188 ko puis 3 ko) : 16 modules `Ecran*.lua` posés sous MurimClient, chacun `return function(S)` ; `S` porte ce qu'ils se partagent, `state` est une seule table remplie à chaque envoi du serveur (ne jamais la remplacer), `flag` porte `panel, placing, guard, light, capturing`. `comp.py` vérifie qu'un module ne lit dans `S` que ce qui y est déjà.
 - v35, nouveautés : réglages dans `Traites.lua`. `Formations.lua` (lac des Zhuge : `Config.Mazes` ; cercle d'escouade : `Config.Circle`, touche `Quote` = « ù »). `Maitres.lua` (4 maîtres cachés, `Config.Hermits`, habitants avec `Hermit`, trois saluts puis une leçon par jour). `Meridiens.lua` (action `meridien`, `C.Allowed`, `C.NextMeridian`, `c.Torn` ; `c.Paths = 2` marque les sauvegardes d'après la v35, les anciennes gardent leurs méridiens). Tribulation : `Config.Storm`, effets `tribulation` et `foudre`, envoyés au seul joueur si son royaume est masqué. `town.Pure` : pilules pures. `Manuscrits.lua` (action `livre`, `p.scrolls`, le volé garde ce qu'il a lu). Écran : `SecretsEcran.lua`. Modules à pas et sauvegarde : liste `town.lots` dans `Server.lua` (`unpack`, `pack`, `step`).
+- v35b : marche sur l'eau (`Config.Air.Eau`, royaume 5, pas léger) : plaque `PasSurEau` côté client (`EveilEcran.lua`, `surf`), Qi pris par `onWater` dans `Eveil.lua`. Pas du vide et vol sur l'épée ne se coupent plus en touchant l'eau.
 
 ## Règle d'architecture (Lionel, 2026-12-30)
 - L'infrastructure d'une secte refaite est proportionnelle à sa renommée et à sa puissance : une petite secte a moins de bâtiments, moins hauts et moins riches qu'une grande. 4 000 pièces est un plafond réservé aux plus grandes, pas un but.
@@ -32,7 +33,7 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 ## Restant / bugs connus
 - Non testé dans Studio : v18 à v35 (sauf ce que Lionel a validé en jeu) (surtout fluidité, StreamingEnabled à cocher à la main)
 - Contrôle d'épée des chefs absent
-- Pas codés : Respiration/capacités avancées (marche sur l'eau, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
+- Pas codés : Respiration/capacités avancées (lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
 - Absents : Palais Impérial, tombeaux, élixirs de saut de niveau, maîtres errants (les 4 maîtres cachés sont faits), bas-fonds, karma
 - Invitations dans la secte : pas faites
 - Autres sectes à refaire comme le Mont Hua (étape 2, reste : Zhuge, Murong, Peng, Kunlun, Emei et les autres)

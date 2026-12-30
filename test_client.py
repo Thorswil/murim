@@ -1,7 +1,7 @@
 # Tout l'écran assemblé (MurimClient et ses morceaux) démarre dans un faux Roblox, reçoit l'état, ouvre chaque menu et répond aux touches
 import re,sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg
-t=open('/home/user/murim/murim_v35.lua').read()
+t=open('/home/user/murim/murim_v35b.lua').read()
 mods=dict(re.findall(r'\{ "(\w+)", \[==\[(.*?)\]==\]',t,re.S))
 one=lambda n:re.search(n+r'\.Source = \[==\[(.*?)\]==\]',t,re.S).group(1)
 mods['Style']=one('style');mods['MurimClient']=one('client');mods['Config']=cfg()

@@ -90,6 +90,7 @@ function E.Effects(ctx)
 		params.FilterDescendantsInstances = list
 		return Workspace:Raycast(root.Position, V3(0, -reach, 0), params)
 	end
+	local pad -- la marche invisible posée sur l'eau
 	local function sole(root, hum) return hum.RigType == Enum.HumanoidRigType.R15 and hum.HipHeight + root.Size.Y / 2 or 3 end
 	local function finish()
 		if not mode then return end
@@ -119,11 +120,28 @@ function E.Effects(ctx)
 			turn = make("AlignOrientation", { Mode = Enum.OrientationAlignmentMode.OneAttachment, Attachment0 = anchor, MaxTorque = 1e6, Responsiveness = 18, CFrame = root.CFrame.Rotation }, root)
 		end
 	end
+	-- Marcher sur l'eau : au pas léger, dès le royaume « Pic ». On s'arrête, ou le Qi manque : on coule
+	local function surf(model, root, hum)
+		local W, cult = Config.Air.Eau, ctx.state().Cult
+		local able = root and not mode and model:GetAttribute("Leger") and cult and cult.Realm >= W.Realm and not cult.StealthActive and hum.Health > 0
+			and (player:GetAttribute("Qi") or 0) >= (pad and 1 or W.Start)
+		local hit = able and below(root, 9)
+		local foot = root and root.Position.Y - sole(root, hum)
+		if hit and hit.Material == Enum.Material.Water and (pad or foot > hit.Position.Y - 1.2) then
+			-- Matière « verre » : les pas y font le bruit de l'eau
+			pad = pad or make("Part", { Name = "PasSurEau", Anchored = true, CanCollide = true, CanQuery = false, CanTouch = false, Transparency = 1, Material = Enum.Material.Glass, Size = V3(8, 1, 8) }, Workspace)
+			pad.CFrame = CFrame.new(root.Position.X, hit.Position.Y - 0.4, root.Position.Z)
+		elseif pad then
+			pad:Destroy()
+			pad = nil
+		end
+	end
 	RunService.PreSimulation:Connect(function(dt)
 		local model = player.Character
 		local want = model and model:GetAttribute("Vol") or nil
 		if want ~= mode then if want then begin(want) else finish() end end
 		local root, hum = ctx.myRoot()
+		surf(model, root, hum)
 		if not mode then return end
 		if not root then return finish() end
 		local age, look = os.clock() - since, Workspace.CurrentCamera.CFrame.LookVector
@@ -142,7 +160,7 @@ function E.Effects(ctx)
 			local ground = hit and hit.Position.Y or nil
 			if ground and level < ground then level = ground end
 			-- Revenu sur la terre ferme : le pas s'arrête de lui-même
-			if ground and age > 1.6 and foot - ground < 0.35 and root.AssemblyLinearVelocity.Y < 1 then
+			if ground and hit.Material ~= Enum.Material.Water and age > 1.6 and foot - ground < 0.35 and root.AssemblyLinearVelocity.Y < 1 then
 				since = os.clock()
 				return ctx.send("voler", false)
 			end
@@ -154,7 +172,9 @@ function E.Effects(ctx)
 			local flat = V3(drive.VectorVelocity.X, 0, drive.VectorVelocity.Z)
 			if flat.Magnitude > 3 then turn.CFrame = CFrame.lookAt(V3(0, 0, 0), flat) end
 			local hit = age > 1.2 and drive.VectorVelocity.Y < -3 and below(root, 4.4)
-			if hit then
+			if hit and hit.Material == Enum.Material.Water then -- la lame frôle l'eau, elle n'y entre pas
+				drive.VectorVelocity = V3(drive.VectorVelocity.X, 1, drive.VectorVelocity.Z)
+			elseif hit then
 				since = os.clock()
 				ctx.send("voler", false)
 			end
@@ -238,6 +258,7 @@ function E.Effects(ctx)
 	end
 
 	local spray, before = 0, {}
+	local steps = setmetatable({}, { __mode = "k" })
 	RunService.Stepped:Connect(function(_, dt)
 		local seen, held, marked = {}, {}, {}
 		for _, other in ipairs(Players:GetPlayers()) do
@@ -254,6 +275,12 @@ function E.Effects(ctx)
 			elseif air == "Vide" and os.clock() > (posed[model] and posed[model].Next or 0) then
 				posed[model] = { Next = os.clock() + 0.34 }
 				if root.AssemblyLinearVelocity.Magnitude > 3 then fx.ring(root.Position - V3(0, 2.9, 0), (soul(model)), 0.8, 5, 0.6) end
+			end
+			-- Des ronds dans l'eau sous qui la traverse
+			if model:GetAttribute("Leger") and not air and os.clock() > (steps[model] or 0) and root.AssemblyLinearVelocity.Magnitude > 8 then
+				steps[model] = os.clock() + 0.28
+				local hit = below(root, 5)
+				if hit and hit.Material == Enum.Material.Water and root.Position.Y > hit.Position.Y + 1.5 then fx.ring(hit.Position + V3(0, 0.15, 0), Color3.fromRGB(225, 240, 245), 0.6, 6, 0.7) end
 			end
 			local stone = model:GetAttribute("Haltere")
 			if stone then pose = press(serverNow() - stone) elseif model:GetAttribute("Bain") then pose = SOAK end

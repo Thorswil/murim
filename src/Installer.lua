@@ -703,5 +703,5 @@ for _, m in ipairs({
 end
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v35")
-print("Arène murim v35 installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v35b")
+print("Arène murim v35b installée ! Appuie sur Play.")

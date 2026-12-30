@@ -98,5 +98,9 @@ check("brûlé",L(A,"jeter",pr[A].scrolls[1].Uid) and #pr[A].scrolls==1)
 -- essais : repartir de zéro
 studio=true W(A,"admin","reset") studio=false run(1) check("remise à zéro",#pr[A].scrolls==0 and next(pr[A].hermits)==nil and next(pr[A].mazes)==nil)
 
+-- 8. courir sur l'eau : le serveur prend le Qi
+do local rc2=WS.Raycast local wet=true WS.Raycast=function(s,f,d,...) if wet and d.Y==-7 then return {Position=V.new(f.X,f.Y-3,f.Z),Material=Enum.Material.Water} end return rc2(s,f,d,...) end
+local e=me(D) if D.Character.ch.Humanoid.Health<=0 then D.Character.ch.Humanoid.Health=100 end pr[Ed].cultivation.Realm=5 e=me(Ed) e.light=true e.qi=40 local a=e.qi cx.eveil.step(pr[Ed],e,1) check("sur l'eau : 5 Qi par seconde",math.abs(a-e.qi-5)<0.01) pr[Ed].cultivation.Realm=4 a=e.qi cx.eveil.step(pr[Ed],e,1) check("avant le Pic : rien",e.qi==a) pr[Ed].cultivation.Realm=5 wet=false a=e.qi cx.eveil.step(pr[Ed],e,1) check("sur terre : rien",e.qi==a) e.light=nil WS.Raycast=rc2 end
+
 '''
 open('/tmp/tf.lua','w').write(m)

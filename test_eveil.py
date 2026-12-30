@@ -82,15 +82,20 @@ end)()
 local make=node local folder=make("Folder",{Name="MurimEffets"},WS) local function fxPart(p) return make("Part",p,folder) end local function near(p) return (p-WS.CurrentCamera.CFrame.Position).Magnitude<160 end
 local rings=0 local fx={ring=function(p,c,a,b,s) assert(p.X and getmetatable(c)==CM and a and b and s) rings+=1 end}
 local me=node("Model",{Name="moi"},FI) local V3=V.new local at=V3(4000,103,0) local vel=V3(0,0,0) local root=node("Part",{Name="HumanoidRootPart",Size=V3(2,2,1),CFrame=CFrame.new(at),AssemblyLinearVelocity=vel},me)
-tags.Cascade={} local states={} local hum={RigType="R15",HipHeight=2,WalkSpeed=16,MoveDirection=V3(0,0,0),FloorMaterial="Grass",ChangeState=function(_,s) table.insert(states,s) end}
+tags.Cascade={} local states={} local hum={RigType="R15",Health=100,HipHeight=2,WalkSpeed=16,MoveDirection=V3(0,0,0),FloorMaterial="Grass",ChangeState=function(_,s) table.insert(states,s) end}
 pl.Character=me local posing,relaxed,poses,sent={},0,0,{}
-E.Effects({fx=fx,make=make,near=near,fxPart=fxPart,fxFolder=folder,player=pl,posing=posing,relax=function() relaxed+=1 end,applyPose=function(m,p) for k,v in p do for i=1,6 do assert(v[i]==nil or v[i]==v[i]) end end poses+=1 end,fighters=FI,myRoot=function() return root,hum end,state=function() return {} end,send=function(...) table.insert(sent,{...}) end,closed=function() return false end})
-local soil=-1e9 WS.Raycast=function(_,f,d) if soil<=f.Y and soil>=f.Y+d.Y then return {Position=V3(f.X,soil,f.Z)} end end
+E.Effects({fx=fx,make=make,near=near,fxPart=fxPart,fxFolder=folder,player=pl,posing=posing,relax=function() relaxed+=1 end,applyPose=function(m,p) for k,v in p do for i=1,6 do assert(v[i]==nil or v[i]==v[i]) end end poses+=1 end,fighters=FI,myRoot=function() return root,hum end,state=function() return {Cult=st_} end,send=function(...) table.insert(sent,{...}) end,closed=function() return false end})
+local soil,matter=-1e9,nil WS.Raycast=function(_,f,d) if soil<=f.Y and soil>=f.Y+d.Y then return {Position=V3(f.X,soil,f.Z),Material=matter} end end
 local function plate() for _,c in WS.ch do if c.Name=="PasDuVide" then return c end end end
 local function look(x,y,z) WS.CurrentCamera.CFrame=CFrame.lookAt(root.CFrame.Position,root.CFrame.Position+V3(x,y,z)) end
 local function frames(n,f) for i=1,n do T+=1/60 pre_(1/60) step_(0,1/60) if f then f() end age(0) end end
 -- à pied sur le vide : le corps se pose sur la marche invisible
 local function walk() local p=root.CFrame.Position local top=plate() and plate().CFrame.Position.Y+plate().Size.Y/2+3 or -1e9 local y=p.Y-0.5 if y<top then y=top end root.CFrame=CFrame.new(p.X,y,p.Z-hum.MoveDirection.Magnitude*16/60) end
+-- sur l'eau
+do local function pad() for _,c in WS.ch do if c.Name=="PasSurEau" then return c end end end local keep=root.CFrame
+look(0,0,-1) local WATER=Enum.Material.Water soil,matter=100,WATER st_={Realm=5} me.at.Leger=true pl.at.Qi=50 local rr=rings vel=V3(0,0,-20) root.AssemblyLinearVelocity=vel frames(60) check("eau : la marche se pose à la surface",pad()~=nil and math.abs(pad().CFrame.Position.Y+pad().Size.Y/2-100.1)<0.01) check("des ronds dans l'eau",rings>rr)
+st_={Realm=4} frames(2) check("avant le Pic : on nage",pad()==nil) st_={Realm=5} pl.at.Qi=5 frames(2) check("pas assez de Qi pour s'élancer",pad()==nil) pl.at.Qi=50 frames(2) pl.at.Qi=3 frames(2) check("lancé, on tient jusqu'au bout",pad()~=nil) pl.at.Qi=0 frames(2) check("plus de Qi : on coule",pad()==nil) pl.at.Qi=50
+me.at.Leger=nil frames(2) check("à l'arrêt : on coule",pad()==nil) me.at.Leger=true root.CFrame=CFrame.new(4000,101,0) frames(2) check("déjà dans l'eau : rien",pad()==nil) root.CFrame=keep matter=nil frames(2) check("sur la terre : rien",pad()==nil) me.at.Leger=nil root.AssemblyLinearVelocity=V3(0,0,0) soil=-1e9 frames(2) st_=nil end
 look(0,0,-1) me.at.Vol="Vide" frames(120,walk) local y=root.CFrame.Position.Y check("Pas du vide : il tient en l'air ("..string.format("%.2f",y)..")",math.abs(y-103)<0.3 and plate()~=nil)
 hum.MoveDirection=V3(0,0,-1) frames(60,walk) check("il avance à niveau",math.abs(root.CFrame.Position.Y-y)<0.6 and root.CFrame.Position.Z<-10) look(0,-1,-0.3) frames(60,walk) local y2=root.CFrame.Position.Y check("yeux baissés : il descend",y2<y-5) look(0,0.8,-0.6) frames(60,walk) check("yeux levés : il monte",root.CFrame.Position.Y>y2+4)
 soil=root.CFrame.Position.Y-6 look(0,-1,-0.3) sent={} frames(200,function() if not sent[1] then walk() end end) check("la terre ferme : il s'arrête de lui-même",sent[1] and sent[1][1]=="voler" and sent[1][2]==false) me.at.Vol=nil frames(2) check("la marche disparaît",plate()==nil) soil=-1e9

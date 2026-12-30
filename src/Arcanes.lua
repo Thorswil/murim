@@ -35,6 +35,7 @@
 	Config.Air = {
 		Vide = { Name = "Pas du vide", Realm = 6, Qi = 6 },
 		Epee = { Name = "Vol sur l'épée", Sword = 4, Qi = 8, Speed = 58 },
+		Eau = { Name = "Marche sur l'eau", Realm = 5, Qi = 5, Start = 8 }, -- au pas léger, tant qu'il reste du Qi
 		Start = 10, Fight = 2, Roof = 240, Calm = 5,
 	}
 	Config.MeditCrit = 1.8 -- coup reçu en pleine méditation

@@ -143,6 +143,14 @@ return function(ctx)
 		e.model:SetAttribute("Vol", kind)
 		tell(player, kind == "Vide" and "L'air te porte : avance, saute pour monter" or "Ton épée te porte : elle va où tu regardes")
 	end
+	-- Courir sur l'eau : le client pose le pied, le serveur voit l'eau et prend le Qi
+	local wet = RaycastParams.new()
+	local function onWater(p, e, dt)
+		local at = e.root.Position
+		wet.FilterDescendantsInstances = { e.model }
+		local hit = not p.cultivation.StealthActive and Workspace:Raycast(at, Vector3.new(0, -7, 0), wet)
+		if hit and hit.Material == Enum.Material.Water then ctx.setQi(e, e.qi - Config.Air.Eau.Qi * dt) end
+	end
 	local function airborne(p, e, dt)
 		if not free(p, e) or e.climbing or e.meditating or now() < e.stun or e.root.Position.X < 1012 or p.cultivation.StealthActive or e.air == "Epee" and p.weapon ~= "Epee" then return eveil.land(e) end
 		local cost = Config.Air[e.air].Qi * (now() < (e.fought or 0) + 5 and Config.Air.Fight or 1)
@@ -398,7 +406,7 @@ return function(ctx)
 	--------------------------------------------------------------
 	function eveil.step(p, e, dt)
 		if not p.loaded then return end
-		if e.air then airborne(p, e, dt) end
+		if e.air then airborne(p, e, dt) elseif e.light and p.cultivation.Realm >= Config.Air.Eau.Realm then onWater(p, e, dt) end
 		local id = e.meditating and shown(p) or nil
 		if e.model:GetAttribute("Embleme") ~= id then e.model:SetAttribute("Embleme", id) end
 		e.lastAt = (e.lastAt or 0) + dt
