@@ -1,6 +1,7 @@
 --!nocheck
 -- Serveur : dernière position, marche dans l'air et vol sur l'épée, techniques secrètes, emblèmes, exercices du corps.
 local Workspace, Debris = game:GetService("Workspace"), game:GetService("Debris")
+local RunService = game:GetService("RunService")
 local folder = game:GetService("ReplicatedStorage"):WaitForChild("Murim")
 local C = require(folder:WaitForChild("Cultivation"))
 return function(ctx)
@@ -8,6 +9,11 @@ return function(ctx)
 	local Config, now, tell, fxEvent, profiles, alive = ctx.Config, ctx.now, ctx.tell, ctx.fxEvent, ctx.profiles, ctx.alive
 	local V3 = Vector3.new
 	local function finite(v, lo, hi) return type(v) == "number" and v == v and v >= lo and v <= hi end
+	-- Ce qui retient au sol, dit en clair
+	local function hold(p, e)
+		return not p.loaded and "Tes données se chargent encore" or p.jail and "Pas depuis une cellule" or p.dream and "Pas dans un rêve" or (e.asleep or e.forging) and "Termine d'abord ce que tu fais"
+			or p.brew and "Ton chaudron t'attend : termine d'abord" or p.trial and "Ta percée est en cours" or p.lift and "Repose d'abord la pierre" or nil
+	end
 	local function free(p, e) return p.loaded and not p.jail and not p.dream and not e.asleep and not e.forging and not p.brew and not p.trial and not p.lift end
 
 	--------------------------------------------------------------
@@ -109,11 +115,16 @@ return function(ctx)
 		if why and e.player then tell(e.player, why) end
 	end
 	function eveil.fly(player, p, e, kind)
+		local function tell(who, text)
+			if RunService:IsStudio() then print("[Murim] Vol : " .. text) end
+			ctx.tell(who, text)
+		end
 		if kind == false then return eveil.land(e) end
 		local spec, t = (kind == "Vide" or kind == "Epee") and Config.Air[kind], now()
 		if not spec then return end
-		if e.air == kind then return eveil.land(e) end
-		if not free(p, e) or t < e.stun or t < e.cast then return end
+		if e.air == kind then return eveil.land(e, "Tu te laisses redescendre") end
+		local why = hold(p, e) or (t < e.stun or t < e.cast) and "Attends d'avoir fini ton geste"
+		if why then return tell(player, why) end
 		if kind == "Vide" and p.cultivation.Realm < spec.Realm then return tell(player, "L'air ne te porte pas encore : il faut le royaume « " .. C.Realms[spec.Realm].Name .. " »") end
 		if kind == "Epee" then
 			if (p.cultivation.SwordMastery or 1) < spec.Sword then return tell(player, "Ton épée ne t'obéit pas encore : il faut la maîtrise « " .. C.SwordNames[spec.Sword] .. " »") end
@@ -130,6 +141,7 @@ return function(ctx)
 		ctx.setQi(e, e.qi - Config.Air.Start)
 		e.air = kind
 		e.model:SetAttribute("Vol", kind)
+		tell(player, kind == "Vide" and "L'air te porte : avance, saute pour monter" or "Ton épée te porte : elle va où tu regardes")
 	end
 	local function airborne(p, e, dt)
 		if not free(p, e) or e.climbing or e.meditating or now() < e.stun or e.root.Position.X < 1012 or p.cultivation.StealthActive or e.air == "Epee" and p.weapon ~= "Epee" then return eveil.land(e) end

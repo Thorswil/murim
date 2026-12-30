@@ -6,6 +6,7 @@ local TweenService, Debris, CollectionService = game:GetService("TweenService"),
 local Config = require(script.Parent:WaitForChild("Config"))
 local C = require(script.Parent:WaitForChild("Cultivation"))
 local E = {}
+function E.Log(what, text) if RunService:IsStudio() then print("[Murim] " .. what .. " : " .. text) end end
 
 ------------------------------------------------------------------
 -- Les techniques secrètes : ce qu'on connaît, ce qu'elles coûtent
@@ -27,8 +28,28 @@ function E.Panels(ctx)
 	end
 	function ctx.ACTIONS.Arcanes() if ui.Frame.Visible then ctx.setPanel(nil) elseif ctx.free() then ctx.setPanel("arcanes") end end
 	function ctx.ACTIONS.Interdit() if ctx.free() then ctx.send("interdit") end end
-	function ctx.ACTIONS.Vide() if ctx.free() then ctx.send("voler", "Vide") end end
-	function ctx.ACTIONS.Vol() if ctx.free() then ctx.send("voler", "Epee") end end
+	-- Un menu resté ouvert ne doit pas avaler la touche : on le ferme et on part
+	local function air(kind)
+		if not ctx.free() then ctx.setPanel(nil) end
+		if not ctx.free() then
+			E.Log(kind, "refusé : pose d'un meuble ou d'un bâtiment en cours")
+			return ctx.fx.tell("Termine d'abord ce que tu poses")
+		end
+		E.Log(kind, "demandé au serveur")
+		ctx.send("voler", kind)
+	end
+	function ctx.ACTIONS.Vide() air("Vide") end
+	function ctx.ACTIONS.Vol() air("Epee") end
+	-- Journal de la Sortie : les touches du vol, même quand Roblox les garde pour lui
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+		for _, id in ipairs({ "Vide", "Vol" }) do
+			local keys = S().Keys
+			if input.KeyCode.Name == (keys and keys[id] or Config.KeyActions[id][2]) then
+				E.Log(Config.KeyActions[id][1], "touche " .. input.KeyCode.Name .. (UserInputService:GetFocusedTextBox() and " ignorée : tu écris dans une zone de texte" or processed and " ignorée : prise par l'interface de Roblox" or " reçue"))
+			end
+		end
+	end)
 end
 
 -- Vitesse du vol : on va où l'on regarde. move : direction demandée au clavier (à plat), look : le regard, up : Espace
