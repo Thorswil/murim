@@ -236,11 +236,11 @@ function E.Map(ctx)
 
 	-- La petite : des dalles que l'on déplace au lieu d'en créer, sous un cadre qui rogne
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	local SIDE, SPAN, TILE = touch and 112 or 172, 900, 75
+	local SIDE, SPAN, TILE = touch and 84 or 100, 640, 80
 	local scale = SIDE / SPAN
 	local N = math.ceil(SPAN / TILE) + 1
 	local box = make("TextButton", { Name = "MiniCarte", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = v2(SIDE, SIDE), Text = "", AutoButtonColor = false, BackgroundColor3 = FOG, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2 }, gui)
-	stroke(box, Color3.fromRGB(92, 62, 40), 3)
+	stroke(box, Color3.fromRGB(92, 62, 40), 2)
 	box.Activated:Connect(function() ctx.open() end)
 	local sheet = make("Frame", { Size = v2(1, 1), BackgroundTransparency = 1, ZIndex = 2 }, box)
 	local tiles = {}
@@ -248,12 +248,12 @@ function E.Map(ctx)
 	local signs = {}
 	for _, place in ipairs(Config.Places) do
 		local g = E.Sign(place)
-		local f = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = v2(place.X * scale, place.Z * scale), Size = v2(g[4], g[4]), Text = g[1], TextSize = g[2] and g[4] - 7 or g[4], TextColor3 = g[3], BackgroundTransparency = g[2] and 0 or 1, BackgroundColor3 = g[2] or PAPER, Font = Enum.Font.GothamBlack, TextXAlignment = MID, TextWrapped = false, ZIndex = place.Mount and 3 or 4 }, sheet)
+		local f = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = v2(place.X * scale, place.Z * scale), Size = v2(g[4] - 3, g[4] - 3), Text = g[1], TextSize = g[2] and g[4] - 9 or g[4] - 3, TextColor3 = g[3], BackgroundTransparency = g[2] and 0 or 1, BackgroundColor3 = g[2] or PAPER, Font = Enum.Font.GothamBlack, TextXAlignment = MID, TextWrapped = false, ZIndex = place.Mount and 3 or 4 }, sheet)
 		if g[2] then make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f) end
 		table.insert(signs, { Place = place, F = f, Sign = g })
 	end
 	local function spot(color, z)
-		local f = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = v2(8, 8), BackgroundColor3 = color, BorderSizePixel = 0, Visible = false, ZIndex = z }, box)
+		local f = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = v2(6, 6), BackgroundColor3 = color, BorderSizePixel = 0, Visible = false, ZIndex = z }, box)
 		stroke(f, INK, 1)
 		return f
 	end
@@ -264,7 +264,7 @@ function E.Map(ctx)
 		allies[i] = spot(ALLY, 6)
 		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, allies[i])
 	end
-	local arrow = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = v2(18, 18), Text = "▲", TextSize = 16, TextColor3 = RED, TextStrokeColor3 = PAPER, TextStrokeTransparency = 0, TextXAlignment = MID, ZIndex = 7 }, box)
+	local arrow = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = v2(14, 14), Text = "▲", TextSize = 12, TextColor3 = RED, TextStrokeColor3 = PAPER, TextStrokeTransparency = 0, TextXAlignment = MID, ZIndex = 7 }, box)
 
 	local stale = true
 	table.insert(E.Watch, function() stale = true end)

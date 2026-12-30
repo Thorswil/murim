@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v34, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v34b, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -22,6 +22,7 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v33b : journal « [Murim] » dans la Sortie (Studio seulement) pour L et P, refus toujours dits, menu ouvert fermé au lieu d'avaler la touche.
 - v33 (Lot D) : dernière position sauvée (`At`, relue par `Eveil.back`, qui cherche une place libre et le sol du jour). `Arcanes.lua` (données) : 6 lieux spirituels avec pôle Yin/Yang (`Config.Havens`), Cour du Corps de Fer (haltères, mannequins), bains, `Config.Air`, 6 techniques secrètes à 3 paliers. `Eveil.lua` (serveur) et `EveilEcran.lua` (écran) : Pas du vide [L] dès le royaume 6, vol sur l'épée [P] dès la maîtrise 4, technique secrète [8], choix [9], emblèmes (jamais sous le masque), gestes d'entraînement. `C.Tide` et `C.Stealth(c, nuit)`. Coup sur un méditant ×1,8. Un nouveau lieu de `Config.Spots` doit rester à plus de 100 studs d'un chemin ou d'un fleuve, sinon le relief déborde (vérifier l'écart de hauteur sur 60 studs). test_eveil.py.
 - v34 (Lot E) : `Server.lua` découpé, même comportement (198 ko puis 75 ko) : modules `Tenue`, `Chantiers`, `Services`, `Essais`, `Adversaires`, `Loi` (Law), `Defis` (Sects), `Metiers` (Trades). Chaque module est `return function(S)`, reçoit la table commune `S` ; `Server.lua` y dépose par `share({...})` avant `part("Nom")` ; `comp.py` signale un nom absent de `S` (MANQUE) ou une globale inconnue (INCONNU). `Carte.lua` (données : brouillard 44 x 54 cases de 130 studs, 396 lettres sauvées dans `Fog`, maux, `Config.Band.Max` = 4), `Confort.lua` (serveur : zones parcourues, maux dits en privé par l'événement `statut`, discrétion), `Escouade.lua` (serveur : aucun coup entre alliés sauf dans le cercle du dojo, trêve de 10 s au départ, non sauvée), `ConfortEcran.lua` (écran : mini-carte, brouillard sur la grande carte, pastilles, vie des alliés, touches directes). Ne jamais remettre poison/gel/ralenti d'un joueur dans un Attribute ou un `pop` public. À découper ensuite : `Client.lua` assemblé, 188 ko sur 200. test_confort.py.
+- v34b : mini-carte réduite (100 px, 640 studs), carte sur la touche gravée M aussi en AZERTY. `KeyCode` suit la place anglaise : `Comma` = « ; », `Period` = « : », `Minus` = « ) », `Zero` = « à » ; toujours annoncer à Lionel la touche gravée.
 
 ## Règle d'architecture (Lionel, 2026-12-30)
 - L'infrastructure d'une secte refaite est proportionnelle à sa renommée et à sa puissance : une petite secte a moins de bâtiments, moins hauts et moins riches qu'une grande. 4 000 pièces est un plafond réservé aux plus grandes, pas un but.

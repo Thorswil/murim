@@ -42,7 +42,19 @@ end
 -- Touches : celles du joueur, ou celles d'origine
 local ACTIONS = {} -- [action] = fonction
 local capturing = nil -- action dont on change la touche
-local function keyOf(id) return state.Keys and state.Keys[id] or Config.KeyActions[id][2] end
+-- Roblox nomme les touches d'après leur place sur un clavier anglais : la touche gravée M d'un clavier français s'y appelle Semicolon
+local function keyOf(id)
+	local own = state.Keys
+	if own and own[id] then return own[id] end
+	if id == "Carte" then
+		local ok, text = pcall(function() return UserInputService:GetStringForKeyCode(Enum.KeyCode.Semicolon) end)
+		if ok and type(text) == "string" and string.upper(text) == "M" then
+			for _, key in pairs(own or {}) do if key == "Semicolon" then return "M" end end
+			return "Semicolon"
+		end
+	end
+	return Config.KeyActions[id][2]
+end
 local DIGITS = { Zero = "0", One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6", Seven = "7", Eight = "8", Nine = "9" }
 local OTHERS = { Clic = "Clic", LeftShift = "Maj gauche", RightShift = "Maj droite", LeftControl = "Ctrl gauche", RightControl = "Ctrl droite", LeftAlt = "Alt", CapsLock = "Verr. maj" }
 local function keyName(key)
