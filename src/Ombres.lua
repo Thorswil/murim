@@ -399,6 +399,7 @@ return function(ctx)
 		if room and (busy or not right) then
 			local rise, who = watch(p, e, id, t, cover)
 			if spy.Mole and spy.Mole.In == id then rise *= 1 + spy.Mole.Heat / 60 end
+			if c.MaskedRealm and c.MaskedRealm < c.Realm then rise *= 0.8 end
 			p.heat = rise > 0 and math.min(S.Caught, before + rise) or math.max(0, before - S.Cool)
 			if c.StealthActive and rise > 0 and spy.Breath < S.Breath.Step * S.Breath.Max then
 				spy.Breath += 1

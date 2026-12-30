@@ -1756,7 +1756,8 @@ do
 			actionEvent:FireServer("light", wish)
 		end
 		local fast = wish and on
-		local goal = fast and Config.LightSpeed(player:GetAttribute("Qi") or 0, player:GetAttribute("QiMax") or Config.MaxQi) * (state.Cult and state.Cult.Realm >= 4 and 1.05 or 1) or Config.WalkSpeed
+		local speedMult = player:GetAttribute("Vitesse") or (state.Cult and state.Cult.Realm >= 4 and 1.05 or 1)
+		local goal = (fast and Config.LightSpeed(player:GetAttribute("Qi") or 0, player:GetAttribute("QiMax") or Config.MaxQi) or Config.WalkSpeed) * speedMult
 		if (model:GetAttribute("Ralenti") or 0) > Workspace:GetServerTimeNow() then goal *= 0.55 end
 		if math.abs(hum.WalkSpeed - goal) > 0.05 then hum.WalkSpeed = goal > hum.WalkSpeed and math.min(goal, hum.WalkSpeed + dt * 45) or math.max(goal, hum.WalkSpeed - dt * 90) end
 		-- Des bonds plus longs aussi

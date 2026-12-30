@@ -47,7 +47,7 @@ C.Neigong = {
 	MontHua = { Name = "Sutra du Mont Hua", Speed = 1.15, Regen = 1.1, Calm = 0.95, Text = "Le souffle tombe comme un pétale, et remonte." },
 	Peng = { Name = "Souffle des Cinq Tigres", Speed = 1.1, Hp = 15, Regen = 0.9, Text = "On rugit d'abord, on respire après." },
 	Namgung = { Name = "Méthode du Ciel Immense", Speed = 1.15, Qi = 20, Calm = 0.92, Text = "Un souffle d'empereur : il ne supporte pas l'erreur." },
-	Tang = { Name = "Circulation des Cent Poisons", Speed = 1.05, Poison = 2, Hp = -5, Text = "Le poison devient une habitude." },
+	Tang = { Name = "Circulation des Cent Poisons", Speed = 1.05, Poison = 2, Hp = -5, Resist = { Poison = 0 }, Text = "Le poison devient une habitude." },
 	Murong = { Name = "Souffle du Miroir", Speed = 1.08, Qi = 10, Regen = 1.05, Text = "Ce qui entre ressort, un peu plus fort." },
 	Zhuge = { Name = "Respiration des Huit Portes", Speed = 1.12, Calm = 1.1, Hp = -5, Text = "Huit chemins, et tu sais lequel." },
 	Culte = { Name = "Méthode du Démon Céleste", Speed = 1.4, Qi = 15, Calm = 0.72, Text = "Le plus rapide de tous. Demande à ceux qui y ont survécu." },
@@ -69,6 +69,30 @@ C.Neigong = {
 }
 C.NeigongOrder = { "Commun" }
 for _, d in ipairs(Config.Domains) do table.insert(C.NeigongOrder, d.Id) end
+-- Résistances / immunités (0 = immunisé, 1 = normal). Facile à étendre pour d'autres constitutions.
+C.TalentResist = {
+	Celeste = { Poison = 0.65, Brulure = 0.65, Slow = 0.75 },
+}
+C.Constitutions = {
+	Diamant = { Realm = 7, Resist = { Poison = 0.5, Brulure = 0.5, Slow = 0.5 } },
+}
+function C.ResistOf(p, effectType)
+	local mult = 1
+	if not p or not effectType then return mult end
+	local c = p.cultivation
+	local n = c and c.Neigong and C.Neigong[c.Neigong]
+	if n and n.Resist and type(n.Resist[effectType]) == "number" then mult *= n.Resist[effectType] end
+	if effectType == "Poison" and p.faction and p.faction.Id == "Tang" and (not c or c.Neigong ~= "Tang") then mult *= 0.5 end
+	local talent = p.birth and C.TalentResist[p.birth.Talent]
+	if talent and type(talent[effectType]) == "number" then mult *= talent[effectType] end
+	if c then
+		for id, def in pairs(C.Constitutions) do
+			local active = (c.Constitution == id) or (def.Realm ~= nil and c.Realm >= def.Realm)
+			if active and def.Resist and type(def.Resist[effectType]) == "number" then mult *= def.Resist[effectType] end
+		end
+	end
+	return math.clamp(mult, 0, 1)
+end
 -- « cultivation +15 %, souffle +10 %, percées plus dures » : écrit d'après les chiffres, il ne peut pas mentir
 function C.NeigongText(id)
 	local n = C.Neigong[id]
@@ -79,6 +103,7 @@ function C.NeigongText(id)
 	if n.Qi then table.insert(out, (n.Qi > 0 and "+" or "") .. n.Qi .. " Qi") end
 	if n.Hp then table.insert(out, (n.Hp > 0 and "+" or "") .. n.Hp .. " vie") end
 	if n.Poison then table.insert(out, "toxicité purgée deux fois plus vite") end
+	if n.Resist and n.Resist.Poison == 0 then table.insert(out, "immunisé au poison") end
 	if n.Calm then table.insert(out, n.Calm > 1 and "percées plus faciles" or n.Calm < 0.85 and "percées très dangereuses" or "percées plus dures") end
 	return table.concat(out, ", ")
 end
@@ -153,7 +178,13 @@ function C.Open(c)
 	local p = C.Progress(c)
 	upTo(C.Main, c.Realm > 3 and 12 or c.Realm == 3 and math.floor(p * 12) or 0)
 	upTo(C.Extra, c.Realm > 4 and 8 or c.Realm == 4 and math.floor(p * 8) or 0)
+	C.SyncSword(c)
 	return new
+end
+function C.SyncSword(c)
+	local minLevel = c.Realm >= 7 and 5 or c.Realm >= 6 and 4 or c.Realm >= 5 and 3 or c.Realm >= 4 and 2 or 1
+	c.SwordMastery = math.max(c.SwordMastery or 1, minLevel)
+	return c.SwordMastery
 end
 function C.QiBonus(c)
 	local main, extra = C.Opened(c)
@@ -166,6 +197,15 @@ end
 function C.Regen(c, outside) return grow(c, "Regen") * C.NeigongFx(c, "Regen", 1) * (outside and c.Realm >= 6 and 2 or 1) end
 function C.Force(c) return C.Realms[c.Realm].Force end
 function C.Speed(c) return c.Realm >= 4 and 1.05 or 1 end
+-- Aura (royaume 4+) et Ganggi (royaume 5+) actifs en combat ; cachés si souffle masqué ou abaissé
+function C.AuraPower(c)
+	if not c or c.StealthActive then return 1 end
+	local shown = c.MaskedRealm or c.Realm
+	return shown >= 5 and 1.12 or shown >= 4 and 1.06 or 1
+end
+function C.SwordPower(c)
+	return c and (1 + 0.04 * math.max(0, (c.SwordMastery or 1) - 1)) or 1
+end
 
 ------------------------------------------------------------------
 -- Zones de Qi : { nom, multiplicateur } ou nil
@@ -246,7 +286,10 @@ function C.PillPower(toxicity) return toxicity >= C.ToxicPoison and 0 or toxicit
 C.SectSense = { Kunlun = 0.5, Zhuge = 0.5, HallMort = 0.5, Mendiants = 0.3, Bete = 0.5 } -- bonus de secte
 C.StealthPower = 2
 function C.Detection(c, sect) return c.Realm + (c.Stage - 1) / 3 + c.Perception * 0.25 + (sect and C.SectSense[sect] or 0) end
-function C.Stealth(c) return c.Realm + (c.Stage - 1) / 3 + c.Tortoise * 0.25 + (c.StealthActive and C.StealthPower or 0) end
+function C.Stealth(c)
+	local mask = (c.MaskedRealm and c.MaskedRealm < c.Realm) and (c.Realm - c.MaskedRealm) * 0.5 or 0
+	return c.Realm + (c.Stage - 1) / 3 + c.Tortoise * 0.25 + (c.StealthActive and C.StealthPower or 0) + mask
+end
 function C.Senses(a, sectA, b) return C.Detection(a, sectA) > C.Stealth(b) end
 -- Ce que a comprend de b : { Kind, Text, Realm, Masked }
 function C.Gauge(a, b)

@@ -32,7 +32,7 @@ local buckets = {}
 -- Ce que le joueur possède en ville : tenue, armure, pilules, coffre, manuels, épées forgées
 local town = {}
 function town.fresh()
-	return { Owned = {}, Armours = { false, false, false }, Armour = 0, Pills = { Sang = 0, Qi = 0, Tigre = 0 }, Bank = 0, BankDay = 0, Manuals = {}, PayDay = 0, SearchAt = 0, Blades = {}, Hold = 0, Smith = 0 }
+	return { Owned = {}, Armours = { false, false, false }, Armour = 0, Pills = { Sang = 0, Qi = 0, Tigre = 0, Purge = 0 }, Bank = 0, BankDay = 0, Manuals = {}, PayDay = 0, SearchAt = 0, Blades = {}, Hold = 0, Smith = 0 }
 end
 function town.unpack(data, int)
 	local w = town.fresh()
@@ -91,8 +91,11 @@ function town.light(e, on)
 	e.light = on or nil
 	e.model:SetAttribute("Leger", on)
 end
+local brain = { fight = function() return false end, far = function() return false end, element = function() end, dot = function() end, getResist = function() return 1 end } -- techniques des combattants du jeu : module Combat
 -- Ralentir un adversaire quelques secondes
 function town.slow(b, seconds)
+	seconds *= brain.getResist(b, "Slow")
+	if seconds <= 0 then return end
 	local t = Workspace:GetServerTimeNow()
 	b.slowed = math.max(b.slowed or 0, t + seconds)
 	if b.player then return b.model:SetAttribute("Ralenti", b.slowed) end
@@ -113,7 +116,6 @@ function town.glow(e, p)
 end
 function town.blade(p, weaponId) return weaponId == "Epee" and p.town.Blades[p.town.Hold] or nil end
 local law = { guards = {}, health = {} } -- gardes, prison, recherchés : voir plus bas
-local brain = { fight = function() return false end, far = function() return false end, element = function() end } -- techniques des combattants du jeu : module Combat
 local quarters = { shop = function() end, beat = function() end, calm = function() return 1 end } -- bâtiments utiles des sectes : module Quartiers
 local voie, portes, ombres, fiefs = {}, {}, {}, { hostile = function() end, friend = function() return false end } -- cultivation et factions : modules branchés plus bas
 
@@ -374,7 +376,14 @@ local function strike(a, b, damage, opts)
 	if bp then damage *= Config.ArtFx(bp.art, "Taken") end
 	local ap = a.player and profiles[a.player]
 	if ap then
-		damage *= Cultivation.Force(ap.cultivation)
+		local c = ap.cultivation
+		damage *= Cultivation.Force(c) * Cultivation.AuraPower(c)
+		if c.KillingIntent then damage *= 1.08 end
+		if ap.weapon == "Epee" or opts.Sword then damage *= Cultivation.SwordPower(c) end
+		if (opts.Tech or opts.Heavy) and not c.StealthActive and (c.MaskedRealm or c.Realm) >= 5 then
+			local col = opts.Color or Config.Colors[ap.color].Color
+			fxEvent:FireAllClients("ring", b.root.Position, col, 1, 6, 0.35)
+		end
 		voie.fought(a.player)
 	end
 	if ap and ap.art then
@@ -447,7 +456,7 @@ local function basicAttack(e, heavy, weaponId)
 		local kind = heavy and "Heavy" or "Light"
 		power *= Config.ArtFx(p.art, kind) * Config.ArtFx(p.art, weaponId) * Config.ArtFx(p.art, kind .. weaponId)
 	end
-	local venom, slow = heavy and Config.ArtFx(p.art, "Poison", 0) or 0, heavy and Config.ArtFx(p.art, "Slow", 0) or 0
+	local venom, burn, slow = heavy and Config.ArtFx(p.art, "Poison", 0) or 0, heavy and Config.ArtFx(p.art, "Brulure", 0) or 0, heavy and Config.ArtFx(p.art, "Slow", 0) or 0
 	e.busy = t + duration
 	e.blocking = false
 	e.model:SetAttribute("Garde", false)
@@ -460,18 +469,11 @@ local function basicAttack(e, heavy, weaponId)
 			CF = e.root.CFrame, Range = w.Range, Angle = heavy and 120 or 80, Heavy = heavy, Weapon = weaponId, Model = e.model,
 		})
 		for _, b in ipairs(findTargets(e, w.Range, 100, heavy and 3 or 1)) do
-			local hit = strike(e, b, (heavy and w.Heavy or w.Light) * power, { Stun = heavy and 0.4 or 0.12, Knock = heavy and 22 or 4 })
+			local hit = strike(e, b, (heavy and w.Heavy or w.Light) * power, { Stun = heavy and 0.4 or 0.12, Knock = heavy and 22 or 4, Heavy = heavy, Sword = weaponId == "Epee" })
 			if hit then setQi(e, e.qi + (heavy and 8 or 5) + Config.ArtFx(p.art, "Qi", 0)) end
 			if hit and slow > 0 and not b.static then town.slow(b, slow) end
-			if hit and venom > 0 and not b.static and not b.law then
-				for i = 1, 3 do
-					task.delay(i, function()
-						if not alive(b) or b.hum.Health <= venom then return end
-						b.hum:TakeDamage(venom)
-						pop(b, "Poison  " .. venom, "tech")
-					end)
-				end
-			end
+			if hit and venom > 0 then brain.dot(b, "Poison", venom, 3, 1, "Poison") end
+			if hit and burn > 0 then brain.dot(b, "Brulure", burn, 3, 1, "Brûlure") end
 			if e.token ~= token then break end
 		end
 		law.hit(e, w.Range, 100, (heavy and w.Heavy or w.Light) * power, heavy and 3 or 1)
@@ -611,7 +613,7 @@ local function castTechnique(e, tech)
 			})
 			for _, b in ipairs(findTargets(e, r.Range, r.Angle, r.Targets)) do
 				local hit = strike(e, b, r.Damage / r.Hits, {
-					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color,
+					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color, Sword = weaponId == "Epee",
 				})
 				if hit and i == 1 then brain.element(e, b, soul) end
 				landed = landed or hit
@@ -1369,6 +1371,9 @@ local function applyBody(e, heal)
 	if not p then return end
 	e.hum.MaxHealth = Config.MaxHealth(p.body.Level) + (p.town.Manuals.Os and 10 or 0) + Cultivation.HpBonus(p.cultivation)
 	if heal then e.hum.Health = e.hum.MaxHealth end
+	local speed = Cultivation.Speed(p.cultivation)
+	e.player:SetAttribute("Vitesse", speed)
+	if not e.light and (e.slowed or 0) <= now() then e.hum.WalkSpeed = Config.WalkSpeed * speed end
 	e.player:SetAttribute("QiMax", maxQi(e))
 	e.player:SetAttribute("Corps", p.body.Level)
 	e.player:SetAttribute("CorpsXp", p.body.Xp / Config.BodyNeed(p.body.Level))
@@ -2033,6 +2038,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 			tell(player, "Ton cœur bat encore trop vite : attends " .. math.ceil(e.fought + Cultivation.Calm - t) .. " s sans combattre")
 		elseif not e.climbing and t >= e.stun and t >= e.busy and e.root.AssemblyLinearVelocity.Magnitude < 3 then
 			e.meditating = true
+			p.cultivation.KillingIntent = false
 			player:SetAttribute("Medite", true)
 			e.model:SetAttribute("Medite", true)
 		end
@@ -2044,6 +2050,45 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 		voie.gauge(player, p, e)
 	elseif kind == "tortue" then
 		ombres.breathe(player, p, e)
+	elseif kind == "masquer" then
+		local c = p.cultivation
+		if arg == nil or arg == false or arg == 0 or (type(arg) == "number" and arg >= c.Realm) then
+			c.MaskedRealm = nil
+			tell(player, "Tu laisses paraître ta vraie force")
+		elseif c.Realm < 2 then
+			return tell(player, "Il faut sentir le Qi pour masquer son aura")
+		elseif type(arg) == "number" and arg == arg and arg >= 1 then
+			local target = math.floor(arg)
+			if target < c.Realm then
+				c.MaskedRealm = target
+				tell(player, "Aura masquée : tu parais « " .. Cultivation.Realms[target].Name .. " »")
+			end
+		end
+		town.glow(e, p)
+		saveSoon(p)
+		sendState(player)
+	elseif kind == "intention" then
+		local c = p.cultivation
+		local on = arg == nil and not c.KillingIntent or arg == true
+		if not on then
+			c.KillingIntent = false
+			tell(player, "Ton intention meurtrière s'apaise")
+			return sendState(player)
+		end
+		if c.Realm < 3 then return tell(player, "L'intention meurtrière demande le royaume « " .. Cultivation.Realms[3].Name .. " »") end
+		if e.qi < 10 then return tell(player, "Pas assez de Qi") end
+		if c.StealthActive then ombres.breathe(player, p, e, false, "Ton intention meurtrière te trahit") end
+		c.KillingIntent = true
+		setQi(e, e.qi - 10)
+		if t >= (e.intentAt or 0) then
+			e.intentAt = t + 8
+			fxEvent:FireAllClients("intention", { Pos = e.root.Position, R = 18, Qi = Config.QiOf(p) })
+			for _, b in ipairs(findTargets(e, 18, 360, 8)) do
+				if not b.static then town.slow(b, 1.5) end
+			end
+		end
+		tell(player, "Intention meurtrière active (+8 % de dégâts)")
+		sendState(player)
 	elseif kind == "weapon" then
 		if arg == "Epee" and p.weapon == arg and t >= e.busy then
 			-- Déjà à l'épée : la même touche passe à la suivante du râtelier
@@ -2765,7 +2810,7 @@ end
 -- Cultivation et factions, dans leurs propres modules (rangés sous ce script : les joueurs ne peuvent pas les lire)
 do
 	local ctx = {
-		Config = Config, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
+		Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
 		now = now, tell = tell, alive = alive, flat = flat, near = law.near, atHQ = atHQ, nearEnough = nearEnough, ground = ground, applyBody = applyBody, setQi = setQi, addRes = addRes,
 		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, play = play,
 		strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,
@@ -2827,13 +2872,21 @@ while true do
 			if e.stowing == nil and not e.sheathed and not e.forging and not e.blocking and profiles[e.player].weapon ~= "Poing" and now() > (e.useAt or 0) + Config.StowAfter then town.stow(e) end
 			if e.light and (e.climbing or e.meditating or e.blocking or now() < e.stun) then town.light(e, false) end
 			local v = e.root.AssemblyLinearVelocity
+			local p = profiles[e.player]
+			if p.cultivation.KillingIntent then
+				setQi(e, e.qi - 2 * dt)
+				if e.qi < 1 then
+					p.cultivation.KillingIntent = false
+					tell(e.player, "Plus de Qi : ton intention meurtrière retombe")
+				end
+			end
 			if e.light and Vector3.new(v.X, 0, v.Z).Magnitude > 8 then
 				setQi(e, e.qi - Config.LightCost * dt)
-			elseif e.qi < maxQi(e) then
-				setQi(e, e.qi + (e.meditating and 18 * (atHQ(e) and 1 + 0.5 * profiles[e.player].build.Meditation or 1) or 2.5) * (keepsBan(e, "Arme") and 1.25 or 1) * (e.player and profiles[e.player].town.Manuals.Grue and 1.15 or 1) * voie.regen(profiles[e.player], e) * dt)
+			elseif not p.cultivation.KillingIntent and e.qi < maxQi(e) then
+				setQi(e, e.qi + (e.meditating and 18 * (atHQ(e) and 1 + 0.5 * p.build.Meditation or 1) or 2.5) * (keepsBan(e, "Arme") and 1.25 or 1) * (p.town.Manuals.Grue and 1.15 or 1) * voie.regen(p, e) * dt)
 			end
-			voie.step(e.player, profiles[e.player], e, dt)
-			town.glow(e, profiles[e.player])
+			voie.step(e.player, p, e, dt)
+			town.glow(e, p)
 			if e.meditating then birth.step(e.player, "Mediter", dt) end
 			if e.meditating then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + 4 * dt) end
 		end

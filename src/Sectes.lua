@@ -20,7 +20,7 @@ do
 	for _, d in ipairs(Config.Domains) do Config.Outfits[d.Id].Name = "Tenue : " .. d.Name end
 	-- Un défi par domaine : trois disciples, deux anciens, puis le maître. Un seul art porté à la fois.
 	-- Fx : Light, Heavy, Epee, Poing, Lance, Tech multiplient les dégâts donnés ; Taken ceux reçus ; Cool l'attente des techniques ;
-	-- Qi en plus par coup ; Leech : part des dégâts rendue en vie ; Poison, Parry : dégâts ; Slow : secondes de ralenti ; Edge : dégâts quand l'autre est sous 30 % de vie.
+	-- Qi en plus par coup ; Leech : part des dégâts rendue en vie ; Poison, Brulure, Parry : dégâts ; Slow : secondes de ralenti ; Edge : dégâts quand l'autre est sous 30 % de vie.
 	Config.Arts = {
 		Shaolin = { Name = "Corps de bronze", Text = "Tu reçois 8 % de dégâts en moins.", Master = "Abbé Xuanhe", Weapon = "Lance", Power = 1, Tech = "Paume du Grand Silence", Symbol = "Khakkhara et sceptre ruyi de jade", Fx = { Taken = 0.92 } },
 		MontHua = { Name = "Pas des pétales", Text = "Tes coups légers font 10 % de dégâts en plus.", Master = "Maître Hua Lin", Weapon = "Epee", Power = 1, Tech = "Vingt-quatre pétales", Symbol = "Branche de prunier", Fx = { Light = 1.1 } },
@@ -43,7 +43,7 @@ do
 		Sang = { Name = "Coupe écarlate", Text = "Tu récupères en vie 6 % des dégâts que tu infliges.", Master = "Seigneur Xue Mo", Weapon = "Poing", Power = 1.15, Tech = "Marée de sang", Symbol = "Coupe de sang et faux", Fx = { Leech = 0.06 } },
 		Glace = { Name = "Peau de givre", Text = "Tu reçois 4 % de dégâts en moins, et tes coups lourds ralentissent une demi-seconde.", Master = "Reine Seol Binghwa", Weapon = "Epee", Power = 1.1, Tech = "Hiver sans matin", Symbol = "Sceptre de glace éternelle", Fx = { Taken = 0.96, Slow = 0.5 } },
 		Bete = { Name = "Instinct du tigre", Text = "Tes coups légers font 7 % de dégâts en plus, tes poings 5 % de plus encore.", Master = "Chef Baraka des Mille Crocs", Weapon = "Poing", Power = 1.05, Tech = "Le tigre et sa faim", Symbol = "Bâton au crâne de tigre", Fx = { Light = 1.07, Poing = 1.05 } },
-		Soleil = { Name = "Feu de midi", Text = "Tes techniques font 5 % de dégâts en plus et tes coups lourds brûlent : 3 dégâts.", Master = "Prince Yang Guangming", Weapon = "Lance", Power = 1.05, Tech = "Neuf soleils levés", Symbol = "Disque solaire", Fx = { Tech = 1.05, Poison = 1 } },
+		Soleil = { Name = "Feu de midi", Text = "Tes techniques font 5 % de dégâts en plus et tes coups lourds brûlent : 3 dégâts.", Master = "Prince Yang Guangming", Weapon = "Lance", Power = 1.05, Tech = "Neuf soleils levés", Symbol = "Disque solaire", Fx = { Tech = 1.05, Brulure = 1 } },
 		Potala = { Name = "Sceau du vajra", Text = "Tu reçois 5 % de dégâts en moins et chaque coup rend 1 Qi.", Master = "Grand Lama Tenzin Rabgyal", Weapon = "Poing", Power = 1.1, Tech = "Grande main du sceau", Symbol = "Moulin à prières et vajra", Fx = { Taken = 0.95, Qi = 1 } },
 	}
 	-- Multiplicateur de l'art porté (1 si rien)

@@ -30,6 +30,42 @@ return function(ctx)
 		e.cool[name] = now() + MOVES[name].Cool
 	end
 
+	-- Multiplicateur de résistance/immunité (0 = immunisé, 1 = normal) pour Poison, Brulure, Slow…
+	-- Branche neigong (Tang), talents (Celeste), constitutions (ex. Diamant) et surcharges p.resist / target.resist.
+	function brain.getResist(target, effectType)
+		local mult = 1
+		if not target or not effectType then return mult end
+		if target.resist and type(target.resist[effectType]) == "number" then mult *= target.resist[effectType] end
+		local p = target.player and ctx.profiles[target.player]
+		if p then
+			if p.resist and type(p.resist[effectType]) == "number" then mult *= p.resist[effectType] end
+			if ctx.Cultivation and ctx.Cultivation.ResistOf then mult *= ctx.Cultivation.ResistOf(p, effectType) end
+		end
+		return math.clamp(mult, 0, 1)
+	end
+
+	-- DoT protégé : un seul actif à la fois, non létal, épargne loi/god/jail/invuln et respecte getResist.
+	function brain.dot(b, effectType, dmg, ticks, every, word)
+		if not b or b.static or not alive(b) or b.law then return end
+		local p = b.player and ctx.profiles[b.player]
+		if p and (p.god or p.jail) then return end
+		if now() < (b.dotAt or 0) then return end
+		local mult = brain.getResist(b, effectType)
+		if mult <= 0 then return end
+		local perTick = math.floor(dmg * mult + 0.5)
+		if perTick <= 0 then return end
+		b.dotAt = now() + ticks * every
+		local label = word or effectType
+		for i = 1, ticks do
+			task.delay(i * every, function()
+				local q = b.player and ctx.profiles[b.player]
+				if not alive(b) or (q and (q.god or q.jail)) or b.hum.Health <= perTick + 1 or now() < b.invuln then return end
+				b.hum:TakeDamage(perTick)
+				ctx.pop(b, label .. "  " .. perTick, "tech")
+			end)
+		end
+	end
+
 	-- L'effet du Qi d'une maison sur celui qui vient d'être touché (joueurs et combattants du jeu)
 	function brain.element(a, b, id)
 		local q = id and Config.QiAttr[id]
@@ -39,18 +75,7 @@ return function(ctx)
 		if el.Push then ctx.push(b, a.root.Position, el.Push) end
 		if el.Guard then a.reduce = math.max(a.reduce, now() + el.Guard) end
 		if el.Leech then a.hum.Health = math.min(a.hum.MaxHealth, a.hum.Health + el.Leech) end
-		local p = b.player and ctx.profiles[b.player]
-		-- Un seul poison à la fois ; il ne tue pas, et il épargne ceux que la loi veut vivants
-		if el.Dot and not b.law and not (p and (p.god or p.jail)) and now() >= (b.dotAt or 0) then
-			b.dotAt = now() + el.Ticks * el.Every
-			for i = 1, el.Ticks do
-				task.delay(i * el.Every, function()
-					if not alive(b) or b.hum.Health <= el.Dot + 1 or now() < b.invuln then return end
-					b.hum:TakeDamage(el.Dot)
-					ctx.pop(b, el.Word .. "  " .. el.Dot, "tech")
-				end)
-			end
-		end
+		if el.Dot then brain.dot(b, q.Element, el.Dot, el.Ticks, el.Every, el.Word) end
 	end
 
 	-- Prépare un geste. Faux si on l'a interrompu.
