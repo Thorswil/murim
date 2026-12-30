@@ -85,6 +85,17 @@ local function onSize(f)
 	table.insert(watchers, f)
 	f(shrink < 0.9, shrink)
 end
+-- Au doigt, les coins de l'écran : cette page va jusqu'au bord, à la hauteur des boutons de Roblox. Le reste garde sa marge.
+local edge = make("ScreenGui", { Name = "MurimBord", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = -1 }, player:WaitForChild("PlayerGui"))
+pcall(function() edge.ScreenInsets = Enum.ScreenInsets.None end)
+edge.ChildAdded:Connect(fit)
+gui:GetPropertyChangedSignal("Enabled"):Connect(function() edge.Enabled = gui.Enabled end) -- caché pendant les scènes
+-- La place des boutons de Roblox : où ils s'arrêtent à droite, et en bas
+local function topbar()
+	local ok, free = pcall(function() return game:GetService("GuiService").TopbarInset end)
+	if ok and free and free.Width > 0 then return free.Min.X, free.Max.Y, free.Width end
+	return 220, 58, 0
+end
 -- Le corps du joueur, s'il est en vie
 local function myRoot()
 	local c = player.Character
@@ -95,5 +106,5 @@ local function myRoot()
 end
 
 S.make, S.keyOf, S.keyName, S.keyed, S.round, S.stroke, S.label, S.button, S.gui = make, keyOf, keyName, keyed, round, stroke, label, button, gui
-S.myRoot, S.onTouch, S.onSize = myRoot, onTouch, onSize
+S.myRoot, S.onTouch, S.onSize, S.edge, S.topbar = myRoot, onTouch, onSize, edge, topbar
 end

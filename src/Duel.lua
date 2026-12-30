@@ -28,6 +28,7 @@ return { Choose = choose, Start = function(ctx, duel)
 	local function cam() return Workspace.CurrentCamera end
 	local function living(root)
 		local hum = root and root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+		if root and root.Parent and not hum then return root:GetAttribute("Habitant") == true end -- un habitant : un corps sans Humanoid
 		return hum ~= nil and hum.Health > 0
 	end
 
@@ -194,6 +195,11 @@ return { Choose = choose, Start = function(ctx, duel)
 		return mine and choose(all(), mine.Position, cam().CFrame.LookVector, range) or nil
 	end
 	function duel.Target() return target end
+	-- Au doigt : exactement celui que l'on touche. Le toucher encore le relâche.
+	function duel.LockOn(root)
+		if target == root or not living(root) then return set(nil) end
+		set(root)
+	end
 	function duel.Lock()
 		if target then return set(nil) end
 		local found = pick(LOCK)

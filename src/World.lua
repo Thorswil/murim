@@ -489,7 +489,7 @@ do
 		end
 	end)
 	-- La mini-carte et le brouillard : module ConfortEcran
-	require(folder:WaitForChild("ConfortEcran")).Map({ fx = fx, make = make, label = label, stroke = stroke, gui = gui, player = player, myRoot = myRoot, sheets = sheets, frame = frame, middle = MIDDLE, half = HALF, state = function() return state end, open = function() ACTIONS.Carte() end })
+	require(folder:WaitForChild("ConfortEcran")).Map({ fx = fx, make = make, label = label, stroke = stroke, gui = gui, player = player, corner = corner, myRoot = myRoot, sheets = sheets, frame = frame, middle = MIDDLE, half = HALF, state = function() return state end, open = function() ACTIONS.Carte() end })
 	-- Sur téléphone : un doigt sur la carte la referme
 	if UserInputService.TouchEnabled then
 		frame.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch then showMap(false) end end)

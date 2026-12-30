@@ -320,7 +320,7 @@ require(folder:WaitForChild("Duel")).Start({
 }, duel)
 require(folder:WaitForChild("EveilEcran")).Effects({
 	fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, fxFolder = fxFolder, player = player, posing = posing, relax = relax, applyPose = applyPose, fighters = fighters, myRoot = myRoot,
-	state = function() return state end, send = function(...) actionEvent:FireServer(...) end, closed = function() return flag.panel or flag.placing ~= nil and flag.placing ~= false end,
+	rising = function() return flag.jump end, state = function() return state end, send = function(...) actionEvent:FireServer(...) end, closed = function() return flag.panel or flag.placing ~= nil and flag.placing ~= false end,
 })
 require(folder:WaitForChild("SecretsEcran")).Effects({
 	fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, player = player, posing = posing, relax = relax, applyPose = applyPose, state = function() return state end,

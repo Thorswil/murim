@@ -1,7 +1,7 @@
 # Tout l'écran assemblé (MurimClient et ses morceaux) démarre dans un faux Roblox, reçoit l'état, ouvre chaque menu et répond aux touches
 import re,sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg
-t=open('/home/user/murim/murim_v36.lua').read()
+t=open('/home/user/murim/murim_v36b.lua').read()
 mods=dict(re.findall(r'\{ "(\w+)", \[==\[(.*?)\]==\]',t,re.S))
 one=lambda n:re.search(n+r'\.Source = \[==\[(.*?)\]==\]',t,re.S).group(1)
 mods['Style']=one('style');mods['MurimClient']=one('client');mods['Config']=cfg()
@@ -19,7 +19,7 @@ local Enum=setmetatable({},{__index=function(t,c) local e=setmetatable({},{__ind
 local JOBS={} local task={} function task.spawn(f,...) if type(f)=="thread" then return end local c=coroutine.create(f) local ok,w=coroutine.resume(c,...) if not ok then error(w.."\n"..debug.traceback(c)) end if coroutine.status(c)~="dead" then table.insert(JOBS,{c,T+(tonumber(w) or 0)}) end return c end task.defer=task.spawn
 function task.wait(s) return coroutine.yield(s or 0.03) or 0.03 end function task.delay(s,f,...) local a={...} task.spawn(function() task.wait(s) f(table.unpack(a)) end) end function task.cancel() end
 local function sig() local s={h={}} function s:Connect(f) assert(type(f)=="function") table.insert(s.h,f) local c={Connected=true} function c:Disconnect() self.Connected=false local i=table.find(s.h,f) if i then table.remove(s.h,i) end end return c end s.Once=s.Connect function s:Wait() return task.wait() end function s:Fire(...) for _,f in table.clone(s.h) do f(...) end end return s end
-local ME={} local MADE=0 local EV={MouseButton1Down=1,MouseButton1Up=1,Heartbeat=1,Stepped=1,RenderStepped=1,PreSimulation=1,PostSimulation=1,Activated=1,OnClientEvent=1,InputBegan=1,InputEnded=1,InputChanged=1,WindowFocusReleased=1,WindowFocused=1,JumpRequest=1,PromptShown=1,PromptHidden=1,PromptButtonHoldBegan=1,PromptButtonHoldEnded=1,Triggered=1,ChildAdded=1,ChildRemoved=1,DescendantAdded=1,CharacterAdded=1,PlayerAdded=1,PlayerRemoving=1,Destroying=1,Ended=1,Completed=1,Touched=1,StateChanged=1,Changed=1,AncestryChanged=1,Died=1,MouseEnter=1,MouseLeave=1,FocusLost=1,Focused=1,Jumping=1,FreeFalling=1,Loaded=1,LightingChanged=1}
+local ME={} local MADE=0 local EV={TouchTapInWorld=1,TouchStarted=1,TouchMoved=1,TouchEnded=1,MouseButton1Down=1,MouseButton1Up=1,Heartbeat=1,Stepped=1,RenderStepped=1,PreSimulation=1,PostSimulation=1,Activated=1,OnClientEvent=1,InputBegan=1,InputEnded=1,InputChanged=1,WindowFocusReleased=1,WindowFocused=1,JumpRequest=1,PromptShown=1,PromptHidden=1,PromptButtonHoldBegan=1,PromptButtonHoldEnded=1,Triggered=1,ChildAdded=1,ChildRemoved=1,DescendantAdded=1,CharacterAdded=1,PlayerAdded=1,PlayerRemoving=1,Destroying=1,Ended=1,Completed=1,Touched=1,StateChanged=1,Changed=1,AncestryChanged=1,Died=1,MouseEnter=1,MouseLeave=1,FocusLost=1,Focused=1,Jumping=1,FreeFalling=1,Loaded=1,LightingChanged=1}
 local DEF={Visible=true,Size=U2.new(),Position=U2.new(),Rate=10,Segments=10,Shadows=false,Enabled=true,Text="",Health=100,MaxHealth=100,TimeLength=1,AbsoluteSize=V.new(600,400),AbsolutePosition=V.new(),ViewportSize=V.new(1200,700),WalkSpeed=16,JumpPower=50,JumpHeight=7,FieldOfView=70,ClockTime=12,Brightness=2,Volume=1,PlaybackSpeed=1,Transparency=0,LayoutOrder=0,CanvasPosition=V.new(),AssemblyLinearVelocity=V.new(),MoveDirection=V.new(0,0,-1),CFrame=V.new(4000,10,900),Position=V.new(4000,10,900),Size=V.new(1,1,1),CameraMinZoomDistance=1,CameraMaxZoomDistance=20,FogEnd=1000,FogStart=1,ExposureCompensation=0,Contrast=0,Saturation=0,HipHeight=2,Rotation=0,TextTransparency=0,BackgroundTransparency=0,HoldDuration=0,ObjectText="Objet",ActionText="Agir",TextSize=14,UserId=1,DisplayName="Moi",Color=V.new(),Enabled=true}
 local function make(c,n,p) MADE+=1 local o=setmetatable({ClassName=c,Name=n or c,ch={},at={},sg={},V={}},ME) if p then o.Parent=p end return o end
 ME.__index=function(s,k) if ME[k] then return ME[k] end local v=rawget(s,"V")[k] if v~=nil then return v end if k=="Parent" then return nil end if EV[k] then s.sg[k]=s.sg[k] or sig() return s.sg[k] end if DEF[k]~=nil then return DEF[k] end for _,c in s.ch do if c.Name==k then return c end end return nil end
@@ -78,5 +78,7 @@ import os
 extra=os.environ.get('FIN','')
 lua=lua.replace('\nFIN\n','\n'+open('/home/user/murim/test_client_plus.lua').read()+'\n' if os.path.exists('/home/user/murim/test_client_plus.lua') else '\n')
 open('/tmp/ty.lua','w').write(lua.replace('TOUCHE','false'))
-tel=lua.replace('TOUCHE','true').replace('UIS.KeyboardEnabled=true','UIS.KeyboardEnabled=false');i=tel.index("local sect={Name=")
+tel=lua.replace('TOUCHE','true').replace('UIS.KeyboardEnabled=true','UIS.KeyboardEnabled=false');
+tel=tel.replace('local flag = {','local flag = {',1).replace('local duel = {}','S_FLAG=flag local duel = {}',1)
+i=tel.index("local sect={Name=")
 open('/tmp/ty2.lua','w').write(tel[:i]+open('/home/user/murim/test_tactile.lua').read())

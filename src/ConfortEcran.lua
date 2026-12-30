@@ -60,7 +60,7 @@ function E.Panels(ctx)
 	player.CharacterAdded:Connect(function() for _, a in pairs(ails) do a.Until = 0 end end)
 
 	-- Les compagnons, sous la vie : un nom, une barre
-	local mates = make("Frame", { Name = "Escouade", Position = v2(0, 256), Size = v2(170, 130), BackgroundTransparency = 1 }, ctx.hud)
+	local mates = make("Frame", { Name = "Escouade", Position = v2(0, 86), Size = v2(170, 130), BackgroundTransparency = 1 }, ctx.below or ctx.hud)
 	make("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, mates)
 	local lines = {}
 	for i = 1, Config.Band.Max - 1 do
@@ -255,6 +255,7 @@ function E.Map(ctx)
 	local box = make("TextButton", { Name = "MiniCarte", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = v2(SIDE, SIDE), Text = "", AutoButtonColor = false, BackgroundColor3 = FOG, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2 }, gui)
 	stroke(box, Color3.fromRGB(92, 62, 40), 2)
 	box.Activated:Connect(function() ctx.open() end)
+	if ctx.corner then ctx.corner(box) end
 	local sheet = make("Frame", { Size = v2(1, 1), BackgroundTransparency = 1, ZIndex = 2 }, box)
 	local tiles = {}
 	for k = 1, N * N do tiles[k] = { F = make("Frame", { Size = v2(TILE * scale + 1, TILE * scale + 1), BorderSizePixel = 0, ZIndex = 2 }, sheet) } end

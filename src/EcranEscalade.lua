@@ -254,13 +254,17 @@ do
 			if input.UserInputType ~= Enum.UserInputType.Touch then return end
 			held += 1
 			local mine = held
+			flag.jump = true -- en vol sur l'épée, le garder appuyé fait monter
 			while held == mine and input.UserInputState ~= Enum.UserInputState.End do
 				task.wait(0.1)
 				local t = os.clock()
 				if held == mine and input.UserInputState ~= Enum.UserInputState.End and not climbing and airSince and t - pressedAt > 0.3 and t - airSince > 0.12 and t - endedAt > 0.45 then start() end
 			end
 		end)
-		jump.InputEnded:Connect(function() held += 1 end)
+		jump.InputEnded:Connect(function()
+			held += 1
+			flag.jump = false
+		end)
 	end)
 	player.CharacterAdded:Connect(function() climbing, vaulting, flight, leaps, wish = false, false, nil, 0, nil end)
 end

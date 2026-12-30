@@ -145,7 +145,7 @@ function E.Effects(ctx)
 		if not mode then return end
 		if not root then return finish() end
 		local age, look = os.clock() - since, Workspace.CurrentCamera.CFrame.LookVector
-		local up = not ctx.closed() and UserInputService:IsKeyDown(Enum.KeyCode.Space)
+		local up = not ctx.closed() and (UserInputService:IsKeyDown(Enum.KeyCode.Space) or ctx.rising and ctx.rising())
 		if mode == "Vide" then
 			-- Une marche invisible suit les pieds : on marche, on saute pour monter d'un cran, on baisse les yeux pour descendre
 			local foot = root.Position.Y - sole(root, hum)

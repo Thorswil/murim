@@ -137,7 +137,7 @@ end)
 UserInputService.WindowFocusReleased:Connect(function() flag.light = false end)
 
 -- Au doigt : les coups en arc autour du bouton Saut de Roblox, les techniques au-dessus, tout le reste dans le menu
-local onInput = require(script.Parent:WaitForChild("Tactile"))(S, { press = press, release = release, dodge = dodge })
+local onInput, corner = require(script.Parent:WaitForChild("Tactile"))(S, { press = press, release = release, dodge = dodge })
 do
 	-- Deux petits boutons discrets, pour qui ne connaît pas les touches
 	local list = {}
@@ -149,5 +149,6 @@ do
 	onInput(function(touch) for _, q in ipairs(list) do q.Visible = not touch end end)
 end
 
+S.corner = corner
 S.ringed, S.faceNearest, S.slide, S.stunned, S.release, S.setPanel = ringed, faceNearest, slide, stunned, release, setPanel
 end

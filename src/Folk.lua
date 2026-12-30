@@ -649,6 +649,7 @@ function Folk.Start(ctx)
 	crowd.Name = "Habitants"
 	crowd.Parent = Workspace
 	local bodies = {} -- [habitant] = personnage affiché
+	Folk.Shown = bodies
 	local SHOW, crowdSize = 170, 0 -- la distance d'affichage se resserre quand la foule est trop dense
 
 	-- Une seule bulle « Parler », posée sur la personne la plus proche

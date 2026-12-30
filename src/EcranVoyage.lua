@@ -9,6 +9,7 @@ return function(S)
 local player, folder, Config, actionEvent, workshop, arena, camera, INK, PAPER = S.player, S.folder, S.Config, S.actionEvent, S.workshop, S.arena, S.camera, S.INK, S.PAPER
 local RED, state, flag, duel, fx, ACTIONS, make, round, stroke = S.RED, S.state, S.flag, S.duel, S.fx, S.ACTIONS, S.make, S.round, S.stroke
 local label, button, gui, myRoot, tell, setPanel, beacon, beaconGui, beaconText = S.label, S.button, S.gui, S.myRoot, S.tell, S.setPanel, S.beacon, S.beaconGui, S.beaconText
+local corner = S.corner
 local posing, relax, applyPose, fxFolder, fxPart, near = S.posing, S.relax, S.applyPose, S.fxFolder, S.fxPart, S.near
 
 ------------------------------------------------------------------

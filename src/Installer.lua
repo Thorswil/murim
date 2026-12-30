@@ -679,6 +679,8 @@ for _, m in ipairs({
 @@ECRANCOMMANDES@@]==] },
 	{ "Tactile", [==[
 @@ECRANTACTILE@@]==] },
+	{ "Gestes", [==[
+@@ECRANGESTES@@]==] },
 	{ "Menus", [==[
 @@ECRANMENUS@@]==] },
 	{ "Atelier", [==[
@@ -711,5 +713,5 @@ for _, m in ipairs({
 end
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v36")
-print("Arène murim v36 installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v36b")
+print("Arène murim v36b installée ! Appuie sur Play.")

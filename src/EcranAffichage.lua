@@ -24,7 +24,11 @@ local qiFill, qiText = bar(32, 18, Config.Colors[1].Color, "Qi")
 local staminaFill = bar(55, 8, Color3.fromRGB(240, 175, 70), "") -- endurance du corps
 local weaponText = label({ Size = UDim2.new(1, 160, 0, 20), Position = UDim2.new(0, 2, 0, 66), TextStrokeTransparency = 0.3, TextSize = 14, Text = "" }, hud)
 
-local resRow = make("Frame", { Size = UDim2.new(0, 330, 0, 24), Position = UDim2.new(0, 0, 0, 90), BackgroundTransparency = 1 }, hud)
+-- Sous les barres : l'or et la quête, que l'on peut replier au doigt, puis les avis de recherche et l'escouade
+local side = make("Frame", { Name = "Colonne", Size = UDim2.new(0, 330, 0, 24), Position = UDim2.new(0, 0, 0, 90), BackgroundTransparency = 1 }, hud)
+local loose = make("Frame", { Name = "Repliable", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }, side)
+local below = make("Frame", { Name = "Avis", Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, 0, 0, 80), BackgroundTransparency = 1 }, side)
+local resRow = make("Frame", { Size = UDim2.new(0, 330, 0, 24), BackgroundTransparency = 1 }, loose)
 make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, resRow)
 local RESCOLOR = { Or = Color3.fromRGB(255, 205, 80), Bois = Color3.fromRGB(190, 215, 110), Pierre = Color3.fromRGB(205, 200, 195), Fer = Color3.fromRGB(240, 150, 100) }
 for i, id in ipairs(Config.ResOrder) do
@@ -50,18 +54,18 @@ end
 
 -- Objectif du tuto, puis identité une fois né
 local goalBox = label({
-	Size = UDim2.new(0, 330, 0, 48), Position = UDim2.new(0, 0, 0, 118), BackgroundTransparency = 0.2, BackgroundColor3 = INK, TextSize = 14, Text = "", Visible = false,
+	Size = UDim2.new(0, 330, 0, 48), Position = UDim2.new(0, 0, 0, 28), BackgroundTransparency = 0.2, BackgroundColor3 = INK, TextSize = 14, Text = "", Visible = false,
 	TextXAlignment = Enum.TextXAlignment.Center,
-}, hud)
+}, loose)
 round(goalBox, 6)
 -- Recherché, ou en prison
 local lawBox = button({
-	Size = UDim2.new(0, 330, 0, 40), Position = UDim2.new(0, 0, 0, 170), BackgroundColor3 = Color3.fromRGB(120, 24, 26), TextSize = 14, Text = "", Visible = false,
-}, hud)
+	Size = UDim2.new(0, 330, 0, 40), BackgroundColor3 = Color3.fromRGB(120, 24, 26), TextSize = 14, Text = "", Visible = false,
+}, below)
 -- Une secte t'en veut : elle aussi te cherche
 local feudBox = button({
-	Size = UDim2.new(0, 330, 0, 40), Position = UDim2.new(0, 0, 0, 170), BackgroundColor3 = Color3.fromRGB(74, 30, 92), TextSize = 14, Text = "", Visible = false,
-}, hud)
+	Size = UDim2.new(0, 330, 0, 40), BackgroundColor3 = Color3.fromRGB(74, 30, 92), TextSize = 14, Text = "", Visible = false,
+}, below)
 local function feuds()
 	local list = {}
 	for id, n in string.gmatch(player:GetAttribute("Rancune") or "", "(%w+):(%d+)") do table.insert(list, { Id = id, N = tonumber(n) }) end
@@ -73,7 +77,7 @@ local function drawFeud()
 	if not top then return end
 	local name = top.Id
 	for _, d in ipairs(Config.Domains) do if d.Id == top.Id then name = d.Name end end
-	feudBox.Position = UDim2.new(0, 0, 0, lawBox.Visible and 214 or 170)
+	feudBox.Position = UDim2.new(0, 0, 0, lawBox.Visible and 44 or 0)
 	feudBox.Text = "Recherché par : " .. name .. "  ·  " .. top.N .. (top.N >= Config.Grudge.Hunters and "\nLeurs chasseurs te suivent partout. Paie à leur porte" or "\nFais-toi oublier, ou paie à leur porte (" .. top.N .. " or)")
 end
 local function drawLaw()
@@ -247,6 +251,7 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
+S.side, S.below, S.loose, S.resRow, S.goalBox = side, below, loose, resRow, goalBox
 S.hud, S.qiFill, S.lawBox, S.feudBox, S.feuds, S.drawGoal, S.comboRow, S.showKey, S.seqText = hud, qiFill, lawBox, feudBox, feuds, drawGoal, comboRow, showKey, seqText
 S.drawTechs, S.tell, S.redrawHelp = drawTechs, tell, redrawHelp
 end
