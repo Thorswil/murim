@@ -3,7 +3,7 @@ import re,subprocess
 rd=lambda f:open('src/'+f).read()
 p=open('ppl.py').read(); pre=re.search(r"pre=r'''(.*?)'''",open('geo.py').read(),re.S).group(1)
 head=p[p.index("lua=pre+r'''")+12:p.index("local People=")]
-srv=rd('Server.lua')
+srv='\n'.join(l[1:] if l[:1]=='\t' else l for l in rd('Tenue.lua').split('\n'))
 give=srv[srv.index('local function giveWeapon'):srv.index('------------------------------------------------------------------\n-- Joueurs')]
 dress=srv[srv.index('local BODY = {'):srv.index('-- Chaque coup reçu use la tenue')]
 out='''local function dump(tag) for _,p in parts do if p.Transparency==1 or not p.CFrame or not p.Size then continue end local c=p.CFrame local k=p.Color or {200,200,200} local f=string.format("%s %f %f %f",tag,p.Size.X,p.Size.Y,p.Size.Z) for _,v in {c.Position,c.x,c.y,c.z} do f..=string.format(" %f %f %f",v.X,v.Y,v.Z) end print(f.." "..table.concat(k," ").." "..(p.ClassName=="WedgePart" and "Wedge" or p.Shape and (type(p.Shape)=="string" and p.Shape or p.Shape.n) or "B")) end table.clear(parts) end

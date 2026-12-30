@@ -604,8 +604,24 @@ local server = Instance.new("Script")
 server.Name = "MurimServeur"
 server.Source = [==[
 @@SERVER@@]==]
--- Ces deux modules restent sous le script du serveur : aucun joueur ne peut les lire
+-- Ces modules restent sous le script du serveur : aucun joueur ne peut les lire
 for _, m in ipairs({
+	{ "Loi", [==[
+@@LAW@@]==] },
+	{ "Defis", [==[
+@@SECTS@@]==] },
+	{ "Metiers", [==[
+@@TRADES@@]==] },
+	{ "Tenue", [==[
+@@TENUE@@]==] },
+	{ "Chantiers", [==[
+@@CHANTIERS@@]==] },
+	{ "Services", [==[
+@@SERVICES@@]==] },
+	{ "Essais", [==[
+@@ESSAIS@@]==] },
+	{ "Adversaires", [==[
+@@ADVERSAIRES@@]==] },
 	{ "Voie", [==[
 @@VOIE@@]==] },
 	{ "Fiefs", [==[

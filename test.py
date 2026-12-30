@@ -7,7 +7,8 @@ def rooms(): # les planchers intérieurs, relevés par geo.py
 # Assemble un faux Roblox minimal + Config + Server et joue des scénarios
 import sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg as _c
-cfg=_c(); rd=lambda f:open('/home/user/murim/src/'+f).read(); lx=open('/home/user/murim/src/Lieux.lua').read(); srv=open('/home/user/murim/src/Server.lua').read().replace('@@SECTS@@',open('/home/user/murim/src/Sects.lua').read()).replace('@@TRADES@@',open('/home/user/murim/src/Trades.lua').read()).replace('@@LAW@@',open('/home/user/murim/src/Law.lua').read()); flk=open('/home/user/murim/src/Folk.lua').read(); sty=open('/home/user/murim/src/Style.lua').read()
+PARTS=(('Loi', 'Law'), ('Defis', 'Sects'), ('Metiers', 'Trades'), ('Tenue', 'Tenue'), ('Chantiers', 'Chantiers'), ('Services', 'Services'), ('Essais', 'Essais'), ('Adversaires', 'Adversaires'))
+cfg=_c(); rd=lambda f:open('/home/user/murim/src/'+f).read(); lx=open('/home/user/murim/src/Lieux.lua').read(); srv=open('/home/user/murim/src/Server.lua').read(); flk=open('/home/user/murim/src/Folk.lua').read(); sty=open('/home/user/murim/src/Style.lua').read()
 mock=r'''
 local T=0
 local queue={}
@@ -108,14 +109,15 @@ end)() local OMBM={} local function OMBL(c) c.arena={GetDescendants=function() r
 local LIMOD={} local LIGF=(function() local require=creq '''+rd('Lignee.lua')+r'''
 end)() local EVMOD={} local EVF=(function() local require=creq '''+rd('Eveil.lua')+r'''
 end)() local EVM={} local stones={} local function EVL(c) local q=EVF(setmetatable({arena={WaitForChild=function(_,n) local pr=obj('PP') local top=obj('Part',{Position=V.new(4000,3,0)}) top.ch.ProximityPrompt=pr local m=obj('M') m.ch.Table=top stones[n]=pr return m end}},{__index=c})) for k,v in q do EVM[k]=v end return q end local LIGM={} local function LIGL(c) local wall=obj("M") local w=obj("Part",{Position=V.new(4000,3,-300)}) w.Name="Affiche2" w.own="Avis" wall.ch.Affiche2=w local q=LIGF(setmetatable({arena={WaitForChild=function() return wall end}},{__index=c})) for k,v in q do LIGM[k]=v end return q end
-local COMOD,QUMOD={},{} local COMB=(function() '''+rd('Combat.lua')+r'''
+local PARTS={} local REQ local function preq(m) return REQ(m) end local COMOD,QUMOD={},{} local COMB=(function() '''+rd('Combat.lua')+r'''
 end)()
 local QUAF=(function() local require=creq '''+rd('Quartiers.lua')+r'''
 end)() local COMM,QUAM={},{} local function COML(c) local q=COMB(c) for k,v in q do COMM[k]=v end COMM.ctx=c return q end local manuels={} local function QUAL(c) local q=QUAF(setmetatable({arena={WaitForChild=function(_,n) local pr=obj('PP') local top=obj('Part',{Position=V.new(4000,3,0)}) top.ch.ProximityPrompt=pr local m=obj('M') m.ch.Table=top manuels[n]=pr return m end}},{__index=c})) for k,v in q do QUAM[k]=v end return q end
-local script=obj("Script") script.ch={Combat=COMOD,Quartiers=QUMOD,Voie=VOMOD,Fiefs=FIMOD,Portes=POMOD,Ombres=OMMOD,Lignee=LIMOD,Eveil=EVMOD} local tableaux={}
+'''+''.join('PARTS.'+k+'=(function() local require=preq '+rd(f+'.lua')+'\nend)() ' for k,f in PARTS)+r'''
+local script=obj("Script") script.ch={Combat=COMOD,Quartiers=QUMOD,Voie=VOMOD,Fiefs=FIMOD,Portes=POMOD,Ombres=OMMOD,Lignee=LIMOD,Eveil=EVMOD} local PM={} for k in PARTS do local m={} PM[m]=PARTS[k] script.ch[k]=m end local tableaux={}
 function STUB.model(_,n) local m=obj("M") m.Name=n return m end function STUB.part(p) local q=obj("Part") q.own=p.Name return q end function STUB.write() end function STUB.prompt(t) local pr=obj("PP") tableaux[t.own]=pr return pr end
-local function require(m) if m==CULMOD then return CUL elseif m==FACMOD then return FAC elseif m==VOMOD then return VOI elseif m==FIMOD then return FIE elseif m==OMMOD then return OMBL elseif m==POMOD then return PORL elseif m==COMOD then return COML elseif m==QUMOD then return QUAL elseif m==LIMOD then return LIGL elseif m==EVMOD then return EVL end return m==STYMOD and STY or m==BUILDMOD and STUB or m==FOLKMOD and FLK or CFG end
-task.spawn(function() '''+srv+r'''
+local function require(m) if PM[m] then return PM[m] elseif m==CULMOD then return CUL elseif m==FACMOD then return FAC elseif m==VOMOD then return VOI elseif m==FIMOD then return FIE elseif m==OMMOD then return OMBL elseif m==POMOD then return PORL elseif m==COMOD then return COML elseif m==QUMOD then return QUAL elseif m==LIMOD then return LIGL elseif m==EVMOD then return EVL end return m==STYMOD and STY or m==BUILDMOD and STUB or m==FOLKMOD and FLK or CFG end
+REQ=require task.spawn(function() '''+srv+r'''
 end)
 run(0.1)
 local function key(p,s) for i=1,#s do act.OnServerEvent:Fire(p,"key",s:sub(i,i)) run(0.15) end end
