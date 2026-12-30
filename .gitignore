@@ -1,0 +1,11 @@
+__pycache__/
+# Installateurs refabriqués par build.py
+murim_v*.lua
+murim_arene_v*.lua
+# Essais jetables
+dbg.py
+dbg2.py
+inst_check.lua
+# Copies des anciennes versions
+src_v*/
+test_v19.py
