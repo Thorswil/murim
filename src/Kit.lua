@@ -719,7 +719,7 @@ do
 			raw(m, "Part", V3(w * 3.4, h * 0.035, w * 0.8), cf * CF(0, h, 0), C.Gold, M.Metal)
 			for _, s in ipairs({ -1, 1 }) do raw(m, "Part", V3(w * 0.9, h * 0.035, w * 0.7), cf * CF(s * w * 1.9, h * 1.012, 0) * ANG(0, 0, s * 0.5), C.Gold, M.Metal) end
 			raw(m, "Part", V3(w * 0.5, h * 0.2, w * 0.5), cf * CF(0, h * 1.11, 0), grip, M.Fabric)
-			for i = 0, 4 do raw(m, "Part", V3(w * 0.58, h * 0.008, w * 0.58), cf * CF(0, h * (1.04 + i * 0.036), 0), C.Gold, M.Metal, QUIET) end
+			if h >= 16 then for i = 0, 4 do raw(m, "Part", V3(w * 0.58, h * 0.008, w * 0.58), cf * CF(0, h * (1.04 + i * 0.036), 0), C.Gold, M.Metal, QUIET) end end -- le fil d'or ne se voit que sur les grandes
 			k.egg(w * 0.95, w * 0.95, w * 0.95, cf * CF(0, h * 1.23, 0), C.Gold, M.Metal, QUIET)
 		end
 		-- Anneau vertical fait de segments

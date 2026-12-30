@@ -72,6 +72,16 @@ do
 			{ Name = "Écouter la force", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
 			{ Name = "Le retour au sans-forme", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
 		},
+		Tang = {
+			{ Name = "Herbier des cent venins", Rank = 1, Gain = "Maitrise", Text = "tes techniques progressent 10 % plus vite" },
+			{ Name = "Entendre tomber l'aiguille", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
+			{ Name = "Le corps qui ne craint plus rien", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
+		},
+		Namgung = {
+			{ Name = "La garde haute", Rank = 1, Gain = "Maitrise", Text = "tes techniques progressent 10 % plus vite" },
+			{ Name = "Regard de souverain", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
+			{ Name = "Mémoires du ciel immense", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
+		},
 	}
 	Config.GrimoireQi, Config.GrimoireGain, Config.GrimoireSense = 15, 1.1, 0.5
 	-- Alchimie : la pilule coûte moins cher qu'en ville, mais il faut tenir le feu. Beats : secondes ; Window : tolérance
@@ -83,10 +93,12 @@ do
 		MontHua = { Y = 86.4, Library = { -100, 206 }, Alchimie = { 104, 187 }, Forge = { 104, 234 }, Cave = { -54, 282 } },
 		Shaolin = { Y = 68.4, Library = { -106, 195 }, Alchimie = { 110, 175 }, Forge = { 110, 222 }, Cave = { -54, 270 } },
 		Wudang = { Y = 86.4, Library = { -100, 211 }, Alchimie = { 104, 191 }, Forge = { 104, 238 }, Cave = { -54, 286 } },
+		Tang = { Y = 57.6, Library = { -100, 201 }, Alchimie = { 104, 181 }, Forge = { 104, 228 }, Cave = { -54, 276 } },
+		Namgung = { Y = 54, Library = { -100, 211 }, Alchimie = { 104, 191 }, Forge = { 104, 238 }, Cave = { -54, 286 } },
 	}
 	-- Grottes de réclusion : le Qi y est plus dense que partout ailleurs. Calm : la percée y est plus facile
 	Config.Workshops, Config.Caves = {}, {}
-	for _, id in ipairs({ "MontHua", "Shaolin", "Wudang" }) do
+	for _, id in ipairs({ "MontHua", "Shaolin", "Wudang", "Tang", "Namgung" }) do
 		local q, d = Config.Quarters[id], home[id]
 		for _, kind in ipairs({ "Forge", "Alchimie" }) do
 			table.insert(Config.Workshops, { Id = id, Kind = kind, CF = Config.DomainFrame(d) * CFrame.new(q[kind][1], q.Y + 2.2, q[kind][2]) * CFrame.Angles(0, math.pi / 2, 0) })

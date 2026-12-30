@@ -5,8 +5,8 @@ from dom import D
 C=float(os.environ.get('CASE',2)) # CASE=1 : contrôle fin du trajet à pied, sans rien écrire
 front={m[0]:(float(m[1]),float(m[2])) for m in re.findall(r'Id = "(\w+)".*?R = (\d+), Front = (\d+)',open('src/Terre.lua').read())}
 arena={m[0]:tuple(map(float,m[1:])) for m in re.findall(r'Id = "(\w+)".*?Arena = v\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)',open('src/Terre.lua').read())}
-MASTER=dict(Shaolin=(0,95,270),MontHua=(0,112,290),Peng=(0,25.2,133),Namgung=(0,15.8,128),Tang=(0,7.2,53),Murong=(0,7.2,103),Zhuge=(0,6.2,41),Culte=(0,34.2,154),Wudang=(0,118,286),Kunlun=(0,21.8,152),Emei=(0,19.4,142),Kongtong=(0,15.2,140),Qingcheng=(0,3.8,80),Zhongnan=(0,18.2,140),Mendiants=(0,2.8,98),ForetVerte=(0,9.6,92),CoursDeau=(0,5.3,70),HallMort=(0,8.8,82),Sang=(0,17,128),Glace=(0,24.2,118),Bete=(0,11.2,134),Soleil=(0,45.8,118),Potala=(0,44.2,106))
-DRILL=dict(Wudang=(80,54,-50),Shaolin=(-88,36,-70),MontHua=(72,54,-62),Peng=(74,.6,-166),Namgung=(76,.6,-36),Tang=(-34,.6,-14),Murong=(-40,3.1,40),Zhuge=(-30,3.1,0),Culte=(0,1,-56))
+MASTER=dict(Shaolin=(0,95,270),MontHua=(0,112,290),Peng=(0,25.2,133),Namgung=(0,86,286),Tang=(0,85,276),Murong=(0,7.2,103),Zhuge=(0,6.2,41),Culte=(0,34.2,154),Wudang=(0,118,286),Kunlun=(0,21.8,152),Emei=(0,19.4,142),Kongtong=(0,15.2,140),Qingcheng=(0,3.8,80),Zhongnan=(0,18.2,140),Mendiants=(0,2.8,98),ForetVerte=(0,9.6,92),CoursDeau=(0,5.3,70),HallMort=(0,8.8,82),Sang=(0,17,128),Glace=(0,24.2,118),Bete=(0,11.2,134),Soleil=(0,45.8,118),Potala=(0,44.2,106))
+DRILL=dict(Wudang=(80,54,-50),Shaolin=(-88,36,-70),MontHua=(72,54,-62),Peng=(74,.6,-166),Namgung=(80,21.6,-26),Tang=(-88,25.2,-64),Murong=(-40,3.1,40),Zhuge=(-30,3.1,0),Culte=(0,1,-56))
 # Bibliothèque (trois étages), alchimie, forge, grotte : lus dans Config.Quarters ; puis les ponts et les salles
 VISIT={}
 for m in re.findall(r'(\w+) = \{ Y = ([\d.]+), Library = \{ (\S+), (\S+) \}, Alchimie = \{ (\S+), (\S+) \}, Forge = \{ (\S+), (\S+) \}, Cave = \{ (\S+), (\S+) \}',open('src/Sectes.lua').read()):
@@ -14,6 +14,8 @@ for m in re.findall(r'(\w+) = \{ Y = ([\d.]+), Library = \{ (\S+), (\S+) \}, Alc
 VISIT['MontHua'].update(dortoir=(-100,67,30),repas=(100,67,30),pavillon=(-236,71,-22),pagode=(222,84.6,-24))
 VISIT['Shaolin'].update(dortoir=(-112,49,25),repas=(112,49,25),bronze=(108,59.8,113),silence=(-108,59.8,113),pagode=(218,74.6,68),ermitage=(-216,68.6,62))
 VISIT['Wudang'].update(dortoir=(-100,67,42),repas=(100,67,42),mains=(-100,77.8,130),epees=(100,77.8,130),pagode=(222,84.6,-20),epee=(230,104.6,-108),ermitage=(-218,66.6,-8),etang=(30,36,-132))
+VISIT['Tang'].update(dortoir=(-102,38.2,32),repas=(102,38.2,32),venins=(-98,49,121),mecanismes=(98,49,121),serre=(114,14.4,-160),tour=(220,64.6,46),autel=(-218,58.6,44))
+VISIT['Namgung'].update(dortoir=(-102,34.6,42),banquets=(102,34.6,42),lames=(-100,45.4,131),ancetres=(100,45.4,131),ciel=(-116,13,-152),invites=(116,13,-152),tourG=(-217,60.6,52),tourD=(217,60.6,52))
 def work(i):
     rnd=random.Random(i);cx,cz,Y=D[i];rad,fr=front[i];ay=arena[i]
     o=np.array([4000+cx,Y+.2,cz]);z=np.array([cx,0,cz]);z/=np.linalg.norm(z);x=np.cross([0,1,0],z);F=np.stack([x,[0,1,0],z],1) # colonnes
@@ -174,7 +176,7 @@ def work(i):
     if best:out['D']=take(best[1],14)
     out['S']=[]
     for s in pool:
-        if len(out['S'])>=(5 if i in('Shaolin','MontHua','Wudang','Culte','Peng','Namgung') else 4):break
+        if len(out['S'])>=(5 if i in('Shaolin','MontHua','Wudang','Tang','Culte','Peng','Namgung') else 4):break
         if not inside(s) and H(s)>-.15 and free(s,9) and flat(s,4):out['S'].append(take(s,8))
     # Postes : dehors et dedans
     P=[]
@@ -228,7 +230,7 @@ def work(i):
         e=node(c[0],g[0][1]-1.3,c[1],tol=1.5,reach=6);st=node(h[0],h[1],h[2]-6,tol=3)
         path=e and st and astar(st,e)
         if path:out['B']=g[:18];out['R']=[pos(u) for u in path];out['C']=c;break
-    out['T']=[];rest=list(P);nt=10 if i in('Shaolin','MontHua','Wudang','Culte','Namgung') else 9
+    out['T']=[];rest=list(P);nt=10 if i in('Shaolin','MontHua','Wudang','Tang','Culte','Namgung') else 9
     for t in range(nt):
         if len(rest)<4:break
         s0=rest.pop(rnd.randrange(len(rest)));grp=[s0]
