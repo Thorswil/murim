@@ -1,5 +1,5 @@
 import re
-inst=open('/home/user/murim/murim_v23.lua').read()
+inst=open('/home/user/murim/murim_v24.lua').read()
 build=open('/home/user/murim/src/Build.lua').read()
 from cfg import cfg as _c
 cfg=_c()
@@ -29,7 +29,7 @@ local O={} O.__index=function(s,k) if k=="Position" then local c=rawget(s,"CFram
 for _,n in {"SetAttribute","Clear","SetWaypoint"} do O[n]=function() end end O.FindFirstChild=function() end O.GetDescendants=function() return {} end
 function V:Dot(b) return self.X*b.X+self.Y*b.Y+self.Z*b.Z end V.Lerp=function(a,b,k) return a+(b-a)*k end local terr={} O.FillCylinder=function(_,c,h,r,mat) table.insert(terr,{c.Position,h,r,mat}) end O.FillBall=function(_,c,r,mat) table.insert(terr,{c,r*2,r,mat,true}) end O.SetMaterialColor=function() end O.Raycast=function() end
 local function obj(c) return setmetatable({ClassName=c},O) end
-O.GetChildren=function(s) local t={} for _,p in parts do if rawget(p,"Parent")==s then table.insert(t,p) end end return t end O.GetDescendants=O.GetChildren O.IsA=function() return true end O.Destroy=function(s) s.dead=true end
+O.GetChildren=function(s) local t={} for _,p in parts do if rawget(p,"Parent")==s then table.insert(t,p) end end return t end O.GetDescendants=O.GetChildren O.AddTag=function() end O.IsA=function() return true end O.Destroy=function(s) s.dead=true end
 local Region3={new=function() return {} end} local task={wait=function() end} local Instance={new=function(c) local o=obj(c) if c=="Part" or c=="WedgePart" or c=="CornerWedgePart" or c=="SpawnLocation" then table.insert(parts,o) end return o end}
 local ws=obj("W") ws.Terrain=obj("T") local sp=obj("S") sp.StarterPlayerScripts=obj("x")
 local game={GetService=function(_,n) if n=="Workspace" then return ws elseif n=="StarterPlayer" then return sp elseif n=="RunService" then return {IsRunning=function() return false end} end return obj(n) end}
@@ -52,5 +52,6 @@ for _,p in parts do if p.dead or (p.Parent and rawget(p.Parent,"ClassName")=="Mo
 for _,p in parts do if not p.dead and (p.Name=="Natte" or p.Name=="Siege") then local c=p.CFrame print(string.format("%s %f %f %f %f %f",p.Name=="Natte" and "LIT" or "SIEGE",c.Position.X,c.Position.Y+p.Size.Y/2,c.Position.Z,c.z.X,c.z.Z)) end end
 for _,p in parts do if not p.dead and p.Name=="Dedans" then local c=p.CFrame print(string.format("DED %.2f %.2f %.2f %.2f %.2f %.4f %.4f",c.Position.X,c.Position.Y,c.Position.Z,p.Size.X,p.Size.Z,c.z.X,c.z.Z)) end end
 for _,t in terr do print(string.format("%s %f %f %f %f %f %s",t[5] and "S" or "T",t[1].X,t[1].Y,t[1].Z,t[2],t[3],t[4] and t[4].n or "")) end
+do local n={} for _,p in parts do if not p.dead then local m=rawget(p,'Parent') local k=m and rawget(m,'Name') or '?' n[k]=(n[k] or 0)+1 end end for k,v in n do if tostring(k):find('Domaine') then print('CNT '..k..' '..v) end end end
 '''
 open('/tmp/g.lua','w').write(pre+inst[:cut]+post)

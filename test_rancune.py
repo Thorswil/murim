@@ -27,7 +27,7 @@ for k=1,300 do local _,l=live("·") for _,m in l do local q=m.ch.HumanoidRootPar
 local out=CFG.DomainPoint(D.Culte,0,0,-D.Culte.Front-40) check("vaincu : jeté devant la porte, vivant",not dead and has("On te jette") and math.abs(r.Position.X-out.X)<1 and math.abs(r.Position.Z-out.Z)<1 and h.Health>=40) check("bourse allégée : "..(PA.at.Or-o),PA.at.Or<o and PA.at.Or>=o-80)
 local after=tonumber((PA.at.Rancune or ""):match("Culte:(%d+)") or 0) check("rancune "..before.." puis "..after,after<=before/2+2)
 -- payer
-for id,p in {Shaolin=1} do face(pick("Shaolin","^Ancien")) groundY=D.Shaolin.Y act.OnServerEvent:Fire(PA,"key","L") run(0.4) end check("deux sectes à la fois",PA.at.Rancune:find("Shaolin") ~=nil) r.Position=V.new(4000,3,900) h.MaxHealth=1e6 h.Health=1e6 run(3)
+run(1) for id,p in {Shaolin=1} do face(pick("Shaolin","^Ancien")) groundY=D.Shaolin.Y act.OnServerEvent:Fire(PA,"key","L") run(0.4) end check("deux sectes à la fois",PA.at.Rancune:find("Shaolin") ~=nil) r.Position=V.new(4000,3,900) h.MaxHealth=1e6 h.Health=1e6 run(3)
 check("payer de loin refusé",not A("pardon","Shaolin") and not A("pardon","zz") and not A("pardon",{}) and not A("pardon",nil) and not A("pardon","Tang")) r.Position=CFG.DomainPoint(D.Shaolin,0,3,-D.Shaolin.Front) PA.at.x=1 local ok,msg=A("pardon","Shaolin") check("payer à la porte : "..msg,ok and not PA.at.Rancune:find("Shaolin"))
 -- sauvegarde
 r.Position=V.new(4000,3,100) PL.PlayerRemoving:Fire(PA) run(1) DB.Joueur_11.Grudge={Culte=200,xx=5,Tang=0/0,Peng=-3} PL.PlayerAdded:Fire(PA) run(2) check("rancune gardée, valeurs folles écartées : "..PA.at.Rancune,PA.at.Rancune=="Culte:200")

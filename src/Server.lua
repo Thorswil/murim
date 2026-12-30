@@ -102,8 +102,19 @@ function town.slow(b, seconds)
 		if Workspace:GetServerTimeNow() >= b.slowed and b.pace then b.hum.WalkSpeed, b.pace = b.pace, nil end
 	end)
 end
+-- La matière de son Qi, et la lueur de son arme en plein combat. On montre la force affichée, jamais la vraie : un souffle caché ne brille pas.
+function town.glow(e, p)
+	local c, t = p.cultivation, Workspace:GetServerTimeNow()
+	local soul = Config.QiOf(p)
+	local shown = c.MaskedRealm or c.Realm
+	local glow = not c.StealthActive and not e.sheathed and t < (e.fought or 0) + 8 and (shown >= 5 and 2 or shown >= 4 and 1) or nil
+	if e.model:GetAttribute("Souffle") ~= soul then e.model:SetAttribute("Souffle", soul) end
+	if e.model:GetAttribute("Lame") ~= glow then e.model:SetAttribute("Lame", glow) end
+end
 function town.blade(p, weaponId) return weaponId == "Epee" and p.town.Blades[p.town.Hold] or nil end
 local law = { guards = {}, health = {} } -- gardes, prison, recherchés : voir plus bas
+local brain = { fight = function() return false end, far = function() return false end, element = function() end } -- techniques des combattants du jeu : module Combat
+local quarters = { shop = function() end, beat = function() end, calm = function() return 1 end } -- bâtiments utiles des sectes : module Quartiers
 local voie, portes, ombres, fiefs = {}, {}, {}, { hostile = function() end, friend = function() return false end } -- cultivation et factions : modules branchés plus bas
 
 local function now() return Workspace:GetServerTimeNow() end
@@ -182,8 +193,9 @@ local function pop(target, text, style)
 end
 
 local function maxQi(e)
+	if e.qiMax then return e.qiMax end -- combattant du jeu
 	local p = e.player and profiles[e.player]
-	return Config.MaxQi + (p and p.elixir and Config.Elixir.Qi or 0) + (p and p.birth and p.birth.Origin == "Famille" and 10 or 0) + (p and Cultivation.QiBonus(p.cultivation) or 0)
+	return Config.MaxQi + (p and p.elixir and Config.Elixir.Qi or 0) + (p and p.birth and p.birth.Origin == "Famille" and 10 or 0) + (p and Config.HasRead(p.read, "Qi") and Config.GrimoireQi or 0) + (p and Cultivation.QiBonus(p.cultivation) or 0)
 end
 local function setQi(e, value)
 	e.qi = math.clamp(value, 0, maxQi(e))
@@ -487,7 +499,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy })
+		Cult = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -505,6 +517,7 @@ local function gainMastery(player, tech, weaponId)
 	local p = profiles[player]
 	local gain = p.birth and Config.Talents[p.birth.Talent].Gain * (p.birth.Origin == "Disciple" and 1.25 or 1) or 1
 	if os.time() < p.rested then gain *= Config.RestGain end
+	if Config.HasRead(p.read, "Maitrise") then gain *= Config.GrimoireGain end
 	m.Xp += (p.sect and p.sect.Weapon == weaponId and 2 or 1) * gain -- la voie de la secte s'apprend deux fois plus vite
 	if p.ent and atHQ(p.ent) then m.Xp += p.build.Dojo end
 	p.dirty = true
@@ -571,8 +584,10 @@ local function castTechnique(e, tech)
 	local token = e.token
 	e.cast = t + r.Windup + 0.15 + 0.14 * (r.Hits - 1)
 	e.busy = e.cast
-	local color = Config.Colors[p.color].Color
+	local soul = Config.QiOf(p)
+	local color = soul and Config.QiAttr[soul].Main or Config.Colors[p.color].Color -- l'art porté donne sa couleur au Qi
 	fxEvent:FireAllClients("cast", {
+		Qi = soul,
 		Model = e.model, Name = tech.Name, Color = color, Time = r.Windup, Full = mastery.Stars >= Config.MaxStars,
 		Seed = Style.Seed(tech.Style, player.UserId), Hits = r.Hits,
 	})
@@ -591,13 +606,14 @@ local function castTechnique(e, tech)
 			if e.token ~= token or not alive(e) then break end
 			play(e, i % 2 == 1 and "Heavy" or "Light", 1.6)
 			fxEvent:FireAllClients("tech", {
-				CF = e.root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Principle = tech.Principle,
+				CF = e.root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Qi = soul, Principle = tech.Principle,
 				Seed = Style.Seed(tech.Style, player.UserId), Shape = tech.Shape, Index = i, Full = mastery.Stars >= Config.MaxStars,
 			})
 			for _, b in ipairs(findTargets(e, r.Range, r.Angle, r.Targets)) do
 				local hit = strike(e, b, r.Damage / r.Hits, {
 					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color,
 				})
+				if hit and i == 1 then brain.element(e, b, soul) end
 				landed = landed or hit
 				if e.token ~= token then break end
 			end
@@ -1445,7 +1461,7 @@ local function pack(p, release)
 		Land = p.wantedLand or p.land,
 		Body = table.clone(p.body), Relic = p.relic, Elixir = p.elixir, Tuto = p.tuto, Birth = p.birth,
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Rested = p.rested, Town = p.town, Keys = p.keys, Slots = p.slots,
-		Arts = p.arts, Art = p.art, Cultivation = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy,
+		Arts = p.arts, Art = p.art, Cultivation = p.cultivation, Faction = p.faction, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read,
 		Wanted = p.wanted, Jail = p.jail, Crimes = p.crimes, Grudge = table.clone(p.grudge),
 		Lock = not release and { Job = game.JobId, Time = os.time() } or nil,
 	}
@@ -1469,7 +1485,7 @@ local function save(player, p, release)
 end
 
 local function unpackData(p, data)
-	while not ombres.unpack do task.wait() end
+	while not ombres.unpack or not quarters.unpack do task.wait() end
 	if Config.Weapons[data.Weapon] then p.weapon = data.Weapon end
 	if Config.Colors[data.Color] then p.color = data.Color end
 	p.seal = data.Seal == true
@@ -1528,6 +1544,7 @@ local function unpackData(p, data)
 	fiefs.unpack(p, data, int)
 	portes.unpack(p, data, int)
 	ombres.unpack(p, data)
+	quarters.unpack(p, data)
 	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) return id == "Commun" and c.Realm >= 2 or p.arts[id] ~= nil or p.faction ~= nil and p.faction.Id == id and p.faction.Rank >= 2 end)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
@@ -1913,7 +1930,7 @@ local function onPlayer(player)
 		body = { Level = 0, Xp = 0 }, relic = false, elixir = false, tuto = 1, tutoN = 0,
 		rep = 0, mission = nil, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
 		wanted = 0, crimes = 0, jail = nil, grudge = {},
-		cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, spy = { Trust = 0, Breath = 0 },
+		cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, spy = { Trust = 0, Breath = 0 },
 		loaded = false, canSave = false, dirty = false,
 	}
 	profiles[player] = profile
@@ -2022,7 +2039,7 @@ actionEvent.OnServerEvent:Connect(function(player, kind, arg, start)
 	elseif kind == "percee" then
 		voie.breakthrough(player, p, e)
 	elseif kind == "souffle" then
-		voie.beat(player, p, arg)
+		if p.brew then quarters.beat(player, p, arg) else voie.beat(player, p, arg) end
 	elseif kind == "jauger" then
 		voie.gauge(player, p, e)
 	elseif kind == "tortue" then
@@ -2211,6 +2228,8 @@ function admin.reset(p, player, e)
 	p.faction, p.fiefs, p.racket, p.saved, p.callAt = nil, {}, {}, nil, nil
 	p.passes, p.met, p.heat, p.rounds, p.costume = {}, {}, nil, nil, nil
 	ombres.unpack(p, {})
+	quarters.unpack(p, {})
+	p.brew = nil
 	p.birth, p.tuto, p.tutoN = nil, 1, 0
 	p.rep, p.mission, p.seen, p.forge, p.rested = 0, nil, table.create(#Config.Relays, false), 0, 0
 	p.town, p.tiger, p.pillAt, p.slots = town.fresh(), nil, nil, 3
@@ -2498,9 +2517,10 @@ end
 
 -- Au contact : technique, coup léger, coup lourd ou garde
 local function foeFight(e, target, spec, rng)
+	if brain.fight(e, target, spec, rng) then return end
 	e.hum:MoveTo(e.root.Position)
 	local roll = rng:NextNumber()
-	if spec.Tech and now() > e.nextTech then
+	if spec.Tech and not spec.Tier and now() > e.nextTech then
 		e.nextTech = now() + spec.TechDelay
 		foeAttack(e, target, "tech", spec)
 	elseif roll < 0.5 then
@@ -2618,9 +2638,9 @@ end)
 ------------------------------------------------------------------
 -- Bandits
 ------------------------------------------------------------------
-local BANDIT = { Weapon = "Epee", Light = 6, Heavy = 11, Health = 70, Speed = 14, Gold = 8, Respawn = 25 }
+local BANDIT = { Tier = 1, Qi = "ForetVerte", Weapon = "Epee", Light = 6, Heavy = 11, Health = 70, Speed = 14, Gold = 8, Respawn = 25 }
 local CHIEF = {
-	Name = "Croc du Loup Noir", Weapon = "Lance", Light = 9, Heavy = 16, Tech = 24, TechDelay = 8, Color = Color3.fromRGB(190, 60, 255), Seed = 777, Shape = 6,
+	Tier = 3, Qi = "ForetVerte", Name = "Croc du Loup Noir", Weapon = "Lance", Light = 9, Heavy = 16, Tech = 24, TechDelay = 8, Color = Color3.fromRGB(190, 60, 255), Seed = 777, Shape = 6,
 	Health = 260, Speed = 13, Gold = 45, Iron = 4, Respawn = 75, Boss = true,
 }
 local SIGHT, LEASH = 30, 65
@@ -2653,9 +2673,9 @@ local function mayAttack(e, target)
 	return true
 end
 
-local CULTIST = { Title = "Fidèle du culte", Mission = "Culte", Look = "Culte", Weapon = "Epee", Light = 8, Heavy = 14, Health = 95, Speed = 15, Gold = 14, Respawn = 30 }
+local CULTIST = { Tier = 1, Qi = "Culte", Title = "Fidèle du culte", Mission = "Culte", Look = "Culte", Weapon = "Epee", Light = 8, Heavy = 14, Health = 95, Speed = 15, Gold = 14, Respawn = 30 }
 local PRIEST = {
-	Title = "Prêtre de sang", Mission = "Culte", Look = "Culte", Name = "Main écarlate", Weapon = "Poing", Light = 11, Heavy = 19, Tech = 28, TechDelay = 7, Color = Color3.fromRGB(230, 40, 50), Seed = 666, Shape = 4,
+	Tier = 3, Qi = "Culte", Title = "Prêtre de sang", Mission = "Culte", Look = "Culte", Name = "Main écarlate", Weapon = "Poing", Light = 11, Heavy = 19, Tech = 28, TechDelay = 7, Color = Color3.fromRGB(230, 40, 50), Seed = 666, Shape = 4,
 	Health = 340, Speed = 15, Gold = 70, Iron = 5, Respawn = 90, Boss = true,
 }
 local function runBandit(spec, camp, index)
@@ -2699,6 +2719,8 @@ local function runBandit(spec, camp, index)
 				end
 				hum.Health = math.min(hum.MaxHealth, hum.Health + spec.Health * 0.01)
 				if not anyoneNear(center) then task.wait(1) end
+			elseif brain.far(e, target, spec, rng, dist) then
+				moving = false
 			elseif dist > 6.5 then
 				-- Garde un peu d'écart si deux autres sont déjà au contact
 				if dist > 13 or mayAttack(e, target) then
@@ -2746,12 +2768,15 @@ do
 		Config = Config, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
 		now = now, tell = tell, alive = alive, flat = flat, near = law.near, atHQ = atHQ, nearEnough = nearEnough, ground = ground, applyBody = applyBody, setQi = setQi, addRes = addRes,
 		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, play = play,
+		strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,
 		face = face, foeFight = foeFight, walkAnim = walkAnim, mayAttack = mayAttack,
 		fighting = function(p) return p.ent ~= nil and now() < (p.ent.fought or 0) + 5 end,
 	}
 	for k, f in pairs(require(script:WaitForChild("Voie"))(ctx)) do voie[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Fiefs"))(ctx)) do fiefs[k] = f end
-	ctx.portes, ctx.fiefs, ctx.ombres = portes, fiefs, ombres
+	ctx.portes, ctx.fiefs, ctx.ombres, ctx.brain, ctx.quarters = portes, fiefs, ombres, brain, quarters
+	for k, f in pairs(require(script:WaitForChild("Combat"))(ctx)) do brain[k] = f end
+	for k, f in pairs(require(script:WaitForChild("Quartiers"))(ctx)) do quarters[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Portes"))(ctx)) do portes[k] = f end
 	for k, f in pairs(require(script:WaitForChild("Ombres"))(ctx)) do ombres[k] = f end
 end
@@ -2808,6 +2833,7 @@ while true do
 				setQi(e, e.qi + (e.meditating and 18 * (atHQ(e) and 1 + 0.5 * profiles[e.player].build.Meditation or 1) or 2.5) * (keepsBan(e, "Arme") and 1.25 or 1) * (e.player and profiles[e.player].town.Manuals.Grue and 1.15 or 1) * voie.regen(profiles[e.player], e) * dt)
 			end
 			voie.step(e.player, profiles[e.player], e, dt)
+			town.glow(e, profiles[e.player])
 			if e.meditating then birth.step(e.player, "Mediter", dt) end
 			if e.meditating then e.hum.Health = math.min(e.hum.MaxHealth, e.hum.Health + 4 * dt) end
 		end

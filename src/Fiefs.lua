@@ -178,7 +178,9 @@ return function(ctx)
 				if now() < e.stun then
 					hum:MoveTo(root.Position)
 				elseif target then
-					if dist > 6.5 then
+					if ctx.brain.far(e, target, spec, mind, dist) then
+						moving = false
+					elseif dist > 6.5 then
 						if dist > 13 or not target.player or ctx.mayAttack(e, target) then
 							hum:MoveTo(target.root.Position)
 							moving = true

@@ -587,6 +587,8 @@ for _, m in ipairs({
 @@OMBRESECRAN@@]==] },
 	{ "VoieEcran", [==[
 @@VOIEECRAN@@]==] },
+	{ "QiEcran", [==[
+@@QIECRAN@@]==] },
 }) do
 	local s = Instance.new("ModuleScript")
 	s.Name, s.Source, s.Parent = m[1], m[2], folder
@@ -606,6 +608,10 @@ for _, m in ipairs({
 @@PORTES@@]==] },
 	{ "Ombres", [==[
 @@OMBRES@@]==] },
+	{ "Combat", [==[
+@@COMBAT@@]==] },
+	{ "Quartiers", [==[
+@@QUARTIERS@@]==] },
 }) do
 	local s = Instance.new("ModuleScript")
 	s.Name, s.Source, s.Parent = m[1], m[2], server
@@ -618,5 +624,5 @@ client.Source = [==[
 @@CLIENT@@]==]
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v23")
-print("Arène murim v23 installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v24")
+print("Arène murim v24 installée ! Appuie sur Play.")

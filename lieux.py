@@ -5,8 +5,8 @@ from dom import D
 C=2.0
 front={m[0]:(float(m[1]),float(m[2])) for m in re.findall(r'Id = "(\w+)".*?R = (\d+), Front = (\d+)',open('src/Terre.lua').read())}
 arena={m[0]:tuple(map(float,m[1:])) for m in re.findall(r'Id = "(\w+)".*?Arena = v\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)',open('src/Terre.lua').read())}
-MASTER=dict(Shaolin=(0,70,214),MontHua=(0,48.4,99),Peng=(0,25.2,133),Namgung=(0,15.8,128),Tang=(0,7.2,53),Murong=(0,7.2,103),Zhuge=(0,6.2,41),Culte=(0,34.2,154),Wudang=(0,35,158),Kunlun=(0,21.8,152),Emei=(0,19.4,142),Kongtong=(0,15.2,140),Qingcheng=(0,3.8,80),Zhongnan=(0,18.2,140),Mendiants=(0,2.8,98),ForetVerte=(0,9.6,92),CoursDeau=(0,5.3,70),HallMort=(0,8.8,82),Sang=(0,17,128),Glace=(0,24.2,118),Bete=(0,11.2,134),Soleil=(0,45.8,118),Potala=(0,44.2,106))
-DRILL=dict(Shaolin=(44,21.6,-137),MontHua=(0,43.2,8),Peng=(74,.6,-166),Namgung=(76,.6,-36),Tang=(-34,.6,-14),Murong=(-40,3.1,40),Zhuge=(-30,3.1,0),Culte=(0,1,-56))
+MASTER=dict(Shaolin=(0,70,214),MontHua=(0,112,290),Peng=(0,25.2,133),Namgung=(0,15.8,128),Tang=(0,7.2,53),Murong=(0,7.2,103),Zhuge=(0,6.2,41),Culte=(0,34.2,154),Wudang=(0,35,158),Kunlun=(0,21.8,152),Emei=(0,19.4,142),Kongtong=(0,15.2,140),Qingcheng=(0,3.8,80),Zhongnan=(0,18.2,140),Mendiants=(0,2.8,98),ForetVerte=(0,9.6,92),CoursDeau=(0,5.3,70),HallMort=(0,8.8,82),Sang=(0,17,128),Glace=(0,24.2,118),Bete=(0,11.2,134),Soleil=(0,45.8,118),Potala=(0,44.2,106))
+DRILL=dict(Shaolin=(44,21.6,-137),MontHua=(72,54,-62),Peng=(74,.6,-166),Namgung=(76,.6,-36),Tang=(-34,.6,-14),Murong=(-40,3.1,40),Zhuge=(-30,3.1,0),Culte=(0,1,-56))
 def work(i):
     rnd=random.Random(i);cx,cz,Y=D[i];rad,fr=front[i];ay=arena[i]
     o=np.array([4000+cx,Y+.2,cz]);z=np.array([cx,0,cz]);z/=np.linalg.norm(z);x=np.cross([0,1,0],z);F=np.stack([x,[0,1,0],z],1) # colonnes

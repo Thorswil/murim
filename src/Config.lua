@@ -582,6 +582,7 @@ Config.Outfits = {
 	Maitre = { Name = "Robe de grand maître", Cost = { Or = 500 }, A = Color3.fromRGB(38, 52, 92), B = Color3.fromRGB(238, 230, 212), C = Color3.fromRGB(224, 182, 88), Skirt = true, Cape = true },
 }
 @@SECTES@@
+@@QIATTR@@
 Config.TrialRest = 600 -- secondes avant de regagner la récompense d'un même domaine
 Config.MendCost = 5
 Config.NeatRep = 2 -- réputation en plus par mission avec une tenue propre
@@ -675,6 +676,15 @@ function Config.ForgeScore(t, i) return math.clamp(1.15 - math.abs(Config.ForgeA
 Config.Anvils = {}
 for _, b in ipairs(Config.City) do
 	if b.Kind == "Forge" then for i, x in ipairs({ 5, -5.4 }) do Config.Anvils[i] = { Stand = Config.CityPoint(b, x, 4.05, -7.6), Anvil = Config.CityPoint(b, x, 3.8, -5), Fire = Config.CityPoint(b, x + 3, 3, -7.4), Bucket = Config.CityPoint(b, x - 2.7, 2.8, -5.6), Cam = Config.CityPoint(b, x - 4.4, 6.8, 0) } end end
+end
+-- Et celles des forges de secte
+for _, w in ipairs(Config.Workshops) do
+	if w.Kind == "Forge" then
+		for _, x in ipairs({ 7.4, -7.4 }) do
+			local function at(a, b, e) return (w.CF * CFrame.new(x + a, b, e)).Position end
+			table.insert(Config.Anvils, { Stand = at(0, 3.05, -5.6), Anvil = at(0, 2.8, -3), Fire = at(3, 2, -5.4), Bucket = at(-2.7, 1.8, -3.6), Cam = at(-4.4, 5.8, 2) })
+		end
+	end
 end
 
 -- Sons. Ids : numéros du Creator Store (comptes officiels Pro Sound Effects et APM), tirés au hasard. Spare : fichier livré avec Roblox, si le premier ne charge pas.

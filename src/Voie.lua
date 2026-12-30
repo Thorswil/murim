@@ -108,12 +108,14 @@ return function(ctx)
 	function voie.breakthrough(player, p, e)
 		local c, t = p.cultivation, now()
 		if p.trial then return voie.beat(player, p, t) end
+		if p.brew then return end
 		if not p.birth then return tell(player, "Franchis d'abord la Porte du murim") end
 		if c.Realm >= C.MaxRealm then return tell(player, "Il n'y a plus de royaume au-dessus du tien") end
 		if not C.AtPeak(c) then return tell(player, "Il te faut d'abord remplir le stade du Pic : " .. C.Rank(c) .. " aujourd'hui") end
 		if not e.meditating then return tell(player, "Une percée se tente en méditant ([Mediter])") end
 		if voie.sealed(p) then return tell(player, "Ton Qi est encore en désordre : " .. math.ceil(p.qiSeal - t) .. " s") end
 		local trial = C.Trial(c, talent(p))
+		trial.Window = math.min(0.4, trial.Window * ctx.quarters.calm(e.root.Position))
 		trial.At, trial.Hits, trial.Next = t, 0, 1
 		p.trial = trial
 		fxEvent:FireClient(player, "epreuve", { At = t, Beats = trial.Beats, Window = trial.Window, Need = trial.Need, Realm = c.Realm + 1 })

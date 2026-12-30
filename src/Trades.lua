@@ -248,7 +248,11 @@ do
 	end
 
 	-- Forger son épée, devant l'enclume : chauffer, marteler, tremper, aiguiser
-	local function atForge(player) return atPlace(player, "Forge") end
+	local function atForge(player)
+		if atPlace(player, "Forge") then return true end
+		local shop, right = quarters.shop(player, "Forge")
+		return shop ~= nil and right
+	end
 	local spots = {} -- [numéro d'enclume] = forgeron
 	local function leaveAnvil(e)
 		local job = e.forging
@@ -310,7 +314,7 @@ do
 		if e.forging then return true end
 		if t < (e.fought or -math.huge) + 8 then return false, "Tu sors d'un combat : reprends ton souffle d'abord." end
 		local spot
-		for i in ipairs(Config.Anvils) do if not spots[i] or not alive(spots[i]) then spot = spot or i end end
+		for i, a in ipairs(Config.Anvils) do if (a.Stand - e.root.Position).Magnitude < 60 and (not spots[i] or not alive(spots[i])) then spot = spot or i end end
 		if not spot then return false, "Les deux enclumes sont prises. Attends ton tour." end
 		stopMeditating(e)
 		stopClimbing(e)

@@ -28,6 +28,8 @@ do
 				local moving = false
 				if now() < e.stun or not target then
 					hum:MoveTo(root.Position)
+				elseif brain.far(e, target, spec, rng, dist) then
+					moving = false
 				elseif dist > 6.5 then
 					if dist > 13 or mayAttack(e, target) then
 						hum:MoveTo(target.root.Position)
@@ -107,8 +109,8 @@ do
 		busy[d.Id] = fight
 		p.duel = fight
 		local hard, cloth = art.Power, Config.Outfits[d.Id].A
-		local function spec(title, health, light, heavy, speed) return { Title = title, Cloth = cloth, Weapon = art.Weapon, Health = math.floor(health * hard), Light = light * hard, Heavy = heavy * hard, Speed = speed } end
-		local pupil, elder, master = spec("Disciple", 60, 6, 10, 14), spec("Ancien", 130, 8, 14, 15), spec(art.Master, 380, 10, 18, 15)
+		local function spec(tier, title, health, light, heavy, speed) return { Tier = tier, Qi = d.Id, Title = title, Cloth = cloth, Weapon = art.Weapon, Health = math.floor(health * hard), Light = light * hard, Heavy = heavy * hard, Speed = speed } end
+		local pupil, elder, master = spec(1, "Disciple", 60, 6, 10, 14), spec(3, "Ancien", 130, 8, 14, 15), spec(4, art.Master, 380, 10, 18, 15)
 		master.Boss, master.Tech, master.TechDelay, master.Name, master.Color, master.Seed, master.Shape = true, 26 * hard, 7, art.Tech, d.Color, #d.Id * 311, #d.Id % 6 + 1
 		task.spawn(function()
 			local ok, won = pcall(function()

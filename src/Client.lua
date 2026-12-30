@@ -992,6 +992,7 @@ do
 	}
 	require(folder:WaitForChild("OmbresEcran"))(screen)
 	require(folder:WaitForChild("VoieEcran"))(screen)
+	require(folder:WaitForChild("QiEcran")).Panels(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")
 	clinic.note(44, function() return "« Montre-moi ça. Oui… oui. Tu vivras. »" end)
 	big(clinic, function() return "Se faire soigner   (" .. Config.HealCost .. " or)" end, RED, function() ask(clinic, "care") end)
@@ -1127,6 +1128,7 @@ task.spawn(openAt, "Marche", "market")
 task.spawn(openAt, "Charpentier", "carp")
 for place, which in pairs({
 	LieuAuberge = "inn", LieuThe = "tea", LieuTailleur = "tailor", LieuArmurerie = "armoury", LieuApothicaire = "pharmacy", LieuBanque = "bank", LieuLibrairie = "library", LieuTrone = "throne", LieuClinique = "clinic", LieuForge = "forge", LieuRelais = "travel", LieuAlliance = "alliance", LieuSiege = "alliance", LieuGuilde = "market", LieuMenuisier = "carp", LieuGarde = "guard",
+	ForgeMontHua = "forge", AlchimieMontHua = "alchimie",
 	Relais1 = "travel", Relais3 = "travel", Relais4 = "travel",
 }) do task.spawn(openAt, place, which) end
 -- Le temps restant des chantiers défile
@@ -1305,10 +1307,11 @@ local function meditation(model)
 	sitting[model] = sitting[model] or 0
 	local owner = Players:GetPlayerFromCharacter(model)
 	local index = owner == player and state.Color or (owner and owner:GetAttribute("Couleur")) or 1
-	local color = Config.Colors[index].Color
+	local soul = Config.QiAttr[model:GetAttribute("Souffle") or ""] -- le Qi de la maison dont il porte l'art
+	local color = soul and soul.Main or Config.Colors[index].Color
 	local at = make("Attachment", { Name = "AuraMeditation", Position = Vector3.new(0, -2.4, 0) }, root)
 	make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(color, PAPER), LightEmission = 0.8,
+		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(color, soul and soul.Second or PAPER), LightEmission = 0.8,
 		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.3, 0.45), NumberSequenceKeypoint.new(1, 0) }),
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) }),
 		Lifetime = NumberRange.new(1.6, 2.6), Rate = 22, Speed = NumberRange.new(1.5, 3), SpreadAngle = Vector2.new(55, 55),
@@ -1319,6 +1322,7 @@ local function meditation(model)
 	task.spawn(function()
 		while at.Parent and model:GetAttribute("Medite") do
 			fx.ring(root.Position - Vector3.new(0, 2.7, 0), color, 9, 1.5, 1.8)
+			if fx.breath then fx.breath(model, root) end
 			task.wait(1.4)
 		end
 	end)
@@ -1539,7 +1543,7 @@ function fx.tech(d)
 	if not near(d.CF.Position) then return end
 	local f = Style.Build(d.Seed, 0.4, 1).Fx
 	local h, s, v = d.Color:ToHSV()
-	local second = Color3.fromHSV((h + f.Hue) % 1, s * 0.45, math.min(1, v + 0.15))
+	local second = d.Qi and Config.QiAttr[d.Qi].Second or Color3.fromHSV((h + f.Hue) % 1, s * 0.45, math.min(1, v + 0.15))
 	-- Les coups d'une même technique alternent leur inclinaison
 	local cf = d.Index % 2 == 0 and d.CF * CFrame.Angles(0, 0, -f.Twist * 0.7) or d.CF
 	shapes[d.Shape](cf, d.Range, d.Angle, d.Color, second, f, d.Full)
@@ -1625,6 +1629,7 @@ end
 function fx.leap(d) -- pas léger d'un garde
 	for _, pos in ipairs({ d.From, d.To }) do if near(pos) then fx.ring(pos - Vector3.new(0, 2.4, 0), PAPER, 1, 9, 0.35) end end
 end
+require(folder:WaitForChild("QiEcran")).Effects({ fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, arc = arc, fxFolder = fxFolder, player = player })
 fxEvent.OnClientEvent:Connect(function(kind, ...)
 	local f = fx[kind]
 	if f then f(...) end

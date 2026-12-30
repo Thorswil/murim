@@ -105,9 +105,13 @@ local PORF=(function() local require=creq '''+rd('Portes.lua')+r'''
 end)() local PORTM={} local function PORL(c) local q=PORF(c) for k,v in q do PORTM[k]=v end return q end
 '''+rooms()+r''' local OMBF=(function() local require=creq '''+rd('Ombres.lua')+r'''
 end)() local OMBM={} local function OMBL(c) c.arena={GetDescendants=function() return ROOMS end} local q=OMBF(c) for k,v in q do OMBM[k]=v end return q end
-local script=obj("Script") script.ch={Voie=VOMOD,Fiefs=FIMOD,Portes=POMOD,Ombres=OMMOD} local tableaux={}
+local COMOD,QUMOD={},{} local COMB=(function() '''+rd('Combat.lua')+r'''
+end)()
+local QUAF=(function() local require=creq '''+rd('Quartiers.lua')+r'''
+end)() local COMM,QUAM={},{} local function COML(c) local q=COMB(c) for k,v in q do COMM[k]=v end COMM.ctx=c return q end local manuels={} local function QUAL(c) local q=QUAF(setmetatable({arena={WaitForChild=function(_,n) local pr=obj('PP') local top=obj('Part',{Position=V.new(4000,3,0)}) top.ch.ProximityPrompt=pr local m=obj('M') m.ch.Table=top manuels[n]=pr return m end}},{__index=c})) for k,v in q do QUAM[k]=v end return q end
+local script=obj("Script") script.ch={Combat=COMOD,Quartiers=QUMOD,Voie=VOMOD,Fiefs=FIMOD,Portes=POMOD,Ombres=OMMOD} local tableaux={}
 function STUB.model(_,n) local m=obj("M") m.Name=n return m end function STUB.part(p) local q=obj("Part") q.own=p.Name return q end function STUB.write() end function STUB.prompt(t) local pr=obj("PP") tableaux[t.own]=pr return pr end
-local function require(m) if m==CULMOD then return CUL elseif m==FACMOD then return FAC elseif m==VOMOD then return VOI elseif m==FIMOD then return FIE elseif m==OMMOD then return OMBL elseif m==POMOD then return PORL end return m==STYMOD and STY or m==BUILDMOD and STUB or m==FOLKMOD and FLK or CFG end
+local function require(m) if m==CULMOD then return CUL elseif m==FACMOD then return FAC elseif m==VOMOD then return VOI elseif m==FIMOD then return FIE elseif m==OMMOD then return OMBL elseif m==POMOD then return PORL elseif m==COMOD then return COML elseif m==QUMOD then return QUAL end return m==STYMOD and STY or m==BUILDMOD and STUB or m==FOLKMOD and FLK or CFG end
 task.spawn(function() '''+srv+r'''
 end)
 run(0.1)
@@ -281,7 +285,7 @@ studio=true assert(A("admin","wanted")) studio=false ra.Position=CFG.CitySpot("G
 -- chasseur de primes
 studio=true assert(A("admin","wanted")) studio=false local PB=obj("Player",{Name="W",UserId=12,DisplayName="W"}) PB.Character=rig("W",V.new(3900,3,600)) PL.PlayerAdded:Fire(PB) run(2) local rb,hb=PB.Character.ch.HumanoidRootPart,PB.Character.ch.Humanoid
 ra.Position=V.new(3900,3,596) ra.CFrame=cf(ra.Position,V.new(0,0,1)) rb.Position=V.new(3900,3,600) rb.CFrame=cf(rb.Position,V.new(0,0,-1)) ha.Health=100 act.OnServerEvent:Fire(PA,"key","L") run(1) check("un recherché n'attaque pas le premier",hb.Health==hb.MaxHealth) act.OnServerEvent:Fire(PB,"key","L") run(1) check("on peut l'attaquer",ha.Health<100) act.OnServerEvent:Fire(PA,"key","L") run(1) check("il se défend",hb.Health<hb.MaxHealth)
-ha.Health=3 local ob,oa2=PB.at.Or,PA.at.Or run(3) hb.Health=100 act.OnServerEvent:Fire(PB,"key","L") run(1) check("prime versée : "..PB.at.Or-ob,PA.at.Prison>0 and PB.at.Or==ob+math.min(150,oa2) and PA.at.Or==oa2-math.min(150,oa2)) ra.Position=CFG.Cells[1] rb.Position=ra.Position+V.new(0,0,2) act.OnServerEvent:Fire(PB,"key","L") run(1) check("pas de coup sur un prisonnier",ha.Health==ha.MaxHealth)
+ha.Health=100 for _,e in COMM.ctx.ents do if e.law then e.stun=T+4 end end run(1) ha.Health=3 local ob,oa2=PB.at.Or,PA.at.Or run(3) hb.Health=100 act.OnServerEvent:Fire(PB,"key","L") run(1) check("prime versée : "..PB.at.Or-ob,PA.at.Prison>0 and PB.at.Or==ob+math.min(150,oa2) and PA.at.Or==oa2-math.min(150,oa2)) ra.Position=CFG.Cells[1] rb.Position=ra.Position+V.new(0,0,2) act.OnServerEvent:Fire(PB,"key","L") run(1) check("pas de coup sur un prisonnier",ha.Health==ha.MaxHealth)
 PL.PlayerRemoving:Fire(PA) PL.PlayerRemoving:Fire(PB) run(5) people=false
 -- La vie en ville
 do

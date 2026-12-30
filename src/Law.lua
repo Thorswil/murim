@@ -108,8 +108,10 @@ function law.hurt(player, p, i, cf, damage)
 end
 
 -- Gardes : de vrais combattants, envoyés par la ville
-local GUARD = { Weapon = "Lance", Light = 7, Heavy = 13, Health = 130, Speed = 19, Color = Color3.fromRGB(200, 60, 50) }
-local CAPTAIN = { Name = "Lance du Tigre blanc", Weapon = "Lance", Light = 10, Heavy = 18, Tech = 26, TechDelay = 7, Color = Color3.fromRGB(235, 235, 245), Seed = 1313, Shape = 2, Health = 280, Speed = 21, Boss = true }
+local GUARD = { Tier = 2, Qi = "Alliance", Weapon = "Lance", Light = 7, Heavy = 13, Health = 130, Speed = 19, Color = Color3.fromRGB(200, 60, 50) }
+-- Le chef de l'Alliance : si on lève la main sur lui, il se lève
+local CHIEF = { Tier = 4, Qi = "Alliance", Title = "Chef de l'Alliance", Cloth = Color3.fromRGB(46, 58, 110), Name = "Neuf bannières", Weapon = "Epee", Light = 13, Heavy = 24, Tech = 34, TechDelay = 6, Color = Color3.fromRGB(235, 235, 245), Seed = 909, Shape = 1, Health = 560, Speed = 21, Boss = true }
+local CAPTAIN = { Tier = 3, Qi = "Alliance", Name = "Lance du Tigre blanc", Weapon = "Lance", Light = 10, Heavy = 18, Tech = 26, TechDelay = 7, Color = Color3.fromRGB(235, 235, 245), Seed = 1313, Shape = 2, Health = 280, Speed = 21, Boss = true }
 function law.armour(model, captain)
 	local iron, cloth, gold = Color3.fromRGB(66, 68, 80), captain and Color3.fromRGB(150, 36, 36) or Color3.fromRGB(46, 58, 92), Color3.fromRGB(205, 160, 65)
 	local function piece(limb, size, offset, color, material)
@@ -143,7 +145,7 @@ end
 function law.summon(player, p, i, cf)
 	local t = now()
 	law.show({ { I = i, Kind = "Parti", At = cf, Free = t + 90 } })
-	task.spawn(law.run, player, p, Folk.List[i].Job == "Garde" and GUARD or CAPTAIN, cf + Vector3.new(0, 3, 0))
+	task.spawn(law.run, player, p, Folk.List[i].Job == "Garde" and GUARD or Folk.List[i].Job == "Chef de l'Alliance" and CHIEF or CAPTAIN, cf + Vector3.new(0, 3, 0))
 end
 function law.level(p) return p.wanted >= 300 and 3 or p.wanted >= 100 and 2 or 1 end
 function law.chase(player, p, delay)
@@ -234,6 +236,8 @@ function law.run(player, p, spec, at, house)
 		if t < e.stun then
 			hum:MoveTo(root.Position)
 			stuckAt = t
+		elseif brain.far(e, target, spec, rng, dist) then
+			stuckAt = t
 		elseif dist > 7 then
 			if dist < best - 2 or dist > best + 25 then best, stuckAt = dist, t end
 			if (t - stuckAt > 3 and dist < 90) or root.Position.Y < target.root.Position.Y - 60 then
@@ -295,15 +299,17 @@ function law.offend(player, p, id, points)
 	end
 end
 -- Un combattant de la maison, selon son rang
-function law.warrior(id, job)
+function law.warrior(id, job, i)
 	local art, cloth = Config.Arts[id], Config.Outfits[id].A
 	local k = art.Power
 	local master = string.find(job, "^Maître") ~= nil
 	local elder = string.find(job, "^Ancien") ~= nil
-	local guard = string.find(job, "^Garde") ~= nil
+	local guard = string.find(job, "^Garde") ~= nil or string.find(job, "^Chasseur") ~= nil
+	local inner = i ~= nil and not master and not elder and not guard and i % 3 == 0 -- un disciple sur trois est déjà de la cour intérieure
 	local spec = {
-		Title = master and art.Master or string.match(job, "^%S+") .. " · " .. law.house[id].Name, Cloth = cloth, Weapon = art.Weapon, Color = law.house[id].Color,
-		Health = math.floor((master and 420 or elder and 170 or guard and 115 or 85) * k), Light = (master and 10 or elder and 8 or guard and 7 or 6) * k, Heavy = (master and 18 or elder and 14 or guard and 12 or 10) * k,
+		Tier = master and 4 or elder and 3 or (guard or inner) and 2 or 1, Qi = id,
+		Title = master and art.Master or inner and "Disciple interne · " .. law.house[id].Name or string.match(job, "^%S+") .. " · " .. law.house[id].Name, Cloth = cloth, Weapon = art.Weapon, Color = law.house[id].Color,
+		Health = math.floor((master and 420 or elder and 170 or guard and 115 or inner and 105 or 85) * k), Light = (master and 10 or elder and 8 or guard and 7 or 6) * k, Heavy = (master and 18 or elder and 14 or guard and 12 or 10) * k,
 		Speed = master and 20 or 19,
 	}
 	if master then spec.Boss, spec.Tech, spec.TechDelay, spec.Name, spec.Seed, spec.Shape = true, 26 * k, 7, art.Tech, #id * 311, #id % 6 + 1 end
@@ -313,7 +319,7 @@ end
 function law.rise(player, p, i, cf)
 	local who = Folk.List[i]
 	law.show({ { I = i, Kind = "Parti", At = cf, Free = now() + 60 } })
-	task.spawn(law.run, player, p, law.warrior(who.House, who.Job), cf + Vector3.new(0, 3, 0), who.House)
+	task.spawn(law.run, player, p, law.warrior(who.House, who.Job, i), cf + Vector3.new(0, 3, 0), who.House)
 end
 function law.affront(player, p, i, cf, damage)
 	local who = Folk.List[i]

@@ -656,70 +656,7 @@ do
 		end
 	end
 
-	--------------------------------------------------------------
-	-- Mont Hua : terrasse dans la falaise, trois pics, ponts suspendus, pruniers partout
-	--------------------------------------------------------------
-	function build.MontHua(k, d)
-		for _, q in ipairs({ { 0, 430, 380, 170 }, { -210, 330, 300, 125 }, { 215, 340, 320, 130 }, { -300, 120, 200, 90 }, { 305, 110, 210, 92 } }) do k.mount(q[1], q[2], q[3], q[4], M.Limestone, M.Snow) end
-		for i = 0, 9 do k.spike((i % 2 == 0 and 1 or -1) * rng:NextNumber(205, 290), -230 + i * 26, rng:NextNumber(60, 170), rng:NextNumber(12, 22)) end
-		k.arch(0, 0, -272, 0, 22, 26, "華山")
-		for i = 0, 5 do for _, s in ipairs({ -1, 1 }) do k.tree("Prunier", s * (24 + i % 2 * 12), 0, -282 + i * 11, 1.5) end end
-		k.stairs(0, 0, -250, 26, 36, 0.6, 1.4)
-		k.terrace(-60, 60, -199.6, -160, 0, 21.6)
-		for _, s in ipairs({ -1, 1 }) do k.pavilion(s * 40, 21.6, -180, 13) k.tree("Prunier", s * 24, 21.6, -186, 1.3) k.rail(s * 15, -198, s * 59, -198, 21.6) end
-		k.stairs(0, 21.6, -160, 26, 36, 0.6, 1.4)
-		-- Socle de falaise sous la terrasse
-		k.terrace(-140, 140, -109.6, 190, 0, 43.2, rgb(158, 150, 138), M.Rock)
-		for _, s in ipairs({ -1, 1 }) do
-			for z = -90, 170, 65 do k.mount(s * 158, z, 38, 40, M.Limestone) end
-			k.rail(s * 15, -108, s * 138, -108, 43.2)
-			k.hall(s * 104, 43.2, -30, s * 90, 64, 30, { H = 13, Floors = 2, Sign = s < 0 and "Salle des vingt-quatre pétales" or "Salle du thé" })
-			for i = 0, 8 do k.tree("Prunier", s * (44 + i % 3 * 13), 43.2, -92 + math.floor(i / 3) * 5 + i * 11, 1.5 + i % 3 * 0.25) end
-			for i = 0, 2 do k.banner(s * 38, 43.2, -88 + i * 36, 20, "梅", rgb(196, 70, 110), s < 0 and 180 or 0) end
-			for i = 0, 3 do k.tree("Prunier", s * (62 + i * 20), 43.2, 168, 1.8) end
-		end
-		duel(k, d, rgb(240, 226, 226), rgb(176, 84, 112))
-		k.hall(0, 43.2, 92, 0, 106, 50, { H = 20, Floors = 3, Base = 5, Lamp = rgb(255, 170, 190), Top = true, Sign = "Hall de la Fleur de prunier", Inside = function(cf, w, dd)
-			k.put(28, 1.6, 11, cf * CF(0, 0.8, dd * 0.32), WHITE, M.Marble)
-			k.put(5, 1, 5, cf * CF(0, 2, dd * 0.32), rgb(196, 70, 110), M.Fabric)
-			k.put(20, 12, 0.3, cf * CF(0, 9, dd * 0.47), rgb(244, 236, 220), M.Fabric, Q)
-			for i = 0, 11 do k.egg(1.6, 1.6, 0.4, cf * CF(-7 + i * 1.3, 7 + (i * 5 % 7), dd * 0.46), rgb(236, 120, 160), M.SmoothPlastic, Q) end
-		end })
-		-- Pics reliés par des ponts suspendus
-		local function rope(a, b, w)
-			local n, last = math.floor((b - a).Magnitude / 4), nil
-			for i = 0, n do
-				local t = i / n
-				local p = a:Lerp(b, t) - V3(0, math.sin(t * math.pi) * 5, 0)
-				if last then
-					k.beam(last, p, w, 0.5, i % 2 == 0 and rgb(140, 98, 66) or rgb(122, 84, 56), M.WoodPlanks)
-					for _, s in ipairs({ -1, 1 }) do
-						local side = (b - a).Unit
-						local o = V3(-side.Z * s * w / 2, 3, side.X * s * w / 2)
-						k.beam(last + o, p + o, 0.3, 0.3, rgb(196, 170, 120), M.Fabric)
-						if i % 3 == 0 then k.box(0.4, 3.4, 0.4, p.X + o.X, p.Y - 0.2, p.Z + o.Z, DARK, M.Wood, 0, { CastShadow = false }) end
-					end
-				end
-				last = p
-			end
-		end
-		for i, q in ipairs({ { -236, -30, 60, 26 }, { 238, -10, 74, 28 }, { 232, -120, 92, 20 } }) do
-			local x, z, h, r = q[1], q[2], q[3], q[4]
-			k.spike(x, z, h - 4, r * 0.8)
-			k.disc(6, r, x, h - 5.4, z, rgb(158, 150, 138), M.Rock)
-			k.disc(0.4, r - 1, x, h + 0.3, z, rgb(120, 150, 92), M.Grass)
-			if i == 3 then k.pagoda(x, h + 0.6, z, 12, 5) else k.pavilion(x, h + 0.6, z, 14, i * 30) end
-			for n = 0, 3 do local a = n * 1.57 + 0.78 k.tree(n % 2 == 0 and "Prunier" or "Pin", x + math.cos(a) * (r - 5), h + 0.6, z + math.sin(a) * (r - 5), 1.2) end
-		end
-		rope(V3(-139, 43.4, -80), V3(-212, 60.6, -36), 6)
-		rope(V3(139, 43.4, -80), V3(214, 74.6, -22), 6)
-		rope(V3(238, 74.6, -36), V3(233, 92.6, -102), 6)
-		-- La falaise aux mille coups d'épée
-		for i = 0, 15 do k.put(rng:NextNumber(14, 34), 0.8, 1.4, k.At(rng:NextNumber(-60, 60), rng:NextNumber(60, 120), 189) * rad(0, 0, rng:NextNumber(-60, 60)), DARK, M.Slate, Q) end
-		k.box(150, 92, 10, 0, 43.2, 196, rgb(170, 162, 150), M.Limestone)
-	end
-
-	local PAL = {
+@@HUA@@	local PAL = {
 		Wudang = { Wall = rgb(226, 232, 228), Post = rgb(40, 56, 64), Tile = rgb(44, 98, 104), Ridge = rgb(28, 44, 52), Trim = rgb(80, 150, 150), Stone = rgb(150, 154, 152), Flag = rgb(60, 120, 130), Rug = rgb(40, 80, 90) },
 		Kunlun = { Wall = rgb(236, 242, 248), Post = rgb(58, 84, 120), Tile = rgb(110, 150, 190), Ridge = rgb(66, 96, 136), Trim = rgb(180, 212, 236), Stone = rgb(196, 206, 218), Flag = rgb(110, 160, 210), Rug = rgb(90, 130, 180) },
 		Emei = { Wall = rgb(250, 240, 234), Post = rgb(150, 70, 84), Tile = rgb(206, 160, 70), Ridge = rgb(140, 90, 40), Trim = rgb(220, 130, 150), Stone = rgb(206, 198, 188), Flag = rgb(230, 150, 175), Rug = rgb(190, 90, 120) },

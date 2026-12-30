@@ -55,4 +55,22 @@ do
 	Config.Grudge = { Coup = 15, Ko = 40, Max = 600, Fade = 2, Hunters = 120 } -- Fade : points oubliés par minute
 	-- Les maisons qui ne laissent partir personne : leurs chasseurs suivent plus loin
 	Config.Vengeful = { Culte = 700, HallMort = 600, Sang = 550 }
+	-- Quartiers utiles d'une secte. Rank : rang demandé ; Gain : ce que le manuel laisse pour toujours à qui l'étudie.
+	Config.Grimoires = {
+		MontHua = {
+			{ Name = "Le premier pétale", Rank = 1, Gain = "Maitrise", Text = "tes techniques progressent 10 % plus vite" },
+			{ Name = "Regard sous la neige", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
+			{ Name = "Vingt-quatre saisons", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
+		},
+	}
+	Config.GrimoireQi, Config.GrimoireGain, Config.GrimoireSense = 15, 1.1, 0.5
+	-- Alchimie : la pilule coûte moins cher qu'en ville, mais il faut tenir le feu. Beats : secondes ; Window : tolérance
+	Config.Brew = { Price = 0.6, Beats = { 1.6, 2.9, 4.0, 5.3 }, Window = 0.3 }
+	local home = {}
+	for _, d in ipairs(Config.Domains) do home[d.Id] = d end
+	-- Turn : le bâtiment regarde l'allée. Mêmes chiffres que dans Hua.lua.
+	local function place(id, x, y, z, turn) return Config.DomainFrame(home[id]) * CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(turn or 0), 0) end
+	Config.Workshops = { { Id = "MontHua", Kind = "Forge", CF = place("MontHua", 104, 88.6, 234, 90) }, { Id = "MontHua", Kind = "Alchimie", CF = place("MontHua", 104, 88.6, 187, 90) } }
+	-- Grottes de réclusion : le Qi y est plus dense que partout ailleurs. Calm : la percée y est plus facile
+	Config.Caves = { { Id = "MontHua", Name = "Grotte de réclusion", At = Config.DomainPoint(home.MontHua, -51, 90, 281), R = 30, Qi = 2.6, Calm = 1.25 } }
 end

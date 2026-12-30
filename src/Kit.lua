@@ -175,7 +175,7 @@ do
 		-- Étage : colonnes, fenêtres de papier, balcon. Sans room il est plein ; avec, on y entre et on sort sur le balcon.
 		-- room : Hole (trémie de l'escalier qui arrive), Inside(cf du sol, w, d, h)
 		function k.storey(cf, w, d, h, balcony, room)
-			local n = math.max(2, math.floor(w / 9))
+			local n = math.max(2, math.floor(w / 12))
 			local gap = 0
 			if room then
 				local tall = h + 1.7 -- jusqu'au toit
@@ -203,8 +203,8 @@ do
 					raw(m, "Part", V3(pw, h * 0.5, 0.3), cf * CF(px, h * 0.52, s * (d / 2 + 0.08)), PAPER, M.SmoothPlastic, QUIET)
 					raw(m, "Part", V3(pw + 0.6, 0.35, 0.6), cf * CF(px, h * 0.52, s * (d / 2 + 0.1)), pal.Post, M.Wood, QUIET)
 				end
-				for i = 0, n * 2 do
-					local px = -w / 2 + 1.5 + i * (w - 3) / (n * 2)
+				for i = 0, n do -- les montants des fenêtres, entre les poteaux
+					local px = -w / 2 + 1.5 + i * (w - 3) / n + (i < n and (w - 3) / n / 2 or 0)
 					if s > 0 or math.abs(px) > gap + 0.3 or gap == 0 then raw(m, "Part", V3(0.28, h * 0.5, 0.5), cf * CF(px, h * 0.52, s * (d / 2 + 0.1)), pal.Post, M.Wood, QUIET) end
 				end
 				raw(m, "Part", V3(0.3, h * 0.5, d - 3), cf * CF(s * (w / 2 + 0.08), h * 0.52, 0), PAPER, M.SmoothPlastic, QUIET)
@@ -248,12 +248,12 @@ do
 			local sens = x1 > x0 and 1 or -1
 			local foot = cf * CF(x0, y0, z) * ANG(0, sens * HALF, 0) -- monte vers +Z
 			raw(m, "WedgePart", V3(wide, rise, run), foot * CF(0, rise / 2, run / 2), pal.Post:Lerp(DARK, 0.3), M.Wood, { Name = "Rampe" })
-			local n = math.floor(rise / 0.8 + 0.5)
+			local n = math.floor(rise / 1.1 + 0.5)
 			for i = 1, n do raw(m, "Part", V3(wide, 0.3, run / n + 0.25), foot * CF(0, i * rise / n - 0.1, (i - 0.5) * run / n), i % 2 == 0 and WOOD or WOOD:Lerp(DARK, 0.15), M.WoodPlanks, QUIET) end
 			for _, s in ipairs({ -1, 1 }) do
 				local a, b = (foot * CF(s * (wide / 2 - 0.1), 3, 0.4)).Position, (foot * CF(s * (wide / 2 - 0.1), rise + 3, run)).Position
 				raw(m, "Part", V3(0.35, 0.4, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), pal.Trim, M.Wood, QUIET)
-				for i = 0, 4 do raw(m, "Part", V3(0.4, 3, 0.4), foot * CF(s * (wide / 2 - 0.1), rise * i / 4 + 1.5, 0.4 + (run - 0.4) * i / 4), pal.Trim, M.Wood, QUIET) end
+				for i = 0, 2 do raw(m, "Part", V3(0.4, 3, 0.4), foot * CF(s * (wide / 2 - 0.1), rise * i / 2 + 1.5, 0.4 + (run - 0.4) * i / 2), pal.Trim, M.Wood, QUIET) end
 			end
 		end
 		-- Garde-corps autour de la trémie : on n'arrive que du côté sens
@@ -286,6 +286,12 @@ do
 				raw(m, "Part", V3(0.6, 1.6, 0.2), cf * CF(i * 1.2, 7.4 - math.abs(i) * 0.5, -0.5), Color3.fromRGB(200, 206, 214), M.Metal, QUIET)
 			end
 		end
+		k.rack = rack
+		-- Mannequin de bois : un poteau, trois bras
+		function k.dummy(cf)
+			cylinder(6.4, 0.7, cf * CF(0, 3.2, 0), WOOD, M.Wood, m) cylinder(0.5, 1.8, cf * CF(0, 0.25, 0), DARK, M.Wood, m)
+			for n = 0, 2 do raw(m, "Part", V3(0.4, 0.4, 3), cf * CF(0, 2.4 + n * 1.3, 0) * ANG(0, n * 1.1, 0), DARK, M.Wood, QUIET) end
+		end
 		local function table_(cf, w, d)
 			raw(m, "Part", V3(w, 0.4, d), cf * CF(0, 1.9, 0), DARK, M.Wood)
 			for _, s in ipairs({ -1, 1 }) do
@@ -294,7 +300,7 @@ do
 					local n = math.max(1, math.floor(w / 4))
 					local px = (i - (n - 1) / 2) * w / n
 					raw(m, "Part", V3(2.2, 0.4, 2.2), cf * CF(px, 0.2, s * (d / 2 + 1.8)), CLOTH[(i + s) % 4 + 1], M.Fabric, QUIET)
-					raw(m, "Part", V3(0.6, 0.45, 0.6), cf * CF(px, 2.3, s * (d / 2 - 0.8)), WHITE, M.Marble, QUIET)
+					if (i + s) % 2 == 0 then raw(m, "Part", V3(0.6, 0.45, 0.6), cf * CF(px, 2.3, s * (d / 2 - 0.8)), WHITE, M.Marble, QUIET) end
 				end
 			end
 		end
@@ -348,7 +354,8 @@ do
 				local at = cf * CF(i * w * 0.27, 0, d / 2 - 2)
 				if clear(hole, i * w * 0.27, d / 2 - 2, 6, 1.5) then
 					raw(m, "Part", V3(12, 8, 1.8), at * CF(0, 4, 0), DARK, M.Wood)
-					for r = 0, 3 do for c = 0, 5 do raw(m, "Part", V3(1.6, 1.5, 0.3), at * CF(-4.7 + c * 1.9, 1.3 + r * 1.85, -0.95), WOOD, M.Wood, QUIET) end end
+					for r = 0, 3 do raw(m, "Part", V3(11.2, 1.5, 0.3), at * CF(0, 1.3 + r * 1.85, -0.95), WOOD, M.Wood, QUIET) end -- quatre rangées de tiroirs, fendues par cinq montants
+					for c = 0, 4 do raw(m, "Part", V3(0.3, 7.2, 0.4), at * CF(-3.76 + c * 1.88, 4, -0.97), DARK, M.Wood, QUIET) end
 				end
 				if i ~= 0 then
 					raw(m, "Part", V3(9, 3, 2), cf * CF(i * w * 0.24, 1.5, -d * 0.1), WOOD, M.WoodPlanks)
@@ -446,6 +453,7 @@ do
 					if arrive < 0 then keep[1], keep[2] = hole[1] - 5, hole[2] + 1 end
 					if f < floors then keep[1], keep[2] = -sw / 2, sw / 2 end -- et le mur du fond, d'où repart l'escalier
 					ROOM[kind](at, sw, sd, sh, keep, arrive)
+					if o.Each then o.Each(f, at, sw, sd) end
 				end } or nil)
 				under, sens = level + 0.4, -sens
 				fw, fd = nw, nd
@@ -471,7 +479,7 @@ do
 				q(1, h, d, s * w / 2, base, 0, pal.Wall, M.Plaster)
 				local side = (w - door) / 2
 				q(side, h, 1, s * (door + side) / 2, base, -d / 2, pal.Wall, M.Plaster)
-				local bays = math.max(1, math.floor(side / 8))
+				local bays = math.max(1, math.floor(side / 10))
 				for i = 1, bays do -- claustras de façade
 					local bx = s * (door / 2 + (i - 0.5) * side / bays)
 					q(side / bays - 1.6, h * 0.55, 1.2, bx, base + h * 0.26, -d / 2, PAPER, M.SmoothPlastic, QUIET)
@@ -495,7 +503,7 @@ do
 				k.glow(inner, Color3.fromRGB(255, 205, 155), 30, 0.6)
 			end
 			-- Galerie : colonnes et poutre peinte
-			local span = math.max(3, math.floor(w / 10))
+			local span = math.max(3, math.floor(w / 13))
 			for i = 0, span do
 				local px = -w / 2 - 3 + i * (w + 6) / span
 				if math.abs(px) > door / 2 - 1 then
@@ -519,6 +527,7 @@ do
 				ROOM[o.Room or kindOf(o.Sign)](cf * CF(0, base + 0.2, 0), w, d, h, keep, 1)
 			end
 			if o.Inside then o.Inside(cf * CF(0, base + 0.2, 0), w, d, h, keep) end
+			if o.Each then o.Each(1, cf * CF(0, base + 0.2, 0), w, d) end
 			return fy
 		end
 
@@ -625,7 +634,7 @@ do
 			for _, s in ipairs({ -1, 1 }) do
 				local a, b = (cf * CF(s * (wide / 2 + 1.2), 1.4, 0)).Position, (cf * CF(s * (wide / 2 + 1.2), H + 1.4, D)).Position
 				raw(m, "Part", V3(2.4, 3.4, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), color, M.Slate)
-				for i = 0, 3 do
+				for i = 0, 3, n > 40 and 1 or n > 20 and 1.5 or 3 do
 					local p = cf * CF(s * (wide / 2 + 1.2), H * i / 3 + 3, D * i / 3)
 					raw(m, "Part", V3(2.8, 4.4, 2.8), p, color:Lerp(WHITE, 0.2), M.Marble)
 					k.egg(2.6, 2.6, 2.6, p * CF(0, 3.2, 0), color:Lerp(WHITE, 0.3), M.Marble, QUIET)
@@ -645,7 +654,7 @@ do
 			local len = (b - a).Magnitude
 			k.beam(a + V3(0, 1.3, 0), b + V3(0, 1.3, 0), 0.5, 1.6, color, M.Marble)
 			k.beam(a + V3(0, 2.6, 0), b + V3(0, 2.6, 0), 0.9, 0.5, color, M.Marble)
-			local n = math.max(1, math.floor(len / 11))
+			local n = math.max(1, math.floor(len / 24))
 			for i = 0, n do
 				local p = a:Lerp(b, i / n)
 				k.box(1.2, 3.6, 1.2, p.X, y, p.Z, color, M.Marble, 0, { CastShadow = false })
@@ -677,6 +686,7 @@ do
 			cylinder(h, 0.4, cf * CF(0, h / 2, 0), DARK, M.Wood, m)
 			raw(m, "Part", V3(5.4, 0.4, 0.4), cf * CF(2.4, h - 1, 0), DARK, M.Wood, QUIET)
 			local cloth = raw(m, "Part", V3(4.4, h * 0.6, 0.25), cf * CF(2.7, h * 0.68 - 1, 0), color or pal.Flag, M.Fabric, QUIET)
+			cloth:AddTag("Vent") -- l'écran du joueur le fait bouger quand il est proche
 			Build.write(cloth, text, Enum.NormalId.Front, C.Gold)
 			Build.write(cloth, text, Enum.NormalId.Back, C.Gold)
 			raw(m, "Part", V3(4.4, 0.6, 0.35), cf * CF(2.7, h * 0.38 - 1, 0), C.Gold, M.Fabric, QUIET)

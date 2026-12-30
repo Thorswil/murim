@@ -92,12 +92,13 @@ return function(ctx)
 		stage.Visible = d ~= nil
 		for _, c in ipairs(dots:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
 		if d then
+			if d.Title then ctx.setPanel(nil) end
 			d.Dots = {}
 			for i = 1, #d.Beats do
 				d.Dots[i] = make("Frame", { Size = UDim2.new(0, 16, 0, 16), BackgroundColor3 = OFF, LayoutOrder = i }, dots)
 				make("UICorner", { CornerRadius = UDim.new(1, 0) }, d.Dots[i])
 			end
-			head.Text = ctx.keyed("Vers « " .. C.Realms[d.Realm].Name .. " » : respire ([Percee]) quand le cercle touche l'anneau\n" .. d.Need .. " souffles justes sur " .. #d.Beats .. ". Ne bouge pas.")
+			head.Text = ctx.keyed(d.Title or "Vers « " .. C.Realms[d.Realm].Name .. " » : respire ([Percee]) quand le cercle touche l'anneau\n" .. d.Need .. " souffles justes sur " .. #d.Beats .. ". Ne bouge pas.")
 			press.Text = ctx.keyed("[Percee]")
 		end
 		draw()

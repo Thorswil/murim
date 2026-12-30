@@ -180,6 +180,10 @@ function C.Zone(pos)
 		local k = C.SpotQi[s.Kind]
 		if k and (x - s.X) ^ 2 + (z - s.Z) ^ 2 < s.R ^ 2 then offer(k, s.Name) end
 	end
+	-- Les grottes de réclusion : il faut être dedans, pas au-dessus
+	for _, cave in ipairs(Config.Caves) do
+		if math.abs(pos.Y - cave.At.Y) < 12 and (pos.X - cave.At.X) ^ 2 + (pos.Z - cave.At.Z) ^ 2 < cave.R ^ 2 then offer(cave.Qi, cave.Name) end
+	end
 	-- Une montagne sacrée se mérite : il faut être monté assez haut
 	for _, m in ipairs(Config.Mounts) do
 		if pos.Y > m.H * 0.4 and (x - m.X) ^ 2 + (z - m.Z) ^ 2 < m.R ^ 2 then offer(math.clamp(1.4 + m.H / 650, 1.5, 2.2), m.Name) end
