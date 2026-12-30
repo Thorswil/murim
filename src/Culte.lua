@@ -8,13 +8,39 @@
 		for i = 0, 11 do if i < 6 or i > 8 then k.spike((i % 2 == 0 and 1 or -1) * rng:NextNumber(238, 280), -290 + i * 44, rng:NextNumber(45, 120), rng:NextNumber(8, 15), M.Sandstone) end end
 		local function edge(...) wing.edge(k, ...) end
 		local function sides(...) wing.sides(k, ...) end
-		-- La Flamme divine : le seul symbole du Culte. at : son pied ; s : sa taille
-		local function flame(at, s)
-			local function tongue(w, h, dd, x, y, turn, color) return k.egg(w * s, h * s, dd * s, at * CF(x * s, y * s, 0) * rad(0, 0, turn), color, M.Neon, Q) end
-			tongue(9.6, 13, 3.6, 0, 6.5, 0, rgb(255, 88, 26)) tongue(4.4, 13, 3, 0.7, 14, -7, rgb(255, 88, 26))
-			tongue(3.6, 11, 3, -3.6, 9, 9, rgb(255, 104, 30)) tongue(3.6, 9, 3, 3.9, 7.6, -12, rgb(255, 104, 30))
-			tongue(6.4, 9.4, 4.6, 0, 5.4, 0, rgb(255, 176, 54)) tongue(2.8, 8, 4, 0.4, 10, -6, rgb(255, 176, 54))
-			return tongue(3.4, 6.4, 5.6, 0, 4.2, 0, rgb(255, 242, 206))
+		-- La Flamme divine : le seul symbole du Culte, en gouttes d'émail emboîtées. at : son pied, face vers -Z ; s : sa taille ; rich : toutes les couches
+		local RED, ORANGE, SUN, HEART = rgb(196, 30, 26), rgb(255, 106, 30), rgb(255, 184, 58), rgb(255, 244, 214)
+		local function flame(at, s, rich)
+			local function drop(x, y, r, h, turn, z, color, material) k.drop(at * CF(x * s, y * s, z * s) * rad(0, 0, turn), r * s, h * s, 1.1 * s, color, material) end
+			local edge, stuff = rich and RED or ORANGE, rich and M.SmoothPlastic or M.Neon -- sur les tentures rouges, le bord clair se lit mieux
+			drop(0, 5.6, 4.9, 15, -4, 0, edge, stuff) drop(-3.2, 5.2, 3.7, 11.4, 21, 0, edge, stuff) drop(3.4, 5, 3.5, 9.4, -25, 0, edge, stuff)
+			if rich then
+				drop(0.2, 5, 3.7, 10.8, 5, -0.5, ORANGE, M.Neon) drop(-2.7, 4.7, 2.4, 7.6, 22, -0.5, ORANGE, M.Neon) drop(2.8, 4.5, 2.3, 6, -27, -0.5, ORANGE, M.Neon)
+				drop(5.8, 15, 0.7, 2.2, -28, 0, ORANGE, M.Neon) drop(-5, 17.6, 0.55, 1.8, 24, 0, SUN, M.Neon)
+			end
+			drop(0, 4.4, 2.8, 7.6, -6, -1, SUN, M.Neon) drop(0, 3.8, 1.6, 4.3, 6, -1.4, HEART, M.Neon)
+		end
+		-- Un vrai feu, avec une goutte claire au cœur pour qu'on le voie de loin
+		local function blaze(at, high, light)
+			if high > 6 then k.drop(at * CF(0, high * 0.16, 0), high * 0.1, high * 0.4, high * 0.09, SUN, M.Neon) end
+			return k.fire(at, high * 0.2, high, light)
+		end
+		local UNSEEN = { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false }
+		-- Une lame. cf : la garde, lame vers +Y ; long : longueur de lame ; curved : sabre
+		local STEEL, PALE = rgb(186, 192, 202), rgb(214, 220, 228)
+		local function blade(cf, long, curved, grip)
+			if curved then
+				k.put(0.5, long * 0.55, 0.14, cf * CF(0, long * 0.275, 0), STEEL, M.Metal, Q)
+				local up = cf * CF(0, long * 0.54, 0) * rad(0, 0, 7)
+				k.put(0.62, long * 0.34, 0.13, up * CF(0, long * 0.17, 0), PALE, M.Metal, Q)
+				k.wedge(0.13, long * 0.16, 0.62, up * CF(0, long * 0.42, 0) * rad(0, 90, 0), PALE, M.Metal, Q)
+				k.put(0.9, 0.16, 0.7, cf, GOLD, M.Metal, Q)
+			else
+				k.put(0.42, long * 0.9, 0.14, cf * CF(0, long * 0.45, 0), PALE, M.Metal, Q)
+				k.wedge(0.13, long * 0.1, 0.42, cf * CF(0, long * 0.95, 0) * rad(0, 90, 0), PALE, M.Metal, Q)
+				k.put(1.3, 0.2, 0.4, cf, GOLD, M.Metal, Q)
+			end
+			k.put(0.28, 1.3, 0.3, cf * CF(0, -0.7, 0), grip, M.Fabric, Q)
 		end
 
 		-- 1. Le chemin des fidèles, puis le fleuve de feu
@@ -25,7 +51,7 @@
 		k.arch(0, 1, -306, 0, 24, 30, "聖火")
 		for i = 0, 2 do for _, s in ipairs({ -1, 1 }) do -- des stèles d'ivoire, chacune sa flamme
 			local at = k.At(s * 24, 1, -294 + i * 18)
-			k.put(5, 11, 3, at * CF(0, 5.5, 0), IVORY, M.Marble) k.put(6, 1.2, 4, at * CF(0, 11.6, 0), GOLD, M.Metal) flame(at * CF(0, 12, 0), 0.4)
+			k.put(5, 11, 3, at * CF(0, 5.5, 0), IVORY, M.Marble) k.put(6, 1.2, 4, at * CF(0, 11.6, 0), GOLD, M.Metal) blaze(at * CF(0, 12.4, 0), 8)
 		end end
 		k.box(24, 1.2, 52, 0, 1, -226, rgb(150, 132, 118), M.Slate)
 		for _, s in ipairs({ -1, 1 }) do k.box(1.4, 3, 52, s * 12, 1, -226, IVORY, M.Marble) for i = 0, 2 do k.brazier(s * 13, 4, -248 + i * 22, FIRE, 0.7) end end
@@ -49,7 +75,7 @@
 			end
 			k.put(28, 30, 20, at * CF(0, 45, 0), rgb(142, 60, 50), M.Brick)
 			cylinder(1.4, 17, at * CF(0, 45, -10.6) * rad(90, 0, 0), GOLD, M.Metal, k.Model) cylinder(1.6, 15.4, at * CF(0, 45, -10.8) * rad(90, 0, 0), DARKRED, M.Marble, k.Model)
-			k.glow(flame(at * CF(0, 33, -12.4), 1.22), FIRE, 60, 1.2)
+			flame(at * CF(0, 34, -12.6), 1.16, true) k.glow(k.put(1, 1, 1, at * CF(0, 46, -18), GOLD, M.Neon, UNSEEN), FIRE, 60, 1.2)
 			k.put(100, 4, 24, at * CF(0, 63, 0), GOLD, M.Wood) k.roof(at * CF(0, 66, 0), 92, 34, { Tip = GOLD })
 		end
 		k.stairs(0, 1, -160, 36, 36, 0.6, 1.4)
@@ -61,10 +87,10 @@
 		for _, s in ipairs({ -1, 1 }) do
 			for i = 0, 2 do
 				local z = -96 + i * 36
-				k.col(22, 2, s * 56, 22.6, z, IVORY, M.Marble) k.col(1.6, 3, s * 56, 44.6, z, GOLD, M.Metal) flame(k.At(s * 56, 45.6, z), 0.7)
+				k.col(22, 2, s * 56, 22.6, z, IVORY, M.Marble) k.col(1.6, 3, s * 56, 44.6, z, GOLD, M.Metal) blaze(k.At(s * 56, 48, z), 13)
 				k.banner(s * 74, 22.6, z, 26, ({ "聖", "火", "天" })[i + 1], CRIMSON, s < 0 and 180 or 0)
 			end
-			for i = 0, 6 do k.sword(k.At(s * (96 + i % 4 * 16), 22.4, -88 + math.floor(i / 4) * 40) * rad(i % 3 * 9 - 9, i * 50, i % 2 * 10 - 5), 9 + i % 3 * 2, rgb(150, 146, 150), DARKRED) end
+			for i = 0, 3 do k.sword(k.At(s * (96 + i * 16), 22.4, -88 + i % 2 * 9) * rad(i % 3 * 9 - 9, i * 50, i % 2 * 10 - 5), 9 + i % 3 * 2, rgb(150, 146, 150), DARKRED) end
 			k.rack(k.At(s * 157, 22.6, -36) * rad(0, s * 90, 0)) for i = 0, 1 do k.dummy(k.At(s * (100 + i * 20), 22.6, -20)) end
 		end
 		k.stairs(0, 22.6, -30.2, 34, 18, 0.6, 1.4)
@@ -85,23 +111,38 @@
 		k.disc(1, 15, 0, 44.2, 116, IVORY, M.Marble) k.disc(1, 12.4, 0, 45.2, 116, CRIMSON, M.Marble) k.disc(1, 9.8, 0, 46.2, 116, IVORY, M.Marble)
 		k.col(4, 3.4, 0, 47.2, 116, GOLD, M.Metal) k.col(2.4, 7.6, 0, 51.2, 116, rgb(150, 104, 50), M.Metal) k.disc(0.5, 7, 0, 53.4, 116, rgb(255, 130, 50), M.Neon)
 		do
-			local heart = flame(k.At(0, 53, 116), 1.35)
-			heart:AddTag("Encens") k.glow(heart, FIRE, 60, 1.3)
-			local f = Instance.new("Fire")
-			f.Size, f.Heat, f.Color, f.SecondaryColor, f.Parent = 24, 18, rgb(255, 170, 80), rgb(200, 50, 20), heart
-			for i = 0, 7 do -- huit porteurs de lampes, agenouillés en cercle
-				local a = i / 8 * math.pi * 2 + math.pi / 8
-				local at = CFrame.lookAt((k.At(math.sin(a) * 21, 44.2, 116 + math.cos(a) * 21)).Position, (k.At(0, 44.2, 116)).Position)
-				k.egg(3.6, 3, 4.6, at * CF(0, 1.5, 0.4), i % 2 == 0 and CRIMSON or DARKRED, M.Marble) k.egg(2.8, 4.4, 2.4, at * CF(0, 4, 0.3) * rad(-14, 0, 0), i % 2 == 0 and CRIMSON or DARKRED, M.Marble) k.egg(1.7, 2, 1.7, at * CF(0, 6.9, -0.4), IVORY, M.Marble)
-				k.egg(1.1, 1.6, 1.1, at * CF(0, 4.6, -2.2), rgb(255, 180, 80), M.Neon, Q)
+			-- Le brasier sacré : bûches rougies, flammes, braises, et la lumière qui respire
+			for i = 0, 6 do k.put(1.5, 1.3, 8.6, k.At(0, 54.4 + i % 2 * 0.7, 116) * rad(14, i * 51, 0), i % 3 == 0 and rgb(255, 104, 34) or rgb(54, 36, 34), i % 3 == 0 and M.Neon or M.Wood, Q) end
+			k.fire(k.At(0, 54.6, 116), 8, 27, 60)
+			for i = 0, 7 do -- devant chacun des fidèles à genoux (module Habitants), une coupe et sa petite flamme
+				local a = (i - 3.5) * 0.62
+				local x, z = math.sin(a) * 17, 116 + math.cos(a) * 17
+				k.col(0.7, 0.55, x, 44.2, z, GOLD, M.Metal) k.put(0.34, 0.7, 0.34, k.At(x, 45.2, z), SUN, M.Neon, Q)
 			end
 		end
 		k.hall(-116, 44.2, 132, -90, 56, 30, { H = 15, Sign = "Salle du serment", Inside = function(cf, w, dd)
-			k.put(14, 2.4, 4, cf * CF(0, 1.2, dd * 0.34), IVORY, M.Marble) flame(cf * CF(0, 2.4, dd * 0.34), 0.5)
-			k.put(18, 10, 0.4, cf * CF(0, 6.6, dd * 0.46), CRIMSON, M.Fabric)
+			k.put(14, 2.4, 4, cf * CF(0, 1.2, dd * 0.34), IVORY, M.Marble) blaze(cf * CF(0, 2.6, dd * 0.34), 7, 24)
+			k.put(18, 10, 0.4, cf * CF(0, 6.6, dd * 0.46), CRIMSON, M.Fabric) flame(cf * CF(0, 5.6, dd * 0.46 - 0.4), 0.28)
 			for i = 0, 9 do k.put(2.8, 0.4, 2.8, cf * CF((i % 5 - 2) * w * 0.16, 0.2, (math.floor(i / 5) - 0.7) * dd * 0.26), i % 2 == 0 and CRIMSON or GOLD, M.Fabric, Q) end
 		end })
-		k.hall(116, 44.2, 132, 90, 56, 30, { H = 15, Room = "Exercice", Sign = "Salle des lames" })
+		k.hall(116, 44.2, 132, 90, 56, 30, { H = 15, Sign = "Salle des lames", Inside = function(cf, w, dd)
+			local back = dd / 2 - 1
+			-- Au fond, sous la Flamme : deux grands sabres croisés
+			k.put(13, 11.4, 0.3, cf * CF(0, 7.6, back + 0.2), CRIMSON, M.Fabric, Q) flame(cf * CF(0, 5.6, back - 0.2), 0.34)
+			for _, s in ipairs({ -1, 1 }) do blade(cf * CF(s * 4.6, 3.2, back - 0.9) * rad(0, s < 0 and 180 or 0, 41), 9.6, true, DARKRED) end
+			for _, s in ipairs({ -1, 1 }) do
+				-- Au mur du fond, les lames des anciens ; dessous, les râteliers
+				k.put(13, 0.3, 0.5, cf * CF(s * 17, 9.4, back - 0.1), DARK, M.Wood, Q)
+				for i = 0, 5 do blade(cf * CF(s * 17 + (i - 2.5) * 2, 12.6, back - 0.5) * rad(180, 0, 0), 4.6 + i % 2 * 0.7, i % 2 == 0, i % 3 == 0 and CRIMSON or DARK) end
+				k.rack(cf * CF(s * 12.6, 0, back - 1)) k.rack(cf * CF(s * 21.6, 0, back - 1))
+				-- Sur les côtés, sabres et épées couchés l'un sous l'autre
+				k.put(0.3, 9.4, 13, cf * CF(s * (w / 2 - 0.8), 6.8, 0), rgb(70, 40, 38), M.Wood, Q)
+				for i = 0, 4 do blade(cf * CF(s * (w / 2 - 1.2), 3.2 + i * 1.8, i % 2 == 0 and -3.6 or 3.6) * rad(0, 90, 0) * rad(0, 0, i % 2 == 0 and 90 or -90), 7.6, i % 2 == 0, i % 2 == 0 and CRIMSON or DARK) end
+				-- Le jardin des lames : chacun plante ici l'arme qu'il a méritée
+				k.put(15, 0.5, 11, cf * CF(s * 15.4, 0.25, -2.4), rgb(92, 78, 72), M.Slate) k.put(14, 0.2, 10, cf * CF(s * 15.4, 0.52, -2.4), rgb(186, 164, 128), M.Sand)
+				for i = 0, 7 do blade(cf * CF(s * 15.4 + (i % 3 - 1) * 4.4 + (math.floor(i / 3) % 2) * 1.2, 4.2 + i * 7 % 5 * 0.22, -5.8 + math.floor(i / 3) * 3.4) * rad(i * 5 % 4 * 5 - 7, i * 47, i * 3 % 5 * 4 - 8) * rad(180, 0, 0), 4.4, i % 2 == 1, i % 3 == 0 and CRIMSON or i % 3 == 1 and DARK or rgb(120, 92, 60)) end
+			end
+		end })
 		for _, s in ipairs({ -1, 1 }) do k.lion(s * 30, 44.2, 164, 0, 1.4) k.lantern(s * 24, 44.2, 88) end
 		k.stairs(0, 44.2, 149.8, 32, 18, 0.6, 1.4)
 
@@ -120,8 +161,8 @@
 		k.hall(0, 83.8, 299, 0, 118, 42, { H = 22, Floors = 3, Base = 2.4, Lamp = FIRE, Top = true, Sign = "Palais du Démon céleste", Inside = function(cf, w, dd)
 			local at = cf * CF(0, 0, dd * 0.24)
 			k.put(26, 1.4, 8, at * CF(0, 0.7, 0), IVORY, M.Marble) k.put(20, 11, 0.6, at * CF(0, 7, 4), CRIMSON, M.Fabric)
-			k.glow(flame(at * CF(0, 1.4, 1), 0.7), FIRE, 34, 0.8)
-			for _, s in ipairs({ -1, 1 }) do for i = 0, 1 do local p = cf * CF(s * w * 0.2, 0, -dd * 0.26 + i * 10) k.put(1.2, 4, 1.2, p * CF(0, 2, 0), GOLD, M.Metal) flame(p * CF(0, 4, 0), 0.24) end end
+			flame(at * CF(0, 1.6, 3.4), 0.52, true) k.glow(k.put(1, 1, 1, at * CF(0, 7, -3), GOLD, M.Neon, UNSEEN), FIRE, 34, 0.8)
+			for _, s in ipairs({ -1, 1 }) do for i = 0, 1 do local p = cf * CF(s * w * 0.2, 0, -dd * 0.26 + i * 10) k.put(1.2, 4, 1.2, p * CF(0, 2, 0), GOLD, M.Metal) blaze(p * CF(0, 4.2, 0), 5) end end
 		end })
 		for _, s in ipairs({ -1, 1 }) do k.brazier(s * 33, 83.8, 266, FIRE, 1.6) k.lion(s * 32, 55, 211, 0, 1.6) k.banner(s * 74, 83.8, 267, 28, "火", CRIMSON, s < 0 and 180 or 0) end
 
@@ -142,7 +183,7 @@
 		k.egg(18, 20, 18, at * CF(0, 114, 2), S, M.Sandstone) k.egg(31, 38, 30, at * CF(0, 132, 2), S, M.Sandstone) k.egg(5, 10, 5, at * CF(0, 130, -12.6), S, M.Sandstone) k.put(8, 1.2, 1.4, at * CF(0, 122.6, -11.6), DARKRED, M.Sandstone, Q)
 		k.egg(35, 25, 32, at * CF(0, 144, 5), rgb(84, 62, 58), M.Slate) k.put(24, 5, 24, at * CF(0, 154, 3), GOLD, M.Metal)
 		for i = -1, 1 do k.put(4, 15 - math.abs(i) * 4, 4, at * CF(i * 8, 161 - math.abs(i) * 2, -5) * rad(0, 0, i * -10), GOLD, M.Metal) end
-		k.glow(flame(at * CF(0, 82, -44), 1.5), FIRE, 60, 1.4)
+		blaze(at * CF(0, 87, -44), 32, 60)
 		k.ring(at * CF(0, 134, 22), 36, 3, GOLD, M.Metal, 28)
 	end
 

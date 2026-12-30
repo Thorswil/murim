@@ -1,5 +1,5 @@
 import re
-inst=open('/home/user/murim/murim_v30.lua').read()
+inst=open('/home/user/murim/murim_v31.lua').read()
 build=open('/home/user/murim/src/Build.lua').read()
 from cfg import cfg as _c
 cfg=_c()
@@ -25,6 +25,7 @@ function CFrame.lookAt(p,t) local z=(p-t).Unit local x=cross(V.new(0,1,0),z).Uni
 local CM={} CM.__index=CM function CM:Lerp(b,k) return setmetatable({self[1]+(b[1]-self[1])*k,self[2]+(b[2]-self[2])*k,self[3]+(b[3]-self[3])*k},CM) end local Color3={fromRGB=function(r,g,b) return setmetatable({r,g,b},CM) end} local UDim2={new=function() return {} end} local UDim=UDim2
 local function en(path) return setmetatable({n=path},{__index=function(s,k) return en(path.."."..k) end}) end local Enum=en("Enum")
 local parts={}
+local function seq() return {new=function(...) return {...} end} end local NumberRange,NumberSequence,NumberSequenceKeypoint,ColorSequence,ColorSequenceKeypoint=seq(),seq(),seq(),seq(),seq()
 local O={} O.__index=function(s,k) if k=="Position" then local c=rawget(s,"CFrame") return c and c.Position end return O[k] end
 for _,n in {"SetAttribute","Clear","SetWaypoint"} do O[n]=function() end end O.FindFirstChild=function() end O.GetDescendants=function() return {} end
 function V:Dot(b) return self.X*b.X+self.Y*b.Y+self.Z*b.Z end V.Lerp=function(a,b,k) return a+(b-a)*k end local terr={} O.FillCylinder=function(_,c,h,r,mat) table.insert(terr,{c.Position,h,r,mat}) end O.FillBall=function(_,c,r,mat) table.insert(terr,{c,r*2,r,mat,true}) end O.SetMaterialColor=function() end O.Raycast=function() end

@@ -626,5 +626,5 @@ client.Source = [==[
 @@CLIENT@@]==]
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v30")
-print("Arène murim v30 installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v31")
+print("Arène murim v31 installée ! Appuie sur Play.")

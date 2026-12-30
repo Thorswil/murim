@@ -112,6 +112,62 @@ do
 			return p
 		end
 
+		-- La plaque ronde d'une porte : seulement quand la maison a sa vraie image
+		function k.seal(cf, size)
+			if not k.Seal then return end
+			k.Shown = true
+			cylinder(0.8, size * 0.56, cf * ANG(math.pi / 2, 0, 0), C.Gold, M.Metal, m)
+			local plate = raw(m, "Part", V3(size * 0.74, size * 0.74, 1), cf, DARK, M.Wood, QUIET)
+			for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do Build.write(plate, "", face, nil, k.Seal) end
+		end
+		-- Une goutte plate et nette : un disque et sa pointe. cf : centre du disque, face vers -Z ; r : rayon ; h : du centre à la pointe
+		function k.drop(cf, r, h, thick, color, material)
+			local low, half = r * r / h, r * math.sqrt(1 - r * r / (h * h))
+			cylinder(thick, r, cf * ANG(math.pi / 2, 0, 0), color, material, m)
+			for _, s in ipairs({ -1, 1 }) do raw(m, "WedgePart", V3(thick, h - low, half), cf * CF(s * half / 2, (h + low) / 2, 0) * ANG(0, -s * math.pi / 2, 0), color, material, QUIET) end
+		end
+		-- Un feu vivant : flammes, braises dorées et lumière qui palpite (l'écran du joueur la fait bouger). high : hauteur des flammes
+		local function ramp(...)
+			local list, args = {}, { ... }
+			for i = 1, #args, 2 do list[#list + 1] = NumberSequenceKeypoint.new(args[i], args[i + 1]) end
+			return NumberSequence.new(list)
+		end
+		function k.fire(cf, wide, high, light)
+			local rgb = Color3.fromRGB
+			local bed = raw(m, "Part", V3(wide, math.max(0.3, wide * 0.12), wide), cf, rgb(255, 132, 48), M.Neon, QUIET)
+			bed.Name = "Feu"
+			local great = high > 18
+			local function emit(name, texture, rate, props)
+				local e = Instance.new("ParticleEmitter")
+				e.Name, e.Texture, e.Rate, e.EmissionDirection, e.LightInfluence = name, "rbxasset://textures/particles/" .. texture, rate, Enum.NormalId.Top, 0
+				for key, v in pairs(props) do e[key] = v end
+				e.Parent = bed
+			end
+			emit("Flammes", "fire_main.dds", great and 48 or 14, {
+				Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 244, 210)), ColorSequenceKeypoint.new(0.25, rgb(255, 196, 84)), ColorSequenceKeypoint.new(0.6, rgb(255, 104, 30)), ColorSequenceKeypoint.new(1, rgb(150, 24, 18)) }),
+				LightEmission = 0.9, Lifetime = NumberRange.new(0.6, 1.05), Speed = NumberRange.new(high * 0.6, high), SpreadAngle = Vector2.new(9, 9), Drag = 0.6,
+				Size = ramp(0, high * 0.2, 0.25, high * 0.32, 0.7, high * 0.16, 1, 0), Transparency = ramp(0, 0.6, 0.15, 0.1, 0.7, 0.35, 1, 1), Rotation = NumberRange.new(-25, 25), RotSpeed = NumberRange.new(-50, 50),
+			})
+			emit("Braises", "sparkles_main.dds", great and 26 or 4, {
+				Color = ColorSequence.new(rgb(255, 226, 130), rgb(255, 120, 40)), LightEmission = 1, Lifetime = NumberRange.new(1.6, 3.4), Speed = NumberRange.new(high * 0.3, high * 0.75), SpreadAngle = Vector2.new(26, 26),
+				Drag = 0.5, Acceleration = Vector3.new(0.8, 1.6, 0.4), Size = ramp(0, great and 0.5 or 0.24, 0.6, great and 0.34 or 0.16, 1, 0), Transparency = ramp(0, 0, 0.7, 0.15, 1, 1), RotSpeed = NumberRange.new(-180, 180),
+			})
+			if great then
+				emit("Fumee", "smoke_main.dds", 5, {
+					Color = ColorSequence.new(rgb(120, 84, 74), rgb(60, 50, 52)), LightEmission = 0.1, LightInfluence = 0.6, Lifetime = NumberRange.new(3, 4.5), Speed = NumberRange.new(high * 0.4, high * 0.55),
+					Size = ramp(0, high * 0.16, 1, high * 0.5), Transparency = ramp(0, 1, 0.25, 0.86, 1, 1), SpreadAngle = Vector2.new(6, 6), RotSpeed = NumberRange.new(-15, 15),
+				})
+			end
+			if light then
+				local l = Instance.new("PointLight")
+				l.Name, l.Color, l.Range, l.Brightness = "Lueur", rgb(255, 158, 78), light, great and 2 or 0.9
+				l:SetAttribute("Force", l.Brightness)
+				l.Parent = bed
+				l:AddTag("Braise")
+			end
+			return bed
+		end
+
 		-- Plaque horizontale, percée d'une trémie si hole = { x0, x1, z0, z1 } (repère de cf)
 		function k.slab(w, h, d, cf, color, material, hole, props)
 			if not hole then return raw(m, "Part", V3(w, h, d), cf, color, material, props) end
@@ -603,6 +659,7 @@ do
 				if f < (floors or 1) then k.roof(cf * CF(0, top, 0), fw + 14, 24, { Flat = true, Skirt = 0.3 }) top += 1.6 fw *= 0.8 end
 			end
 			k.roof(cf * CF(0, top, 0), fw + 14, 24)
+			k.seal(cf * CF(0, h + 5.4, -9.4), 7.4)
 			local board = raw(m, "Part", V3(math.min(full * 0.7, #text * 2 + 8), 5, 0.8), cf * CF(0, h - 2, -8.6), DARK, M.Wood)
 			Build.write(board, text, Enum.NormalId.Front, C.Gold)
 		end
@@ -620,6 +677,7 @@ do
 			end
 			raw(m, "Part", V3(wide + 2, 1.6, 2), cf * CF(0, h * 0.68, 0), pal.Trim, M.Wood)
 			raw(m, "Part", V3(wide + 3, 1.8, 2.2), cf * CF(0, h * 0.94, 0), pal.Trim, M.Wood)
+			k.seal(cf * CF(0, h * 0.54, 0), h * 0.22)
 			local board = raw(m, "Part", V3(wide * 0.84, h * 0.17, 0.8), cf * CF(0, h * 0.81, 0), DARK, M.Wood)
 			Build.write(board, text, Enum.NormalId.Front, C.Gold)
 			Build.write(board, text, Enum.NormalId.Back, C.Gold)
@@ -689,8 +747,9 @@ do
 			raw(m, "Part", V3(5.4, 0.4, 0.4), cf * CF(2.4, h - 1, 0), DARK, M.Wood, QUIET)
 			local cloth = raw(m, "Part", V3(4.4, h * 0.6, 0.25), cf * CF(2.7, h * 0.68 - 1, 0), color or pal.Flag, M.Fabric, QUIET)
 			cloth:AddTag("Vent") -- l'écran du joueur le fait bouger quand il est proche
-			Build.write(cloth, text, Enum.NormalId.Front, C.Gold)
-			Build.write(cloth, text, Enum.NormalId.Back, C.Gold)
+			k.Shown = true
+			Build.write(cloth, text, Enum.NormalId.Front, C.Gold, k.Seal)
+			Build.write(cloth, text, Enum.NormalId.Back, C.Gold, k.Seal)
 			raw(m, "Part", V3(4.4, 0.6, 0.35), cf * CF(2.7, h * 0.38 - 1, 0), C.Gold, M.Fabric, QUIET)
 		end
 		function k.lion(x, y, z, turn, size)

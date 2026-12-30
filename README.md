@@ -23,3 +23,5 @@ Le jeu tient dans `src/`. `build.py` part de `src/Installer.lua` et remplace cha
 
 Les scripts attendent le dépôt dans `/home/user/murim` et Luau dans `/home/user/luau`.
 - `poses.py tenues|gardes|poses` dessine les combattants (même corps que l'habitant) et les poses par arme.
+- Emblèmes des sectes : remplir `EmblemId` dans `src/Emblemes.lua`, puis `python3 build.py`.
+- `scene_culte.py` dessine la porte, le brasier et la Salle des lames du Culte (après `cycle.sh`).

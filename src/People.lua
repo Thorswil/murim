@@ -87,13 +87,14 @@ do
 	}
 	local signs = {}
 	for _, d in ipairs(ok and Config.Domains or {}) do signs[d.Id] = d.Glyph end
+	local function seal(id) return ok and Config.EmblemImage and Config.EmblemImage(id) or nil end
 	for id, h in pairs(ok and Config.Houses or {}) do
 		local c, look = { h[1], h[2], h[3] }, h.Look
 		local monk = look == "Moine"
 		local function job(o)
 			o.Sex, o.Mask = o.Sex or h.Sex, h.Mask
 			if monk then o.Outfit, o.Hair, o.Dots = "Moine", "Chauve", true end
-			o.Set, o.Own, o.Plaque, o.Emblem = c, true, true, signs[id]
+			o.Set, o.Own, o.Plaque, o.Emblem, o.Seal = c, true, true, signs[id], seal(id)
 			return o
 		end
 		local blade = Config.Arts[id].Weapon == "Epee" and "Epee" or "Aucun"
@@ -102,7 +103,7 @@ do
 		JOBS["Ancien " .. id] = job({ Age = 2, Outfit = (look == "Paysan" or look == "Torse") and look or "Noble", Prop = (monk or look == "Paysan") and "Baton" or "Rouleau" })
 		local m = MASTERS[id]
 		m.Set, m.Prop, m.Own = c, "Maitre", true
-		m.House, m.Plaque, m.Emblem = id, true, signs[id]
+		m.House, m.Plaque, m.Emblem, m.Seal = id, true, signs[id], seal(id)
 		JOBS["Maître " .. id] = m
 	end
 end
@@ -127,7 +128,7 @@ function People.Look(seed, job)
 		Hair = fixed.Hair or HAIR[sex][roll(#HAIR[sex])], HairColor = age == 2 and (roll(2) == 1 and WHITE or GREY) or (roll(3) == 1 and BROWN or BLACK),
 		Beard = fixed.Beard, Hat = fixed.Hat, Prop = fixed.Prop or PROPS[roll(#PROPS)],
 		Eyes = roll(4), Brow = roll(3), Mouth = roll(4), Iris = ({ rgb(70, 46, 34), rgb(40, 34, 40), rgb(96, 70, 40), rgb(70, 96, 120) })[roll(4)],
-		Scar = fixed.Scar or (sex == "M" and roll(9) == 1), Mole = roll(6) == 1, Plume = fixed.Plume, Dots = fixed.Dots, Noble = fixed.Noble, Mask = fixed.Mask, House = fixed.House, Own = fixed.Own, Plaque = fixed.Plaque, Emblem = fixed.Emblem,
+		Scar = fixed.Scar or (sex == "M" and roll(9) == 1), Mole = roll(6) == 1, Plume = fixed.Plume, Dots = fixed.Dots, Noble = fixed.Noble, Mask = fixed.Mask, House = fixed.House, Own = fixed.Own, Plaque = fixed.Plaque, Emblem = fixed.Emblem, Seal = fixed.Seal,
 	}
 	if sex == "M" and not fixed.Beard and age > 0 then look.Beard = ({ "Moustache", "Bouc", "Pleine", "Aucune", "Longue" })[roll(age == 2 and 5 or 4)] end
 	if sex == "M" and age == 2 and not fixed.Hair and roll(3) == 1 then look.Hair = "Degarni" end
@@ -214,9 +215,15 @@ local function face(head, look)
 end
 
 -- Un emblème brodé : le signe de la maison dans un cercle clair
-function People.Crest(part, glyph)
+function People.Crest(part, glyph, image)
 	local g = Instance.new("SurfaceGui")
 	g.Name, g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.MaxDistance = "Embleme", Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(100, 100), 1, 90
+	if image then
+		local pic = Instance.new("ImageLabel")
+		pic.Size, pic.BackgroundTransparency, pic.Image, pic.ScaleType = UDim2.new(0, 100, 0, 100), 1, image, Enum.ScaleType.Fit
+		pic.Parent, g.Parent = g, part
+		return g
+	end
 	local ring = Instance.new("Frame")
 	ring.AnchorPoint, ring.Position, ring.Size = Vector2.new(0.5, 0.5), UDim2.new(0, 50, 0, 50), UDim2.new(0, 92, 0, 92)
 	ring.BackgroundColor3, ring.BorderSizePixel = rgb(244, 236, 220), 0
@@ -344,7 +351,7 @@ function People.new(parent, look, scale, seed)
 	-- L'emblème de sa maison, brodé dans le dos
 	if look.Emblem then
 		local back = (outfit == "Cape" and 0.86 or outfit == "Noble" and 0.7 or outfit == "Paysan" and 0.84 or 0.62)
-		People.Crest(add("T", V(1.15, 1.15, 0.05), CF(0, 3.15, back), C, M.Fabric), look.Emblem)
+		People.Crest(add("T", V(1.15, 1.15, 0.05), CF(0, 3.15, back), C, M.Fabric), look.Emblem, look.Seal)
 	end
 
 	-- Bras, manches et mains

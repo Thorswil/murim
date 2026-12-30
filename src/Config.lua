@@ -605,6 +605,7 @@ Config.Outfits = {
 	Maitre = { Name = "Robe de grand maître", Cost = { Or = 500 }, A = Color3.fromRGB(38, 52, 92), B = Color3.fromRGB(238, 230, 212), C = Color3.fromRGB(224, 182, 88), Skirt = true, Cape = true },
 }
 @@SECTES@@
+@@EMBLEMES@@
 @@QIATTR@@
 @@CORPS@@
 Config.TrialRest = 600 -- secondes avant de regagner la récompense d'un même domaine

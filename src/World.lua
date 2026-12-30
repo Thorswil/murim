@@ -364,6 +364,11 @@ do
 				if domain or k == 0 then
 					stroke(mark, BROWN, 2)
 					glyph = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0.78, 0, 0.78, 0), Text = domain and domain.Glyph or "洛", TextScaled = true, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 34 }, mark)
+					local image = domain and not place.Hidden and Config.EmblemImage(domain.Id)
+					if image then
+						glyph.Text = ""
+						make("ImageLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 34 }, mark)
+					end
 				end
 			end
 			local h = not land and 0.026 or k == 0 and 0.022 or k == 1 and 0.0165 or 0.013

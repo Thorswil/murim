@@ -443,6 +443,13 @@ do
 		local p = Config.Plains + Vector3.new(17, 0.3, 236)
 		add("Mendiant aux neuf nœuds", { Net = "Mendiants" }, { Fixed = CFrame.lookAt(p, p - Vector3.new(10, 0, 0)), Kind = "Mendie", Still = true })
 	end
+	-- Culte : huit fidèles à genoux autour du brasier sacré, le devant reste libre pour qui vient prier, jour et nuit
+	for i = 0, 7 do
+		local a = (i - 3.5) * 0.62
+		local at, fire = spot("Culte", math.sin(a) * 21, 44.24, 116 + math.cos(a) * 21).Position, spot("Culte", 0, 44.24, 116).Position
+		add("Disciple Culte", { Acts = { "Prie" } }, { Fixed = CFrame.lookAt(at, fire), Kind = "Prie", Still = true })
+		list[#list].House = "Culte"
+	end
 	-- Où il vit et jusqu'où il s'éloigne : on ne calcule rien pour ceux qui sont loin
 	for _, w in ipairs(list) do
 		local low, high

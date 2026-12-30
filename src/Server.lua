@@ -941,7 +941,7 @@ local BODY = { -- [nom R15] = { nom R6, couleur, épaisseur }
 	{ "LeftUpperArm", "Left Arm", "A", 0.12 }, { "RightUpperArm", "Right Arm", "A", 0.12 }, { "LeftLowerArm", "", "A", 0.18 }, { "RightLowerArm", "", "A", 0.18 },
 	{ "LeftUpperLeg", "Left Leg", "B", 0.1 }, { "RightUpperLeg", "Right Leg", "B", 0.1 }, { "LeftLowerLeg", "", "C", 0.12 }, { "RightLowerLeg", "", "C", 0.12 },
 }
-function town.crest(part, glyph) pcall(function() require(folder:WaitForChild("Gens")).Crest(part, glyph) end) end
+function town.crest(part, glyph, image) pcall(function() require(folder:WaitForChild("Gens")).Crest(part, glyph, image) end) end
 -- Un combattant garde le corps de l'habitant qu'il était : visage, cheveux, tenue, taille. look : { Job, Seed, Scale }
 function town.skin(e, look, weaponId, id)
 	local ok, why = pcall(function()
@@ -1015,7 +1015,7 @@ function town.dress(e, p)
 			local long = wear < 30 and 1.5 or 3
 			put(chest, Vector3.new(c.X * 1.05, long, 0.08), CFrame.new(0, c.Y / 2 - long / 2, c.Z / 2 + 0.24) * CFrame.Angles(math.rad(-7), 0, 0), tint("B"))
 		end
-		if look.Glyph then town.crest(put(chest, Vector3.new(1, 1, 0.05), CFrame.new(0, c.Y * 0.06, c.Z / 2 + (look.Cape and 0.42 or 0.14)) * CFrame.Angles(math.rad(look.Cape and -7 or 0), 0, 0), tint("C")), look.Glyph) end
+		if look.Glyph then town.crest(put(chest, Vector3.new(1, 1, 0.05), CFrame.new(0, c.Y * 0.06, c.Z / 2 + (look.Cape and 0.42 or 0.14)) * CFrame.Angles(math.rad(look.Cape and -7 or 0), 0, 0), tint("C")), look.Glyph, Config.EmblemImage(look.House)) end
 		if look.Mask and head then put(head, Vector3.new(head.Size.X * 1.05, head.Size.Y * 0.4, head.Size.Z * 1.05), CFrame.new(0, -head.Size.Y * 0.24, 0), tint("B")) end
 	end
 	if armour then

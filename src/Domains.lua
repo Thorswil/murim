@@ -23,8 +23,8 @@ do
 		local at = k.At(a.X + 24, a.Y, a.Z - 26)
 		part(V3(5, 1.2, 3), at * CF(0, 0.6, 0), DARK, M.Slate, nil, stone)
 		local slab = part(V3(4, 8, 1.2), at * CF(0, 5, 0), k.Pal.Stone, M.Slate, { Name = "Table" }, stone)
-		Build.write(slab, d.Glyph, Enum.NormalId.Front, C.Gold)
-		Build.write(slab, d.Glyph, Enum.NormalId.Back, C.Gold)
+		Build.write(slab, d.Glyph, Enum.NormalId.Front, C.Gold, k.Seal)
+		Build.write(slab, d.Glyph, Enum.NormalId.Back, C.Gold, k.Seal)
 		Build.prompt(slab, "Défier", d.Name, 0.4, 14)
 	end
 
@@ -283,7 +283,10 @@ do
 	}
 	for _, d in ipairs(Config.Domains) do
 		local k = Kit.new("Domaine" .. d.Id, Config.DomainFrame(d), PAL[d.Id])
+		k.Seal = Config.EmblemImage(d.Id)
 		build[d.Id](k, d)
+		-- Une maison sans porte ni bannière montre quand même son image à l'entrée
+		if k.Seal and not k.Shown then for _, s in ipairs({ -1, 1 }) do k.banner(s * 16, -3, -d.Front - 12, 24, d.Glyph, nil, s < 0 and 180 or 0) end end
 		task.wait() -- l'installation respire entre deux domaines
 	end
 end

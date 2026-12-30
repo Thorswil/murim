@@ -308,6 +308,19 @@ function Q.Effects(ctx)
 		mist.CFrame = CFrame.new((root and root.Position or eye) + Vector3.new(0, 1, 0))
 	end
 
+	-- Les grands feux respirent : leur lumière monte et retombe, jamais deux fois pareil
+	local glows = {}
+	local function embers(t)
+		for i, l in ipairs(glows) do l.Brightness = (l:GetAttribute("Force") or 1) * (1 + 0.16 * math.sin(t * 2.1 + i) + 0.2 * math.noise(t * 3.4, i * 7.3)) end
+	end
+	local function hearths()
+		local eye = Workspace.CurrentCamera.CFrame.Position
+		table.clear(glows)
+		for _, l in ipairs(CollectionService:GetTagged("Braise")) do
+			local bed = l.Parent
+			if #glows < 8 and bed and (bed.Position - eye).Magnitude < 260 then table.insert(glows, l) end
+		end
+	end
 	-- Encens et drapeaux : les objets marqués par le décor, les plus proches seulement
 	local smokes, cloths = {}, {}
 	local function gather()
@@ -352,8 +365,10 @@ function Q.Effects(ctx)
 			tend()
 			weather()
 			gather()
+			hearths()
 		end
 		local t = os.clock()
+		embers(t)
 		for part, rest in pairs(cloths) do
 			local h = part.Size.Y / 2
 			local gust = 0.05 + 0.03 * math.sin(t * 0.6)
