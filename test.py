@@ -59,7 +59,7 @@ local hqBuilt=0 function STUB.land(_,_,_,_,_,depth,_,half) assert(depth>=4 and h
 function STUB.piece(_,_,piece,_,_,colors,progress) assert(colors.Roof and colors.Wall) if not piece.Job then boards[piece.Uid]=nil return obj("M"),nil end
  local b=obj("Part",{Position=V.new(300,3,-300)}) b.ch.x=1 b.Panneau={Texte={}} b.ProximityPrompt=obj("PP") boards[piece.Uid]=b return obj("M"),b end function STUB.dummy(_,c,n) local m=rig(n,c.Position,nil,true) return m,m.ch.Humanoid,m.ch.HumanoidRootPart end
 local WS=obj("Workspace") WS.ch={MurimArena=ar} WS.GetServerTimeNow=function() return T end WS.Terrain=obj("T") WS.Raycast=function(_,from,d) if d.Y==-1000 then return {Position=V.new(0,type(groundY)=="function" and groundY(from.X,from.Z) or groundY,0)} end return wallHit end
-local defi={} for _,d in {"Shaolin","MontHua","Peng","Namgung","Tang","Murong","Zhuge","Culte","Wudang","Kunlun","Emei","Kongtong","Qingcheng","Zhongnan","Mendiants","ForetVerte","CoursDeau","HallMort","Sang","Glace","Bete","Soleil","Potala"} do local pr=obj("PP") local t=obj("Part") t.ch.ProximityPrompt=pr local m=obj("M") m.ch.Table=t ar.ch["Defi"..d]=m defi[d]=pr end
+local defi={} for _,d in {"Shaolin","MontHua","Peng","Namgung","Tang","Murong","Zhuge","Culte","Wudang","Kunlun","Emei","Kongtong","Qingcheng","Zhongnan","Mendiants","ForetVerte","CoursDeau","HallMort","Sang","Glace","Bete","Soleil","Potala","Hao"} do local pr=obj("PP") local t=obj("Part") t.ch.ProximityPrompt=pr local m=obj("M") m.ch.Table=t ar.ch["Defi"..d]=m defi[d]=pr end
 local RS=obj("RS") RS.ch={Murim=fold}
 local P1=obj("Player",{Name="A",UserId=1}) local P2=obj("Player",{Name="B",UserId=2})
 P1.Character=rig("A",V.new(0,3,26)) P2.Character=rig("B",V.new(0,3,-20),V.new(0,0,1))

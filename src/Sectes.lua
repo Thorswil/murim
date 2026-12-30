@@ -15,6 +15,7 @@ do
 		Sang = { c(112, 18, 28), c(40, 18, 24), c(210, 190, 170), Look = "Ample", Skirt = true, Cape = true }, Glace = { c(196, 224, 244), c(110, 160, 206), c(244, 248, 252), Look = "Noble", Skirt = true, Cape = true },
 		Bete = { c(176, 116, 56), c(96, 62, 38), c(228, 206, 160), Look = "Torse" }, Soleil = { c(238, 196, 92), c(178, 62, 38), c(250, 240, 214), Look = "Ample", Skirt = true, Cape = true },
 		Potala = { c(150, 40, 44), c(226, 170, 60), c(96, 26, 34), Look = "Moine", Cape = true },
+		Hao = { c(120, 54, 96), c(226, 190, 170), c(206, 158, 80), Look = "Ample", Mask = true },
 	}
 	for id, r in pairs(Config.Houses) do Config.Outfits[id] = { Name = "Tenue de " .. id, A = r[1], B = r[2], C = r[3], Skirt = r.Skirt, Cape = r.Cape, Mask = r.Mask } end
 	for _, d in ipairs(Config.Domains) do Config.Outfits[d.Id].Name = "Tenue : " .. d.Name end
@@ -45,6 +46,7 @@ do
 		Bete = { Name = "Instinct du tigre", Text = "Tes coups légers font 7 % de dégâts en plus, tes poings 5 % de plus encore.", Master = "Chef Baraka des Mille Crocs", Weapon = "Poing", Power = 1.05, Tech = "Le tigre et sa faim", Symbol = "Bâton au crâne de tigre", Fx = { Light = 1.07, Poing = 1.05 } },
 		Soleil = { Name = "Feu de midi", Text = "Tes techniques font 5 % de dégâts en plus et tes coups lourds brûlent : 3 dégâts.", Master = "Prince Yang Guangming", Weapon = "Lance", Power = 1.05, Tech = "Neuf soleils levés", Symbol = "Disque solaire", Fx = { Tech = 1.05, Brulure = 1 } },
 		Potala = { Name = "Sceau du vajra", Text = "Tu reçois 5 % de dégâts en moins et chaque coup rend 1 Qi.", Master = "Grand Lama Tenzin Rabgyal", Weapon = "Poing", Power = 1.1, Tech = "Grande main du sceau", Symbol = "Moulin à prières et vajra", Fx = { Taken = 0.95, Qi = 1 } },
+		Hao = { Name = "Mains légères", Text = "Tes coups légers font 5 % de dégâts en plus et tes techniques reviennent 4 % plus vite.", Master = "Dame Ryu aux Mille Visages", Weapon = "Epee", Power = 1.05, Tech = "Personne n'a rien vu", Symbol = "Masque à demi et éventail noir", Fx = { Light = 1.05, Cool = 0.96 } },
 	}
 	-- Multiplicateur de l'art porté (1 si rien)
 	function Config.ArtFx(art, key, none)
@@ -82,6 +84,16 @@ do
 			{ Name = "Regard de souverain", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
 			{ Name = "Mémoires du ciel immense", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
 		},
+		Culte = {
+			{ Name = "Prière de la première étincelle", Rank = 1, Gain = "Maitrise", Text = "tes techniques progressent 10 % plus vite" },
+			{ Name = "L'œil de la flamme", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
+			{ Name = "Le feu qui ne s'éteint pas", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
+		},
+		Hao = {
+			{ Name = "Cent façons d'entrer", Rank = 1, Gain = "Maitrise", Text = "tes techniques progressent 10 % plus vite" },
+			{ Name = "Ce que disent les murs", Rank = 2, Gain = "Sens", Text = "tu perçois mieux le Qi des autres" },
+			{ Name = "Le registre des vrais noms", Rank = 4, Gain = "Qi", Text = "+15 Qi maximum" },
+		},
 	}
 	Config.GrimoireQi, Config.GrimoireGain, Config.GrimoireSense = 15, 1.1, 0.5
 	-- Alchimie : la pilule coûte moins cher qu'en ville, mais il faut tenir le feu. Beats : secondes ; Window : tolérance
@@ -94,11 +106,13 @@ do
 		Shaolin = { Y = 68.4, Library = { -106, 195 }, Alchimie = { 110, 175 }, Forge = { 110, 222 }, Cave = { -54, 270 } },
 		Wudang = { Y = 86.4, Library = { -100, 211 }, Alchimie = { 104, 191 }, Forge = { 104, 238 }, Cave = { -54, 286 } },
 		Tang = { Y = 57.6, Library = { -100, 201 }, Alchimie = { 104, 181 }, Forge = { 104, 228 }, Cave = { -54, 276 } },
+		Culte = { Y = 55, Library = { -100, 220 }, Alchimie = { 104, 200 }, Forge = { 104, 247 }, Cave = { -54, 295 } },
+		Hao = { Y = 32.4, Library = { -100, 129 }, Alchimie = { 104, 109 }, Forge = { 104, 156 }, Cave = { -54, 204 } },
 		Namgung = { Y = 54, Library = { -100, 211 }, Alchimie = { 104, 191 }, Forge = { 104, 238 }, Cave = { -54, 286 } },
 	}
 	-- Grottes de réclusion : le Qi y est plus dense que partout ailleurs. Calm : la percée y est plus facile
 	Config.Workshops, Config.Caves = {}, {}
-	for _, id in ipairs({ "MontHua", "Shaolin", "Wudang", "Tang", "Namgung" }) do
+	for _, id in ipairs({ "MontHua", "Shaolin", "Wudang", "Tang", "Namgung", "Culte", "Hao" }) do
 		local q, d = Config.Quarters[id], home[id]
 		for _, kind in ipairs({ "Forge", "Alchimie" }) do
 			table.insert(Config.Workshops, { Id = id, Kind = kind, CF = Config.DomainFrame(d) * CFrame.new(q[kind][1], q.Y + 2.2, q[kind][2]) * CFrame.Angles(0, math.pi / 2, 0) })

@@ -9,6 +9,7 @@ F.Realm = { 1, 1, 2, 3, 3 }
 F.Wage = { 10, 25, 50, 90, 160 } -- solde de chaque jour
 local NAMES = {
 	Culte = { "Fidèle", "Porteur de lame", "Garde écarlate", "Grand Ancien", "Maître du Culte" },
+	Hao = { "Petite main", "Oreille", "Visage", "Grande oreille", "Maître des secrets" },
 	ForetVerte = { "Guetteur", "Brigand", "Chef de bande", "Bras droit", "Chef de la Forêt Verte" },
 	CoursDeau = { "Mousse", "Rameur", "Capitaine de jonque", "Second du fleuve", "Chef des pirates du Yangtsé" },
 	HallMort = { "Ombre", "Lame grise", "Exécuteur", "Juge", "Maître du Hall" },

@@ -32,6 +32,7 @@ do
 		Bete = qi(c(225, 140, 50), c(90, 60, 35), "Vent", 6, "Onde", "Feuilles", { "Coup de patte", "Bond du tigre", "Rugissement", "Griffe de vent" }),
 		Soleil = qi(c(255, 170, 40), c(255, 80, 30), "Flamme", 5, "Brulure", nil, { "Étincelle", "Paume de midi", "Couronne solaire", "Croissant de braise" }),
 		Potala = qi(c(185, 45, 50), c(240, 185, 70), "Lumiere", 8, "Garde", "Neige", { "Coup du vajra", "Grande main", "Roue des mantras", "Sceau volant" }),
+		Hao = qi(c(200, 70, 130), c(250, 205, 160), "Fumee", 1, "Poison", nil, { "Doigts dans la manche", "Pas du voleur", "Mille visages", "Aiguille sous l'éventail" }),
 		-- Les gardes des villes et le chef de l'Alliance
 		Alliance = qi(c(235, 235, 245), c(200, 60, 50), "Lumiere", 1, "Onde", nil, { "Pique droite", "Lance du guet", "Mur de lances", "Trait du tigre blanc" }),
 	}

@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v28, 2026-12-30)
+# STATUS_CLAUDE.md — jeu murim (v29, 2026-12-30)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -14,12 +14,13 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v26 : le Qi et son maximum partent en privé (`town.qi`, événement `qi`) ; sous un masque, la vie publique prend l'échelle du royaume montré (`e.veil`, `C.HpShown`). Tout nouveau soin ou dégât en points sur un joueur doit être multiplié par `e.veil or 1`
 - v27 : Shaolin (3 933 pièces) et Wudang (3 639) refaits sur le modèle du Mont Hua, chacun avec bibliothèque, alchimie, forge, grotte et 3 manuels ; éléments communs dans `Ailes.lua`, emplacements dans `Config.Quarters` ; escaliers intérieurs de 6 studs dans les grandes salles. `CASE=1 python3 lieux.py <Id>` contrôle finement les trajets à pied (couloir de 4 studs) sans rien écrire
 - v28 : clan Tang (`Tang.lua`, 3 952 pièces) et famille Namgung (`Namgung.lua`, 3 998) refaits sur le même modèle, chacun avec bibliothèque, alchimie, forge, grotte et 3 manuels ; rayon des deux domaines porté à 310
+- v29 : Culte refait (`Culte.lua`, 3 781 pièces : forteresse de la Flamme Sacrée, autel vénéré, glyphe 火) ; Secte Hao = 24e domaine (`Hao.lua`, 3 318 pièces, caché, Vallon des Lanternes), rejoignable, avec chef, arts, manuels, quartiers et second point d'écoute. Rien au bord de la route à moins de 130 studs des grandes portes (`gateNear` dans `Wilds.lua`), sabres des Peng écartés de la porte. Un nouveau domaine se met toujours en dernier dans `Config.Domains` (relais sauvés par numéro)
 
 ## Restant / bugs connus
-- Non testé dans Studio : v18 à v28 (surtout fluidité, StreamingEnabled à cocher à la main)
+- Non testé dans Studio : v18 à v29 (surtout fluidité, StreamingEnabled à cocher à la main)
 - Contrôle d'épée des chefs absent
 - Pas codés : Respiration/capacités avancées (marche sur l'eau et dans l'air, lame de Qi joueur, Sens du Qi, Cloche d'Or, Pas Fantôme, gain hors ligne)
-- Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma ; repaire de la Secte Hao
+- Absents : Palais Impérial, grottes et tombeaux, élixirs de saut de niveau, maîtres errants, bas-fonds, karma
 - Invitations dans la secte : pas faites
-- Autres sectes à refaire comme le Mont Hua (étape 2, reste : Culte, puis les autres)
-- Culte et Zhuge : un escalier intérieur passe à 3 studs de large mais pas à 4 (à reprendre avec leur refonte)
+- Autres sectes à refaire comme le Mont Hua (étape 2, reste : Zhuge, Murong, Peng, Kunlun, Emei et les autres)
+- Zhuge : un escalier intérieur passe à 3 studs de large mais pas à 4 (à reprendre avec sa refonte)

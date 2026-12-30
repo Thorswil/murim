@@ -11,7 +11,7 @@ do
 		{ Id = "Tang", Name = "Clan Tang", Mount = "Sichuan", Sub = "Aiguilles, poisons et bambous", X = -1650, Z = 900, Y = 28, R = 310, Front = 278, Glyph = "唐", Arena = v(0, 25.2, -66), Color = c(60, 140, 80), Kind = "Clan" },
 		{ Id = "Murong", Name = "Clan Moyong", Mount = "Liaoning", Sub = "Chaque coup y est rendu", X = 1750, Z = -1650, Y = 8, R = 290, Front = 250, Glyph = "慕", Arena = v(0, 3, -70), Color = c(70, 160, 170), Kind = "Clan" },
 		{ Id = "Zhuge", Name = "Clan Zhuge", Mount = "Hubei", Sub = "Huit portes, une seule est la bonne", X = 180, Z = 1350, Y = 8, R = 290, Front = 255, Glyph = "諸", Arena = v(0, 3, -84), Color = c(130, 90, 170), Kind = "Clan" },
-		{ Id = "Culte", Name = "Culte du Démon céleste", Mount = "Les Cent Mille Monts", Sub = "Fais demi-tour tant que tu peux", X = -500, Z = 3080, Y = 60, R = 350, Front = 320, Glyph = "魔", Arena = v(0, 1, -104), Color = c(190, 30, 40), Kind = "Culte", Hidden = true },
+		{ Id = "Culte", Name = "Culte du Démon céleste", Mount = "Les Cent Mille Monts", Sub = "Fais demi-tour tant que tu peux", X = -500, Z = 3080, Y = 60, R = 350, Front = 320, Glyph = "火", Arena = v(0, 22.6, -62), Color = c(190, 30, 40), Kind = "Culte", Hidden = true },
 		{ Id = "Wudang", Name = "Secte de Wudang", Mount = "Monts Wudang", Sub = "Le mou vainc le dur", X = -480, Z = 1220, Y = 88, R = 320, Front = 285, Glyph = "武", Arena = v(0, 54, -62), Color = c(60, 120, 130), Kind = "Secte" },
 		{ Id = "Kunlun", Name = "Secte de Kunlun", Mount = "Monts Kunlun", Sub = "Le toit du monde a des épées", X = -2650, Z = -650, Y = 152, R = 270, Front = 235, Glyph = "崑", Arena = v(0, 0.6, -92), Color = c(150, 200, 230), Kind = "Secte" },
 		{ Id = "Emei", Name = "Secte d'Emei", Mount = "Mont Emei", Sub = "Une aiguille suffit", X = -2050, Z = 1780, Y = 108, R = 260, Front = 230, Glyph = "峨", Arena = v(0, 0.6, -92), Color = c(230, 170, 190), Kind = "Secte" },
@@ -27,6 +27,8 @@ do
 		{ Id = "Bete", Name = "Palais de la Bête", Mount = "Mer du Sud", Sub = "Ne cours pas. Surtout, ne cours pas.", X = 900, Z = 3280, Y = 12, R = 250, Front = 220, Glyph = "獸", Arena = v(0, 0.6, -76), Color = c(200, 130, 50), Kind = "Lointain" },
 		{ Id = "Soleil", Name = "Palais du Soleil", Mount = "Monts Huoyan", Sub = "Le sable y brûle encore la nuit", X = -2600, Z = -1560, Y = 40, R = 250, Front = 220, Glyph = "日", Arena = v(0, 0.6, -80), Color = c(240, 180, 60), Kind = "Lointain" },
 		{ Id = "Potala", Name = "Palais du Potala", Mount = "Plateau du Tibet", Sub = "Mille marches, mille prières", X = -2650, Z = 1760, Y = 140, R = 260, Front = 225, Glyph = "藏", Arena = v(0, 0.6, -110), Color = c(190, 60, 50), Kind = "Lointain" },
+		-- Toujours en dernier : les relais déjà visités sont sauvés par leur numéro
+		{ Id = "Hao", Name = "Secte Hao", Mount = "Vallon des Lanternes", Sub = "Ici, tout le monde écoute", X = -1250, Z = -1350, Y = 24, R = 250, Front = 215, Glyph = "耳", Arena = v(0, 10.8, -58), Color = c(180, 60, 110), Kind = "Secte", Hidden = true },
 	}
 	-- Lieux à découvrir entre les domaines
 	Config.Spots = {

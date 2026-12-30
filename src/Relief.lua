@@ -36,7 +36,7 @@ do
 	local walls = {}
 	for _, d in ipairs(Config.Domains) do
 		if d.Hidden then
-			local w = { X = d.X, Z = d.Z, R = d.R, H = d.Id == "Culte" and 330 or 170, Dir = Vector3.new(-d.X, 0, -d.Z).Unit }
+			local w = { X = d.X, Z = d.Z, R = d.R, H = d.Id == "Culte" and 330 or d.Id == "Hao" and 130 or 170, Thin = d.Id == "Hao" and 0.4 or 1, Dir = Vector3.new(-d.X, 0, -d.Z).Unit }
 			table.insert(walls, w)
 		end
 	end
@@ -125,8 +125,9 @@ do
 		for _, w in ipairs(walls) do
 			local dx, dz = x - w.X, z - w.Z
 			local d = sqrt(dx * dx + dz * dz)
-			if d > w.R - 30 and d < w.R + 330 then
-				local ring = smooth(w.R - 10, w.R + 110, d) * (1 - smooth(w.R + 170, w.R + 330, d))
+			local thin = w.Thin -- le vallon des Hao n'a qu'une mince couronne de collines
+			if d > w.R - 30 and d < w.R + 330 * thin then
+				local ring = smooth(w.R - 10, w.R + 110 * thin, d) * (1 - smooth(w.R + 170 * thin, w.R + 330 * thin, d))
 				local along = dx * w.Dir.X + dz * w.Dir.Z
 				local off = math.abs(dx * w.Dir.Z - dz * w.Dir.X + noise(d / 60, w.R) * 34)
 				local pass = along > 0 and 1 - smooth(20, 74, off) or 0

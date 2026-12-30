@@ -10,7 +10,7 @@ local cx=COMM.ctx local D=FAC.ById local function A(k,a) run(1) return ws.OnServ
 local ev={} local a0=fx.FireAllClients fx.FireAllClients=function(s,k,d,...) table.insert(ev,{k,d,T}) return a0(s,k,d,...) end local function n(k,f) local c=0 for _,x in ev do if x[1]==k and (not f or f(x[2])) then c+=1 end end return c end
 local me for _,e in cx.ents do if e.player==PA then me=e end end
 -- la table
-local KINDS={Petale=1,Lumiere=1,Ruban=1,Vapeur=1,Fumee=1,Flamme=1,Vent=1,Eclair=1,Roche=1,Givre=1} local good,c=true,0 for id,q in CFG.QiAttr do c+=1 if not KINDS[q.Kind] or #q.Moves~=4 or not (q.Shape>=1 and q.Shape<=8) or (q.Element and not CFG.QiElements[q.Element]) or not (id=="Alliance" or CFG.Arts[id]) then good=false print(id) end end check("QiAttr complète : "..c,good and c==24)
+local KINDS={Petale=1,Lumiere=1,Ruban=1,Vapeur=1,Fumee=1,Flamme=1,Vent=1,Eclair=1,Roche=1,Givre=1} local good,c=true,0 for id,q in CFG.QiAttr do c+=1 if not KINDS[q.Kind] or #q.Moves~=4 or not (q.Shape>=1 and q.Shape<=8) or (q.Element and not CFG.QiElements[q.Element]) or not (id=="Alliance" or CFG.Arts[id]) then good=false print(id) end end check("QiAttr complète : "..c,good and c==25)
 -- un combattant par niveau, collé au joueur une minute et demie
 local LAWS=cx.law local function foe(spec,z) local _,m,hu,ro=pcall(cx.buildHuman,"X",nil,nil,spec.Health,spec.Speed,cf(V.new(3900,26.75,900+(z or 5)))) ro.Position=V.new(3900,26.75,900+(z or 5)) ro.CFrame=cf(ro.Position,V.new(0,0,-1)) hu.WalkSpeed=spec.Speed hu.MaxHealth=spec.Health hu.Health=spec.Health m.Parent=1 local e=cx.newEnt(m,hu,ro,nil) e.hitBy={} e.nextTech=0 e.boss=spec.Boss return e end
 local function clear(e) for m,x in cx.ents do if x==e then cx.ents[m]=nil end end end

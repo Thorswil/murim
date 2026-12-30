@@ -13,7 +13,7 @@ local function pick(id,job) for i,w in FLK.List do if w.House==id and w.Job:find
 local function face(i) local c=FLK.Now(i,T) r.Position=c.Position+V.new(0,3,4) r.CFrame=cf(r.Position,V.new(0,0,-1)) end
 local function live(job) local n,l=0,{} for _,m in made do if m.ch.Humanoid.Health>0 and not m.gone and (not job or m.Name:find(job)) then n+=1 table.insert(l,m) end end return n,l end
 I.Destroy=function(s) s.gone=true end
-local all=0 for _,d in CFG.Domains do if pick(d.Id,"^Disciple") and pick(d.Id,"^Maître") and pick(d.Id,"^Garde") then all+=1 end end check("chaque maison a disciples, gardes et maître : "..all,all==23)
+local all=0 for _,d in CFG.Domains do if pick(d.Id,"^Disciple") and pick(d.Id,"^Maître") and pick(d.Id,"^Garde") then all+=1 end end check("chaque maison a disciples, gardes et maître : "..all,all==24)
 local i=pick("Culte","^Disciple") groundY=D.Culte.Y face(i) made={} act.OnServerEvent:Fire(PA,"key","L") run(0.4)
 check("frapper un fidèle : recherché par le Culte ("..tostring(PA.at.Rancune)..")",PA.at.Rancune=="Culte:15") check("pas de prime à Luoyang",PA.at.Prime==0)
 check("il ne tombe pas, il se bat",(function() for k,s in FLK.Status do if s.Kind=="Parti" and FLK.List[k].House=="Culte" then return true end end end)()) h.MaxHealth=1e6 h.Health=1e6 run(4) local n=live() check("la maison se lève : "..n,n>=2 and n<=4) check("aucun garde de Luoyang",live("Luoyang")==0)

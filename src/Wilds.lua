@@ -219,6 +219,14 @@ do
 		return ({ "Erable", "Pin", "Saule", "Pin", "Prunier" })[n % 5 + 1]
 	end
 	local turn = 0
+	-- Rien ne se dresse devant une grande porte : elle se voit de loin
+	local function gateNear(pos)
+		for _, d in ipairs(Config.Domains) do
+			local g = Config.DomainPoint(d, 0, 0, -d.Front)
+			if (pos.X - g.X) ^ 2 + (pos.Z - g.Z) ^ 2 < 130 ^ 2 then return true end
+		end
+		return false
+	end
 	for _, road in ipairs(Config.Roads) do
 		for i = 2, #road - 1 do
 			local a, b = V3(road[i][1], 0, road[i][2]), V3(road[i + 1][1], 0, road[i + 1][2])
@@ -230,14 +238,14 @@ do
 					local s = turn % 2 == 0 and 1 or -1
 					local stop = stops[turn * 5 % #stops + 1]
 					local pos = a + dir * step + across * s * (road[1] / 2 + stop[1] + 6)
-					local y = clear(pos.X, pos.Z, stop[1]) and soil(pos.X, pos.Z, stop[1] * 0.8, 2.6)
+					local y = not gateNear(pos) and clear(pos.X, pos.Z, stop[1]) and soil(pos.X, pos.Z, stop[1] * 0.8, 2.6)
 					if y then
 						table.insert(used, { pos, stop[1] })
 						-- La façade regarde le chemin
 						stop[2](side, CFrame.lookAt(pos + V3(0, y + 0.1, 0), pos + V3(0, y + 0.1, 0) - across * s), turn)
 					end
 					local tree = a + dir * (step + 20) - across * s * (road[1] / 2 + 9)
-					local ty = clear(tree.X, tree.Z, 2) and soil(tree.X, tree.Z, 3, 5)
+					local ty = not gateNear(tree) and clear(tree.X, tree.Z, 2) and soil(tree.X, tree.Z, 3, 5)
 					if ty then side.tree(kindAt(tree.X - P.X, tree.Z, turn), tree.X, ty - 0.4, tree.Z, 1.25) end
 				end
 			end

@@ -66,6 +66,7 @@ C.Neigong = {
 	Bete = { Name = "Souffle des Mille Crocs", Speed = 1.1, Hp = 15, Calm = 0.92, Text = "Respire comme ce qui te chasse." },
 	Soleil = { Name = "Méthode du Soleil de Midi", Speed = 1.18, Regen = 1.05, Calm = 0.9, Text = "Il brûle les impuretés, et parfois le reste." },
 	Potala = { Name = "Souffle du Vajra", Speed = 0.98, Hp = 15, Qi = 10, Calm = 1.12, Text = "Mille marches, un souffle par marche." },
+	Hao = { Name = "Souffle des Mille Oreilles", Speed = 1.12, Regen = 1.05, Hp = -5, Text = "Respire comme la foule, et personne ne t'entendra." },
 }
 C.NeigongOrder = { "Commun" }
 for _, d in ipairs(Config.Domains) do table.insert(C.NeigongOrder, d.Id) end
@@ -295,7 +296,7 @@ function C.PillPower(toxicity) return toxicity >= C.ToxicPoison and 0 or toxicit
 ------------------------------------------------------------------
 -- Sens du Qi et jaugeage. Tout se calcule côté serveur ; seul le résultat part au joueur concerné.
 ------------------------------------------------------------------
-C.SectSense = { Kunlun = 0.5, Zhuge = 0.5, HallMort = 0.5, Mendiants = 0.3, Bete = 0.5 } -- bonus de secte
+C.SectSense = { Kunlun = 0.5, Zhuge = 0.5, HallMort = 0.5, Mendiants = 0.3, Bete = 0.5, Hao = 0.5 } -- bonus de secte
 C.StealthPower = 2
 function C.Detection(c, sect) return c.Realm + (c.Stage - 1) / 3 + c.Perception * 0.25 + (sect and C.SectSense[sect] or 0) end
 function C.Stealth(c)

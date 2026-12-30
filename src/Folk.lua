@@ -46,6 +46,7 @@ local LINES = {
 	["Taoïste de Wudang"] = { "Le mou vainc le dur. Sauf ce pain.", "Laisse venir le coup. Il se fatiguera avant toi." },
 	["Mendiant errant"] = { "Une pièce ? Non ? Alors une rumeur : on dit que le libraire vend de vrais manuels sans le savoir.", "Les mendiants entendent tout. On ne nous regarde jamais." },
 	["Dame aux éventails"] = { "Parle plus bas.", "Tout se vend. Même ce que tu viens de penser." },
+	["Courtier en secrets"] = { "Tu as trouvé le vallon. C'est déjà une recommandation.", "Dis-moi un secret, je t'en rends deux. Le second est payant." },
 	["Mendiant aux neuf nœuds"] = { "Neuf nœuds à ma ceinture. Neuf raisons de m'écouter." },
 	["Lancière sans maître"] = { "Une secte ? J'en ai quitté trois.", "Tu tiens ta garde trop haut. Je l'ai vu à ta façon d'entrer." },
 	["Vagabond au chapeau"] = { "…", "Ne t'assieds pas dos à la porte. Jamais.", "J'ai connu un homme qui portait ton visage. Il me doit encore un duel." },
@@ -237,6 +238,7 @@ for id, l in pairs({
 	Bete = { "Ne cours pas. Surtout, ne cours pas.", "Il a l'air méchant, mais il l'est.", "Les cages, c'est pour les visiteurs.", "Le tigre choisit son maître. Il choisit aussi son repas.", "Mes bêtes t'aiment bien. C'est mauvais signe." },
 	Soleil = { "Le sable brûle encore la nuit.", "Neuf soleils se sont levés. J'ai raté le huitième.", "Le désert t'a laissé passer. Pas moi, pas encore.", "La flamme purifie. Et cuit très bien le mouton.", "Midi est mon heure. Quelle est la tienne ?" },
 	Potala = { "Om mani padme hum.", "Mille marches. J'en ai compté mille et une.", "Tourne les moulins dans le bon sens.", "Dans une autre vie, tu étais plus ponctuel.", "Frappe la montagne : elle ne t'en voudra pas." },
+	Hao = { "Tu cherches quelqu'un ? Tout le monde cherche quelqu'un.", "Les dés ne sont pas pipés. Enfin, pas ceux-là.", "Tu n'as vu personne. Et personne ne t'a vu.", "J'ai servi le thé à trois patriarches. Ils parlent beaucoup.", "Je connais ton vrai nom. Assieds-toi." },
 }) do
 	LINES["Disciple " .. id], LINES["Garde " .. id], LINES["Ancien " .. id], LINES["Maître " .. id] = { l[1], l[2] }, { l[3] }, { l[4] }, { l[5] }
 end
@@ -273,6 +275,7 @@ do
 		Sang = { { "Prie", "Danse", "Affute", "Zen", "Poteau", "Regarde" }, { "Prie", "Boit", "Zen" }, "Seaux" }, Glace = { { "Danse", "Balaye", "Zen", "Tir", "Regarde", "Equilibre" }, { "Lit", "Zen", "Peint" }, "Livres" },
 		Bete = { { "Cuisine", "Danse", "Tambour", "Pompes", "Mange", "Crie", "Tir" }, { "Mange", "Affute", "Boit" }, "Caisse" }, Soleil = { { "Prie", "Danse", "Tir", "Boit", "Tambour", "Cuisine" }, { "Prie", "Mange", "Lit" }, "Seaux" },
 		Potala = { { "Prie", "Balaye", "Lit", "Tambour", "Zen", "Salue" }, { "Prie", "Zen", "Lit", "Mange" }, "Livres" },
+		Hao = { { "Jeu", "Boit", "Adosse", "Danse", "Regarde", "Mange", "Applaudit", "Cuisine" }, { "Boit", "Jeu", "Peint", "Mange" }, "Caisse" },
 	}
 	for _, d in ipairs(Config.Domains) do
 		local L, H = Lieux[d.Id], HABITS[d.Id] or { OUT, IN, "Caisse" }
@@ -435,6 +438,8 @@ do
 		local tea = Config.City[8]
 		local cf = CFrame.lookAt(Config.CityPoint(tea, 10.65, 1.05, 4.65), Config.CityPoint(tea, 8.6, 1.05, 2.6))
 		add("Dame aux éventails", { Net = "Hao" }, { Fixed = cf, Kind = "Assis", Still = true })
+		-- Et chez eux, dans la rue des lanternes : le même réseau, à la source
+		add("Courtier en secrets", { Net = "Hao", Second = true }, { Fixed = spot("Hao", 24, 0.12, -112), Cycle = { "Regarde", "Repos", "Regarde" }, Still = true })
 		local p = Config.Plains + Vector3.new(17, 0.3, 236)
 		add("Mendiant aux neuf nœuds", { Net = "Mendiants" }, { Fixed = CFrame.lookAt(p, p - Vector3.new(10, 0, 0)), Kind = "Mendie", Still = true })
 	end

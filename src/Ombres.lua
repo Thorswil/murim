@@ -96,9 +96,11 @@ return function(ctx)
 	-- Où sont les employeurs
 	--------------------------------------------------------------
 	local spots = { Alliance = Config.Trone, Culte = portes.chief("Culte") }
-	for _, who in ipairs(Folk.List) do if who.Extra.Net then spots[who.Extra.Net] = who.Plan.Fixed.Position end end
-	ombres.net = spots
-	local function at(player, net) return spots[net] ~= nil and ctx.nearEnough(player, spots[net] + Vector3.new(0, 2, 0), 26) end
+	local second = {} -- un réseau peut avoir une deuxième oreille : le vallon de la Secte Hao
+	for _, who in ipairs(Folk.List) do if who.Extra.Net then (who.Extra.Second and second or spots)[who.Extra.Net] = who.Plan.Fixed.Position end end
+	ombres.net, ombres.second = spots, second
+	local function close(player, pos) return pos ~= nil and ctx.nearEnough(player, pos + Vector3.new(0, 2, 0), 26) end
+	local function at(player, net) return close(player, spots[net]) or close(player, second[net]) end
 	-- Ce réseau accepte-t-il de te parler ?
 	local function known(p, net)
 		if not p.birth then return "Franchis d'abord la Porte du murim." end
@@ -449,9 +451,9 @@ return function(ctx)
 	end
 	function ombres.unpack(p, data) p.spy = S.Unpack(data.Spy, p.faction, os.time()) end
 
-	for net, pos in pairs(spots) do
-		if net == "Hao" or net == "Mendiants" then portes.spot("Reseau" .. net, pos + Vector3.new(0, 2, 0), "Parler bas", S.Nets[net].Name, function(player) fxEvent:FireClient(player, "reseau", net) end) end
-	end
+	local function ear(name, net, pos) portes.spot(name, pos + Vector3.new(0, 2, 0), "Parler bas", S.Nets[net].Name, function(player) fxEvent:FireClient(player, "reseau", net) end) end
+	for net, pos in pairs(spots) do if net == "Hao" or net == "Mendiants" then ear("Reseau" .. net, net, pos) end end
+	for net, pos in pairs(second) do ear("Vallon" .. net, net, pos) end
 
 	-- Boutons d'essai
 	function ctx.admin.espion(p, player)

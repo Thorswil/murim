@@ -63,7 +63,7 @@
 		for i = 0, 4 do
 			local at = k.At(66 + i * 17, 25.2, -98)
 			k.put(1, 7, 1, at * CF(0, 3.5, 0), DARK, M.Wood)
-			for r = 0, 2 do cylinder(0.8 + r * 0.14, 3.6 - r * 1.2, at * CF(0, 7, 0.6) * rad(0, 90, 0), r % 2 == 0 and WHITE or rgb(170, 40, 40), M.Fabric, k.Model) end
+			for r = 0, 2 do cylinder(0.8 + r * 0.14, 3.6 - r * 1.2, at * CF(0, 7, 0.6) * rad(90, 0, 0), r % 2 == 0 and WHITE or rgb(170, 40, 40), M.Fabric, k.Model) end
 			for _ = 0, 3 do k.put(0.12, 0.12, 2, at * CF(rng:NextNumber(-2, 2), 7 + rng:NextNumber(-2, 2), 1.8), STEEL, M.Metal, Q) end
 			k.box(12, 0.12, 56, 66 + i * 17, 25.12, -66, i % 2 == 0 and rgb(112, 124, 104) or rgb(90, 102, 86), M.Slate)
 		end

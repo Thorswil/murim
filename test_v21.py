@@ -11,7 +11,7 @@ local r,h=PA.Character.ch.HumanoidRootPart,PA.Character.ch.Humanoid local functi
 local function go(p) r.Position=p r.CFrame=cf(p,V.new(0,0,-1)) end local function act1(k,a) act.OnServerEvent:Fire(PA,k,a) end
 local function live(x) local n,l=0,{} for _,m in made do if m.ch.Humanoid.Health>0 and not m.gone and (not x or m.Name:find(x)) then n+=1 table.insert(l,m) end end return n,l end
 -- calculs purs
-check("23 neigong de maison et un commun",#CUL.NeigongOrder==24) for _,id in CUL.NeigongOrder do assert(CUL.Neigong[id],id) assert(#CUL.NeigongText(id)>3) end
+check("24 neigong de maison et un commun",#CUL.NeigongOrder==25) for _,id in CUL.NeigongOrder do assert(CUL.Neigong[id],id) assert(#CUL.NeigongText(id)>3) end
 local up=true local pq,ph=0,0 for R=1,7 do for S=1,3 do local c=CUL.Fresh() c.Realm,c.Stage=R,S c.Xp=0 CUL.Open(c) local q,hh=CUL.QiBonus(c),CUL.HpBonus(c) if q<pq or hh<ph then up=false end pq,ph=q,hh end end check("Qi et vie montent toujours : "..pq.." / "..ph,up)
 local c=CUL.Fresh() c.Realm=7 c.Stage=3 CUL.Open(c) check("20 méridiens au bout",select(1,CUL.Opened(c))==12 and select(2,CUL.Opened(c))==8)
 local function who(R,x) local c=CUL.Fresh() c.Realm=R for k,v in x or {} do c[k]=v end return c end
@@ -45,7 +45,7 @@ A("admin","pic") A("admin","epiphanie") act1("meditate") run(1) act1("percee") r
 if PA.at.Medite then act1("meditate") end A("admin","shops") h.Health=20 for k=1,8 do h.Health=20 ws.OnServerInvoke(PA,"swallow","Sang") run(16) end check("toxicité : "..last.Cult.Toxicity,last.Cult.Toxicity>=85) h.Health=60 local ok,msg=ws.OnServerInvoke(PA,"swallow","Sang") check("pilule rejetée : "..msg,msg:find("empoisonne")~=nil and h.Health<60) run(16) local tox=last.Cult.Toxicity A("swallow","Purge") check("purge",last.Cult.Toxicity<=tox-45)
 -- factions
 local D=FAC.ById local function reg(id) for _,x in CFG.Relays do if x.Name==D[id].Name then go(V.new(x.X+12,(x.Y or 0)+3,x.Z+4)) end end end
-check("un registre par domaine",(function() local n=0 for k in tableaux do if k:find("Registre") then n+=1 end end return n end)()==23) check("un panneau par village",tableaux.FiefSaules and tableaux.FiefPotiers and tableaux.FiefBrume and tableaux.FiefPort and tableaux.FiefTurfan)
+check("un registre par domaine",(function() local n=0 for k in tableaux do if k:find("Registre") then n+=1 end end return n end)()==24) check("un panneau par village",tableaux.FiefSaules and tableaux.FiefPotiers and tableaux.FiefBrume and tableaux.FiefPort and tableaux.FiefTurfan)
 go(far) check("trop loin",not A("join","Culte")) check("faux noms",not A("join","zz") and not A("join",{}) and not A("join",nil))
 reg("Culte") ok,msg=A("join","Culte") check("rejoint le Culte : "..msg,ok and last.Faction.Id=="Culte" and last.Faction.Rank==1) check("les neuf sectes le savent",PA.at.Rancune:find("Shaolin")~=nil and PA.at.Rancune:find("Wudang")~=nil) check("pas deux factions",not A("join","ForetVerte")) last.Faction.Day=-1 check("solde une fois",A("wage") and not A("wage"))
 go(far) run(1500) check("elles n'oublient pas",(tonumber(PA.at.Rancune:match("Shaolin:(%d+)")) or 0)==12)

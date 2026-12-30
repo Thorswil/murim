@@ -27,7 +27,7 @@
 			if s < 0 then
 				k.col(8, 3.8, x, 40.5, -160, rgb(156, 124, 62), M.Metal) k.disc(0.8, 4.4, x, 40, -160, rgb(130, 100, 50), M.Metal) k.box(1, 4, 1, x, 48.5, -160, DARK, M.Wood)
 			else
-				cylinder(9, 4.6, k.At(x, 43, -160) * rad(0, 90, 0), RED, M.Wood, k.Model) cylinder(9.3, 4.1, k.At(x, 43, -160) * rad(0, 90, 0), rgb(236, 220, 186), M.Fabric, k.Model)
+				cylinder(9, 4.6, k.At(x, 43, -160) * rad(90, 0, 0), RED, M.Wood, k.Model) cylinder(9.3, 4.1, k.At(x, 43, -160) * rad(90, 0, 0), rgb(236, 220, 186), M.Fabric, k.Model)
 				k.box(6, 2.6, 8, x, 36.8, -160, DARK, M.Wood)
 			end
 			for i = 0, 2 do k.tree(i == 1 and "Erable" or "Pin", s * (106 + i * 22), 21.6, -188 + i % 2 * 34, 1.4) end

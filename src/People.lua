@@ -52,6 +52,7 @@ local JOBS = {
 	["Taoïste de Wudang"] = { Sex = "M", Age = 2, Outfit = "Ample", Set = 12, Hair = "Chignon", Beard = "Longue", Prop = "Epee" },
 	["Mendiant errant"] = { Sex = "M", Age = 1, Outfit = "Paysan", Set = 10, Hair = "Long", Beard = "Pleine", Prop = "Baton" },
 	["Dame aux éventails"] = { Sex = "F", Age = 1, Outfit = "Noble", Set = 9, Hair = "Epingles", Prop = "Eventail" },
+	["Courtier en secrets"] = { Sex = "M", Age = 1, Outfit = "Noble", Set = 9, Hair = "Chignon", Beard = "Bouc", Prop = "Eventail" },
 	["Mendiant aux neuf nœuds"] = { Sex = "M", Age = 2, Outfit = "Paysan", Set = 10, Hair = "Long", Beard = "Longue", Prop = "Baton" },
 	["Lancière sans maître"] = { Sex = "F", Age = 1, Outfit = "Gilet", Set = 13, Hair = "Queue", Prop = "Epee", Scar = true },
 	["Vagabond au chapeau"] = { Outfit = "Cape", Hat = "Voile", Prop = "Epee" },
@@ -64,7 +65,7 @@ local JOBS = {
 	Enfant = { Age = 0, Prop = "Aucun", Beard = "Aucune", Hat = "Aucun" },
 	Voyageur = { Outfit = "Cape", Hat = "Voile", Prop = "Epee" },
 }
--- Les gens des 23 maisons, à leurs couleurs ; chaque chef porte l'objet de sa maison
+-- Les gens de chaque maison, à leurs couleurs ; chaque chef porte l'objet de sa maison
 do
 	local ok, Config = pcall(function() return require(script.Parent:WaitForChild("Config")) end)
 	local MASTERS = {
@@ -78,6 +79,7 @@ do
 		CoursDeau = { Sex = "F", Age = 1, Tall = 1.08, Outfit = "Gilet", Hair = "Queue", Hat = "Bandeau", Scar = true }, HallMort = { Sex = "M", Age = 0, Tall = 1.06, Wide = 0.9, Outfit = "Cape", Hair = "Queue" },
 		Sang = { Sex = "M", Age = 1, Tall = 1.14, Wide = 0.94, Outfit = "Noble", Hair = "Long" }, Glace = { Sex = "F", Age = 0, Tall = 1.1, Outfit = "Noble", Hair = "Long" }, Bete = { Sex = "M", Age = 1, Wide = 1.32, Tall = 1.16, Outfit = "Torse", Hair = "Long", Skin = 4 },
 		Soleil = { Sex = "M", Age = 0, Tall = 1.1, Outfit = "Noble", Hair = "Queue", Skin = 3 }, Potala = { Sex = "M", Age = 2, Wide = 1.16, Outfit = "Moine", Hair = "Chauve", Dots = true, Noble = true, Skin = 3 },
+		Hao = { Sex = "F", Age = 1, Tall = 1.06, Outfit = "Noble", Hair = "Epingles" },
 	}
 	for id, h in pairs(ok and Config.Houses or {}) do
 		local c, look = { h[1], h[2], h[3] }, h.Look
@@ -568,6 +570,10 @@ function People.new(parent, look, scale, seed)
 			end,
 			Tang = function() -- éventail d'acier
 				for k = -4, 4 do hand("RA", V(0.36, 1.7, 0.07), 0, 1.95, -0.75, rot(-14, 0, k * -15) * CF(0, 0.95, k * 0.012), k % 2 == 0 and STEEL or rgb(90, 160, 104), M.Metal) hand("RA", V(0.08, 0.5, 0.08), 0, 1.95, -0.75, rot(-14, 0, k * -15) * CF(0, 1.95, 0), STEEL, M.Metal) end
+			end,
+			Hao = function() -- un demi-masque et l'éventail noir
+				add("H", V(0.56, 0.62, 0.14), CF(-0.27, 4.86, -0.66), rgb(240, 228, 220)) add("H", V(0.24, 0.1, 0.06), CF(-0.27, 4.84, -0.74), INK)
+				for k = -4, 4 do hand("RA", V(0.36, 1.7, 0.07), 0, 1.95, -0.75, rot(-14, 0, k * -15) * CF(0, 0.95, k * 0.012), k % 2 == 0 and INK or rgb(176, 50, 96), M.Fabric) end
 			end,
 			Zhuge = function() -- éventail en plumes de grue
 				hand("RA", V(0.16, 1.1, 0.16), 0, 1.9, -0.7, nil, rgb(92, 54, 38), M.Wood) for k = -3, 3 do hand("RA", V(0.46, 2, 0.08), 0, 2.2, -0.75, rot(-10, 0, k * -17) * CF(0, 1.15, k * 0.015), WHITE, M.Fabric) hand("RA", V(0.36, 0.5, 0.09), 0, 2.2, -0.75, rot(-10, 0, k * -17) * CF(0, 2.05, k * 0.015), rgb(60, 56, 70), M.Fabric) end

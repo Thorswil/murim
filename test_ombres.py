@@ -14,7 +14,7 @@ local D=FAC.ById local function gate(id,back) return CFG.DomainPoint(D[id],0,3,-
 local function go(p) groundY=p.Y-3 r.Position=p r.CFrame=cf(p,V.new(0,0,-1)) end
 local function show(id) go(gate(id)) says={} tableaux["Garde1"..id].Triggered:Fire(PA) end
 check("sauvegarde folle : passe bornée",last.Passes.Peng<=os.time()+3*86400+5 and last.Passes.Zzz==nil and last.Passes.Tang==nil and last.Met.Peng==nil)
-local n=0 for k in tableaux do if k:find("^Audience") then n+=1 end end check("23 audiences",n==23) n=0 for k in tableaux do if k:find("^Garde%d") then n+=1 end end check("46 gardes",n==46)
+local n=0 for k in tableaux do if k:find("^Audience") then n+=1 end end check("24 audiences",n==24) n=0 for k in tableaux do if k:find("^Garde%d") then n+=1 end end check("48 gardes",n==48)
 
 -- espionnage
 local function tp(net) go(OMBM.net[net]+V.new(0,3,0)) end
@@ -31,7 +31,7 @@ ok,msg=A("spyplate",{Id="Tang",Grade=2}) check("pas assez de confiance : "..msg,
 ok,msg=A("disguise") check("déguisé : "..msg,ok and last.Spy.Plate.On)
 show("Tang") check("garde trompé",said("Plaque en règle"))
 -- voler, déguisé
-log={} go(OMBM.papers.Tang) run(1) tableaux.PapiersTang.Triggered:Fire(PA) check("papiers volés",last.Spy.Job.Done==true) ok=A("spyreport","Hao") check("pas de rapport de loin",not ok) check("ne paie pas les autres",(function() tp("Mendiants") return not A("spyreport","Mendiants") end)())
+go(OMBM.second.Hao+V.new(0,3,0)) local g0=PA.at.Or check("au vallon, le même réseau",A("spyrounds",{Net="Hao",Id="Peng"}) and PA.at.Or<g0) check("il ne vend pas les siens",not ESP.Target("Hao","Voler","Hao")) go(OMBM.second.Hao+V.new(60,3,0)) check("mais pas de loin",not A("spyrounds",{Net="Hao",Id="Peng"})) A("admin","or") log={} go(OMBM.papers.Tang) run(1) tableaux.PapiersTang.Triggered:Fire(PA) check("papiers volés",last.Spy.Job.Done==true) ok=A("spyreport","Hao") check("pas de rapport de loin",not ok) check("ne paie pas les autres",(function() tp("Mendiants") return not A("spyreport","Mendiants") end)())
 tp("Hao") local g=PA.at.Or ok,msg=A("spyreport","Hao") check("rapport : "..msg,ok and PA.at.Or>g and last.Spy.Trust==1 and last.Spy.Job==nil) check("repos",not A("spyjob",{Net="Hao",Kind="Voler",Id="Tang"}))
 -- démasqué
 log={} go(PORTM.chief("Tang")+V.new(0,2,0)) local k=0 while k<200 and not has("Démasqué") do run(1) k+=1 end check("démasqué après "..k.." s",has("Démasqué")) check("plaque confisquée, recherché",last.Spy.Plate==nil and PA.at.Rancune:find("Tang")~=nil)

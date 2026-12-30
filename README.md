@@ -12,7 +12,7 @@ Le jeu tient dans `src/`. `build.py` part de `src/Installer.lua` et remplace cha
 | Serveur | `Server`, `Trades` (métiers), `Sects` (défis), `Law` (loi et gardes), `Voie` (cultivation), `Fiefs` (factions et villages), `Portes` (laissez-passer), `Ombres` (espionnage), `Combat` (techniques des PNJ), `Quartiers` (manuels, alchimie, forge de secte) |
 | Écran du joueur | `Client`, `World` (carte et sons), `Town`, `Sheet` (personnage), `Smithy` (forge), `VoieEcran`, `Birth` (naissance) |
 | Partagé serveur et écran | `Cultivation`, `Factions`, `Style` (animations), `People`, `Folk` (habitants) |
-| Décor | `Build`, `Kit`, `City`, `Shops`, `Domains`, `Domaines2`, `Ailes` (éléments communs des grandes sectes), `Hua`, `Shaolin`, `Wudang`, `Tang`, `Namgung`, `Siege`, `Wilds`, `Terrain` |
+| Décor | `Build`, `Kit`, `City`, `Shops`, `Domains`, `Domaines2`, `Ailes` (éléments communs des grandes sectes), `Hua`, `Shaolin`, `Wudang`, `Tang`, `Namgung`, `Culte`, `Hao`, `Siege`, `Wilds`, `Terrain` |
 
 À la racine :
 

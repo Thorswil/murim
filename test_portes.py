@@ -14,7 +14,7 @@ local D=FAC.ById local function gate(id,back) return CFG.DomainPoint(D[id],0,3,-
 local function go(p) groundY=p.Y-3 r.Position=p r.CFrame=cf(p,V.new(0,0,-1)) end
 local function show(id) go(gate(id)) says={} tableaux["Garde1"..id].Triggered:Fire(PA) end
 check("sauvegarde folle : passe bornée",last.Passes.Peng<=os.time()+3*86400+5 and last.Passes.Zzz==nil and last.Passes.Tang==nil and last.Met.Peng==nil)
-local n=0 for k in tableaux do if k:find("^Audience") then n+=1 end end check("23 audiences",n==23) n=0 for k in tableaux do if k:find("^Garde%d") then n+=1 end end check("46 gardes",n==46)
+local n=0 for k in tableaux do if k:find("^Audience") then n+=1 end end check("24 audiences",n==24) n=0 for k in tableaux do if k:find("^Garde%d") then n+=1 end end check("48 gardes",n==48)
 -- l'inconnu
 go(gate("Wudang",55)) run(2) says={} go(gate("Wudang")) run(3) check("interpellé",said("La cour est ouverte")) says={} run(5) check("une seule fois",not said("La cour"))
 show("Wudang") check("on annonce le prix",said("offrande de 15") and PA.at.Or==100) run(1) show("Wudang") check("il paie",said("Voilà ton laissez-passer") and PA.at.Or==85 and last.Passes.Wudang>os.time()+80000) show("Wudang") check("passe reconnu, pas repayé",said("en règle") and PA.at.Or==85)

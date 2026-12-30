@@ -50,7 +50,7 @@ for _, id in ipairs(F.Orthodox) do orthodox[id] = not F.Open[id] end
 -- Une maison sans porte n'a pas de secret ; le Palais du Soleil reçoit en plein air : rien à écouter à travers un plancher
 S.OpenAir = { Soleil = true }
 function S.Target(net, kind, id)
-	if not F.ById[id] or F.Open[id] or kind == "Ecouter" and S.OpenAir[id] then return false end
+	if not F.ById[id] or F.Open[id] or id == net or kind == "Ecouter" and S.OpenAir[id] then return false end
 	if net == "Alliance" then return F.Outlaw[id] == true end
 	if net == "Culte" then return orthodox[id] == true end
 	return true

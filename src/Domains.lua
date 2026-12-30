@@ -30,135 +30,6 @@ do
 
 @@DOMAINES2@@
 	--------------------------------------------------------------
-	-- Le culte : gouffre de lave, porte-démon, citadelle à cornes
-	--------------------------------------------------------------
-	function build.Culte(k, d)
-		local BLACK, BLOOD, LAVA, BONE = rgb(30, 26, 32), rgb(150, 18, 26), rgb(255, 70, 24), rgb(214, 200, 176)
-		for _, q in ipairs({ { 0, 500, 400, 170 }, { -190, 430, 340, 130 }, { 200, 440, 360, 135 }, { -330, 260, 280, 105 }, { 330, 250, 290, 105 }, { -345, 60, 210, 82 }, { 350, 40, 220, 82 }, { -330, -130, 150, 64 }, { 330, -140, 160, 64 } }) do k.mount(q[1], q[2], q[3], q[4], M.Basalt) end
-		for i = 0, 15 do
-			local s = i % 2 == 0 and 1 or -1
-			k.spike(s * rng:NextNumber(228, 275), -290 + i * 34, rng:NextNumber(45, 120), rng:NextNumber(8, 15), M.Basalt)
-		end
-		k.box(500, 1, 74, 0, 0, -283, rgb(58, 50, 54), M.Basalt)
-		k.box(500, 0.5, 44, 0, 0, -226, LAVA, M.CrackedLava, 0, { Name = "Lave" })
-		for i = -2, 2 do local glow = k.box(1, 0.2, 1, i * 90, 0.5, -226, LAVA, M.Neon, 0, Q) k.glow(glow, rgb(255, 90, 40), 50, 1) end
-		k.box(500, 1, 560, 0, 0, 76, rgb(52, 45, 50), M.Basalt)
-		-- Le chemin des crânes
-		k.arch(0, 1, -306, 0, 24, 30, "魔")
-		for i = 0, 2 do
-			for _, s in ipairs({ -1, 1 }) do
-				k.brazier(s * 17, 1, -296 + i * 18, LAVA, 1.1)
-				local at = k.At(s * 28, 1, -292 + i * 20)
-				k.put(1, 15, 1, at * CF(0, 7.5, 0), BLACK, M.Wood)
-				k.egg(3.4, 3.8, 3.8, at * CF(0, 16, 0), BONE, M.Marble)
-				k.put(2.2, 1.4, 2, at * CF(0, 14.2, -0.8), BONE, M.Marble)
-				for _, e in ipairs({ -1, 1 }) do k.egg(1, 1.1, 0.8, at * CF(e * 0.8, 16.1, -1.7), LAVA, M.Neon, Q) end
-			end
-		end
-		-- Pont noir au-dessus de la lave
-		k.box(24, 1.2, 52, 0, 1, -226, rgb(44, 38, 44), M.Slate)
-		for _, s in ipairs({ -1, 1 }) do
-			k.box(1.4, 3, 52, s * 12, 1, -226, BLACK, M.Slate)
-			for i = 0, 4 do k.put(1.4, 11, 1.4, k.At(s * 12.6, 8, -248 + i * 11) * rad(0, 0, s * -14), BLACK, M.Metal) end
-		end
-		-- Rempart et porte en gueule de démon
-		for _, s in ipairs({ -1, 1 }) do
-			k.wall(s * 48, -186, s * 214, -186, 38, 1, 9)
-			k.wall(s * 214, -186, s * 214, 250, 32, 1, 8)
-			for _, x in ipairs({ 100, 160, 214 }) do
-				k.box(22, 52, 22, s * x, 1, -186, rgb(48, 42, 48), M.Brick)
-				k.box(26, 2, 26, s * x, 53, -186, BLOOD, M.Wood)
-				k.spire(k.At(s * x, 56, -186), 32, { Steep = 1.3, Tip = BLOOD })
-				k.box(5, 9, 0.6, s * x, 34, -197.2, LAVA, M.Neon, 0, Q)
-			end
-		end
-		do
-			local at = k.At(0, 1, -186)
-			for _, s in ipairs({ -1, 1 }) do
-				k.put(36, 60, 20, at * CF(s * 32, 30, 0), rgb(44, 38, 44), M.Basalt)
-				k.put(26, 5, 4, at * CF(s * 17, 55, -13) * rad(0, 0, s * 24), BLACK, M.Basalt) -- sourcils
-				local eye = k.egg(13, 7, 5, at * CF(s * 17, 47, -12) * rad(0, 0, s * 16), LAVA, M.Neon, Q)
-				k.glow(eye, rgb(255, 70, 40), 40, 1.2)
-				k.egg(3, 6, 2, at * CF(s * 17, 47, -14.6), BLACK, M.SmoothPlastic, Q)
-				for i = 0, 6 do -- cornes
-					local t = i / 6
-					k.put(9 - t * 7.4, 12, 9 - t * 7.4, at * CF(s * (34 + 28 * math.sin(t * 1.5)), 64 + i * 9, -4 - t * 10) * rad(0, 0, s * (-46 + t * 58)), i % 2 == 0 and BLACK or rgb(66, 54, 58), M.Slate)
-				end
-				for i = 0, 2 do k.put(3.4, 11 - i * 2.4, 3, at * CF(s * (4 + i * 4.4), 26 + i * 1.2, -11), BONE, M.Marble) end
-				k.put(5, 18, 5, at * CF(s * 17.5, 9, -11) * rad(0, 0, s * 5), BONE, M.Marble) -- crocs du bas
-			end
-			k.put(28, 30, 20, at * CF(0, 45, 0), rgb(44, 38, 44), M.Basalt)
-			k.egg(12, 11, 8, at * CF(0, 38, -11), rgb(62, 52, 56), M.Basalt)
-			k.put(100, 5, 24, at * CF(0, 62, 0), BLOOD, M.Wood)
-			k.roof(at * CF(0, 66, 0), 92, 34, { Tip = BLOOD })
-		end
-		-- Cour des supplices : colonnes de feu, bannières, épées plantées des vaincus
-		duel(k, d, rgb(70, 58, 62), BLOOD)
-		for _, s in ipairs({ -1, 1 }) do
-			for i = 0, 4 do
-				local z = -160 + i * 32
-				k.col(34, 2.6, s * 62, 1, z, rgb(56, 48, 54), M.Slate)
-				k.box(8, 2, 8, s * 62, 35, z, BLACK, M.Slate)
-				k.brazier(s * 62, 37, z, LAVA, 1.4)
-				k.banner(s * 82, 1, z, 30, ({ "魔", "血", "天", "殺", "尊" })[i + 1], BLOOD, s < 0 and 180 or 0)
-			end
-			for i = 0, 13 do
-				k.sword(k.At(s * rng:NextNumber(100, 190), 0, rng:NextNumber(-165, -30)) * rad(rng:NextNumber(-16, 16), rng:NextNumber(0, 180), rng:NextNumber(-16, 16)), rng:NextNumber(8, 15), rgb(110, 106, 114), BLACK)
-			end
-			for i = 0, 5 do k.tree("Mort", s * (108 + i % 3 * 32), 1, -8 + i * 34, 1.7) end
-			k.hall(s * 150, 1, 60, s * 90, 88, 34, { H = 15, Floors = 2, Lamp = LAVA, Sign = s < 0 and "Salle du sang" or "Salle des lames" })
-			-- Le gardien de pierre, sabre au sol
-			local at = k.At(s * 48, 1, -14)
-			k.put(18, 5, 18, at * CF(0, 2.5, 0), BLACK, M.Slate)
-			for _, q in ipairs({ -1, 1 }) do
-				k.put(5, 16, 6, at * CF(q * 3.6, 13, 0), rgb(70, 60, 66), M.Basalt)
-				k.put(4.6, 15, 5, at * CF(q * 8.6, 29, -2) * rad(-22, 0, q * 10), rgb(70, 60, 66), M.Basalt)
-				k.put(2, 8, 2, at * CF(q * 3.4, 46, 0) * rad(0, 0, q * -24), BONE, M.Marble)
-				k.egg(1.6, 1, 0.8, at * CF(q * 1.6, 41, -3.7), LAVA, M.Neon, Q)
-			end
-			k.put(14, 17, 9, at * CF(0, 28, 0), rgb(60, 50, 58), M.Basalt)
-			k.put(15, 3, 10, at * CF(0, 20.5, 0), BLOOD, M.Fabric)
-			k.egg(7.4, 8.6, 7.6, at * CF(0, 40.6, 0), rgb(78, 66, 72), M.Basalt)
-			k.sword(at * CF(0, 4.6, -9), 24, rgb(130, 126, 136), BLOOD)
-		end
-		-- La citadelle
-		k.stairs(0, 1, -24, 56, 48, 0.6, 1.35)
-		k.terrace(-112, 112, 40.6, 260, 1, 29.8, rgb(46, 40, 46), M.Basalt)
-		for _, s in ipairs({ -1, 1 }) do
-			k.rail(s * 31, 42, s * 110, 42, 29.8, rgb(84, 70, 76))
-			k.brazier(s * 36, 29.8, 50, LAVA, 2)
-			local at = k.At(s * 92, 29.8, 190)
-			for f = 0, 6 do
-				local w = 26 - f * 1.6
-				k.put(w, 16, w, at * CF(0, 8 + f * 18, 0), f % 2 == 0 and rgb(46, 40, 46) or rgb(56, 47, 53), M.Brick)
-				k.roof(at * CF(0, 17 + f * 18, 0), w + 9, w + 9, { Flat = true, Tip = BLOOD })
-				k.put(4, 8, w + 0.6, at * CF(0, 9 + f * 18, 0), LAVA, M.Neon, Q)
-			end
-			k.spire(at * CF(0, 128, 0), 26, { Steep = 2, Tip = BLOOD })
-		end
-		k.hall(0, 29.8, 142, 0, 122, 62, { H = 28, Floors = 5, Base = 4, Lamp = LAVA, Top = true, Sign = "Palais du Démon céleste", Inside = function(cf, w, dd)
-			local at = cf * CF(0, 0, dd * 0.34)
-			for i = 0, 3 do k.put(40 - i * 7, 1.3, 16 - i * 2.4, at * CF(0, 0.65 + i * 1.3, 0), i % 2 == 0 and BLACK or BLOOD, M.Marble) end
-			k.put(9, 3, 6, at * CF(0, 6.6, 1), BLACK, M.Metal)
-			k.put(11, 15, 1.6, at * CF(0, 13, 4), BLOOD, M.Fabric)
-			for i = -4, 4 do k.put(1.3, 17 - math.abs(i) * 2, 1.3, at * CF(i * 1.7, 17, 5) * rad(0, 0, i * -11), rgb(150, 146, 158), M.Metal) end
-			for _, s in ipairs({ -1, 1 }) do
-				k.put(1.8, 3.4, 6, at * CF(s * 5.2, 8.6, 0.6), rgb(196, 146, 60), M.Metal)
-				for i = 0, 3 do
-					local p = cf * CF(s * 17, 0, -dd * 0.36 + i * 12)
-					k.put(4, 1, 4, p * CF(0, 0.5, 0), BLACK, M.Slate)
-					local fire = k.put(2, 1, 2, p * CF(0, 4.4, 0), LAVA, M.Neon, Q)
-					k.put(1.2, 4, 1.2, p * CF(0, 2.4, 0), BLACK, M.Metal)
-					if i % 2 == 0 then k.glow(fire, rgb(255, 80, 50), 34, 0.9) end
-				end
-			end
-		end })
-		-- Lune de sang suspendue derrière la citadelle
-		k.ring(k.At(0, 196, 214), 44, 4.4, BLOOD, M.Neon, 40)
-		k.ring(k.At(0, 196, 214), 38, 1.6, BLACK, M.Metal, 36)
-	end
-
-	--------------------------------------------------------------
 	-- Peng : forteresse de pierre et sabres géants
 	--------------------------------------------------------------
 	function build.Peng(k, d)
@@ -186,13 +57,13 @@ do
 				k.roof(k.At(s * 176, 54, z), 42, 42, { Skirt = 0.3 })
 				k.brazier(s * 176, 44.6, z, nil, 2)
 			end
-			-- Sabres croisés au-dessus de la porte
-			local saber = k.At(s * 38, 0.6, -232) * rad(0, 0, s * 33)
-			k.put(9, 74, 2, saber * CF(0, 37, 0), IRON, M.Metal)
-			k.put(4, 70, 2.4, saber * CF(s * 4.4, 40, 0), rgb(208, 210, 218), M.Metal, Q)
-			k.put(13, 2.6, 13, saber * CF(0, 74, 0), C.Gold, M.Metal)
-			k.put(3.6, 18, 3.6, saber * CF(0, 84, 0), FLAG, M.Fabric)
-			k.ring(saber * CF(0, 96, 0), 3.6, 1.1, C.Gold, M.Metal, 12)
+			-- Un grand sabre planté de chaque côté de la porte : il l'encadre sans la cacher
+			local saber = k.At(s * 43, 0.6, -230) * rad(0, 0, s * -9)
+			k.put(6.4, 50, 1.6, saber * CF(0, 25, 0), IRON, M.Metal)
+			k.put(2.8, 48, 2, saber * CF(s * 3.1, 26, 0), rgb(208, 210, 218), M.Metal, Q)
+			k.put(9, 1.8, 9, saber * CF(0, 50, 0), C.Gold, M.Metal)
+			k.put(2.6, 13, 2.6, saber * CF(0, 57, 0), FLAG, M.Fabric)
+			k.ring(saber * CF(0, 65, 0), 2.6, 0.8, C.Gold, M.Metal, 12)
 			k.hall(s * 126, 0.6, -110, s * 90, 78, 34, { H = 14, Floors = 1, Base = 3, Sign = s < 0 and "Grande forge" or "Salle des banquets", Inside = s < 0 and function(cf, w)
 				for i = -1, 1 do
 					local p = cf * CF(i * w * 0.28, 0, 8)
@@ -384,7 +255,7 @@ do
 		end
 	end
 
-@@AILES@@@@HUA@@@@SHAOLIN@@@@WUDANG@@@@TANG@@@@NAMGUNG@@	local PAL = {
+@@AILES@@@@HUA@@@@SHAOLIN@@@@WUDANG@@@@TANG@@@@NAMGUNG@@@@CULTE@@@@HAO@@	local PAL = {
 		Wudang = { Wall = rgb(226, 232, 228), Post = rgb(40, 56, 64), Tile = rgb(44, 98, 104), Ridge = rgb(28, 44, 52), Trim = rgb(80, 150, 150), Stone = rgb(150, 154, 152), Flag = rgb(60, 120, 130), Rug = rgb(40, 80, 90) },
 		Kunlun = { Wall = rgb(236, 242, 248), Post = rgb(58, 84, 120), Tile = rgb(110, 150, 190), Ridge = rgb(66, 96, 136), Trim = rgb(180, 212, 236), Stone = rgb(196, 206, 218), Flag = rgb(110, 160, 210), Rug = rgb(90, 130, 180) },
 		Emei = { Wall = rgb(250, 240, 234), Post = rgb(150, 70, 84), Tile = rgb(206, 160, 70), Ridge = rgb(140, 90, 40), Trim = rgb(220, 130, 150), Stone = rgb(206, 198, 188), Flag = rgb(230, 150, 175), Rug = rgb(190, 90, 120) },
@@ -401,7 +272,8 @@ do
 		Soleil = { Wall = rgb(232, 202, 146), Post = rgb(150, 62, 40), Tile = rgb(222, 168, 58), Ridge = rgb(150, 70, 40), Trim = rgb(240, 190, 80), Stone = rgb(206, 172, 118), Flag = rgb(236, 150, 50), Rug = rgb(180, 60, 40) },
 		Potala = { Wall = rgb(242, 236, 224), Post = rgb(120, 34, 36), Tile = rgb(214, 164, 60), Ridge = rgb(110, 30, 34), Trim = rgb(230, 180, 70), Stone = rgb(198, 186, 166), Flag = rgb(160, 40, 44), Rug = rgb(150, 36, 40) },
 		Shaolin = { Wall = rgb(206, 116, 62), Post = rgb(128, 34, 28), Tile = rgb(224, 160, 58), Ridge = rgb(120, 62, 36), Trim = rgb(40, 92, 86), Stone = rgb(176, 168, 154), Floor = rgb(188, 180, 164), Flag = rgb(196, 96, 48), Rug = rgb(150, 60, 34) },
-		Culte = { Wall = rgb(58, 48, 54), Post = rgb(110, 16, 22), Tile = rgb(34, 30, 38), Ridge = rgb(120, 16, 24), Trim = rgb(150, 20, 28), Stone = rgb(70, 62, 68), Floor = rgb(64, 55, 60), Flag = rgb(150, 18, 26), Flame = rgb(255, 80, 40), Rug = rgb(120, 12, 20) },
+		Culte = { Wall = rgb(214, 194, 164), Post = rgb(116, 30, 32), Tile = rgb(126, 40, 36), Ridge = rgb(196, 148, 62), Trim = rgb(206, 158, 66), Stone = rgb(158, 138, 122), Floor = rgb(170, 148, 128), Flag = rgb(150, 34, 34), Flame = rgb(255, 170, 90), Rug = rgb(140, 30, 34) },
+		Hao = { Wall = rgb(226, 206, 190), Post = rgb(104, 40, 60), Tile = rgb(92, 52, 92), Ridge = rgb(60, 32, 62), Trim = rgb(206, 120, 140), Stone = rgb(152, 142, 146), Floor = rgb(156, 138, 134), Flag = rgb(176, 50, 96), Flame = rgb(255, 160, 130), Rug = rgb(140, 40, 76) },
 		Namgung = { Wall = rgb(240, 242, 246), Post = rgb(52, 74, 118), Tile = rgb(48, 98, 172), Ridge = rgb(34, 52, 92), Trim = rgb(96, 140, 200), Stone = rgb(198, 202, 210), Flag = rgb(60, 110, 190), Rug = rgb(50, 84, 150) },
 		Tang = { Wall = rgb(74, 82, 74), Post = rgb(34, 40, 36), Tile = rgb(38, 66, 52), Ridge = rgb(24, 30, 28), Trim = rgb(54, 130, 84), Stone = rgb(112, 120, 108), Flag = rgb(54, 130, 84), Flame = rgb(160, 230, 110), Rug = rgb(40, 90, 60) },
 		Peng = { Wall = rgb(196, 172, 142), Post = rgb(84, 44, 32), Tile = rgb(128, 50, 40), Ridge = rgb(70, 32, 28), Trim = rgb(180, 60, 45), Stone = rgb(134, 124, 114), Flag = rgb(170, 44, 36), Rug = rgb(140, 40, 32) },
