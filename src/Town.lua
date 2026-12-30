@@ -89,7 +89,7 @@
 			chips[id].Text = (UserInputService.KeyboardEnabled and keyName(s.Keys and s.Keys["Pilule" .. i] or Config.KeyActions["Pilule" .. i][2]) .. " · " or "") .. Config.Pills[id].Short .. " x" .. n
 		end
 	end)
-	for i, id in ipairs(Config.PillOrder) do ACTIONS["Pilule" .. i] = function() if not panelOpen and not placing then swallow(id) end end end
+	for i, id in ipairs(Config.PillOrder) do ACTIONS["Pilule" .. i] = function() if not flag.panel and not flag.placing then swallow(id) end end end
 
 	-- Banque
 	local bank = panel("bank", "Banque des Quatre Mers")

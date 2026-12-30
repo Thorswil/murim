@@ -441,7 +441,7 @@ do
 	home.Rotation = 45
 	arrow = label({ AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0.05, 0, 0.05, 0), Text = "▲", TextScaled = true, TextColor3 = RED, TextStrokeColor3 = PAPER, TextStrokeTransparency = 0, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 36 }, frame)
 	local function showMap(on)
-		if on and (panelOpen or placing) then return end
+		if on and (flag.panel or flag.placing) then return end
 		frame.Visible = on
 		if not on then return end
 		if not painted then
@@ -454,7 +454,7 @@ do
 	UserInputService.InputBegan:Connect(function(input) if input.KeyCode == Enum.KeyCode.Escape then showMap(false) end end)
 	RunService.Heartbeat:Connect(function()
 		if not frame.Visible then return end
-		if panelOpen then return showMap(false) end
+		if flag.panel then return showMap(false) end
 		local root = myRoot()
 		if not root then return end
 		for _, s in ipairs(sheets) do

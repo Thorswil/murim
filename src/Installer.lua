@@ -654,7 +654,44 @@ local client = Instance.new("LocalScript")
 client.Name = "MurimClient"
 client.Source = [==[
 @@CLIENT@@]==]
+for _, m in ipairs({
+	{ "Outils", [==[
+@@ECRANOUTILS@@]==] },
+	{ "Affichage", [==[
+@@ECRANAFFICHAGE@@]==] },
+	{ "Commandes", [==[
+@@ECRANCOMMANDES@@]==] },
+	{ "Menus", [==[
+@@ECRANMENUS@@]==] },
+	{ "Atelier", [==[
+@@ECRANATELIER@@]==] },
+	{ "MenuSecte", [==[
+@@ECRANMENUSECTE@@]==] },
+	{ "Ville", [==[
+@@ECRANVILLE@@]==] },
+	{ "Panneaux", [==[
+@@ECRANPANNEAUX@@]==] },
+	{ "Tableau", [==[
+@@ECRANTABLEAU@@]==] },
+	{ "Corps", [==[
+@@ECRANCORPS@@]==] },
+	{ "Effets", [==[
+@@ECRANEFFETS@@]==] },
+	{ "Reseau", [==[
+@@ECRANRESEAU@@]==] },
+	{ "Voyage", [==[
+@@ECRANVOYAGE@@]==] },
+	{ "Escalade", [==[
+@@ECRANESCALADE@@]==] },
+	{ "Placement", [==[
+@@ECRANPLACEMENT@@]==] },
+	{ "Bulles", [==[
+@@ECRANBULLES@@]==] },
+}) do
+	local s = Instance.new("ModuleScript")
+	s.Name, s.Source, s.Parent = m[1], m[2], client
+end
 client.Parent = StarterPlayer.StarterPlayerScripts
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v34b")
-print("Arène murim v34b installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v35")
+print("Arène murim v35 installée ! Appuie sur Play.")

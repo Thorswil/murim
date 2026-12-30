@@ -270,24 +270,24 @@
 			b.Size = UDim2.new(1, -4, 0, 32)
 		end
 		me.title("Touches")
-		me.note(40, function() return capturing and "Appuie sur la nouvelle touche pour « " .. Config.KeyActions[capturing][1] .. " ». Échap pour annuler." or "Clique sur une ligne, puis appuie sur la touche que tu veux. Si elle sert déjà, les deux sont échangées." end)
+		me.note(40, function() return flag.capturing and "Appuie sur la nouvelle touche pour « " .. Config.KeyActions[flag.capturing][1] .. " ». Échap pour annuler." or "Clique sur une ligne, puis appuie sur la touche que tu veux. Si elle sert déjà, les deux sont échangées." end)
 		for _, id in ipairs(Config.KeyOrder) do
-			local b = big(me, function() return Config.KeyActions[id][1] .. "   ·   " .. (capturing == id and "…" or keyName(keyOf(id))) end, OFF, function()
-				capturing = id
+			local b = big(me, function() return Config.KeyActions[id][1] .. "   ·   " .. (flag.capturing == id and "…" or keyName(keyOf(id))) end, OFF, function()
+				flag.capturing = id
 				me.refresh()
 			end)
 			b.Size = UDim2.new(1, -4, 0, 32)
-			me.onRefresh(function() b.BackgroundColor3 = capturing == id and RED or OFF end)
+			me.onRefresh(function() b.BackgroundColor3 = flag.capturing == id and RED or OFF end)
 		end
 		big(me, function() return "Remettre les touches d'origine" end, RED, function() ask(me, "keys", {}) end)
 	end)
 	UserInputService.InputBegan:Connect(function(input)
-		local id = capturing
+		local id = flag.capturing
 		if not id then return end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 and id ~= "L" or input.UserInputType ~= Enum.UserInputType.Keyboard and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
 		local key = input.UserInputType == Enum.UserInputType.MouseButton1 and "Clic" or input.KeyCode.Name
 		task.wait() -- la touche choisie ne doit rien déclencher maintenant
-		capturing = nil
+		flag.capturing = nil
 		if key == "Escape" or not me.Frame.Visible then return me.refresh() end
 		if table.find(Config.KeyTaken, key) then
 			me.refresh()
@@ -300,7 +300,7 @@
 		ask(me, "keys", map)
 		me.refresh()
 	end)
-	me.Frame:GetPropertyChangedSignal("Visible"):Connect(function() capturing = nil end)
+	me.Frame:GetPropertyChangedSignal("Visible"):Connect(function() flag.capturing = nil end)
 	me.onRefresh(function()
 		for id, range in pairs(pages) do
 			for _, c in ipairs(me.List:GetChildren()) do

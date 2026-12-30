@@ -73,7 +73,7 @@ fx.escouade({List={},Ask={Name="Bo",Until=T+30}}) check(texts(),texts():find("Re
 hits={} ACT.Tech1() for i=1,20 do beatall(.05) end check("technique 1 : "..table.concat(hits),table.concat(hits)=="LLHPr") hits={} ACT.Tech2() check("place vide : "..TOLD,#hits==0 and TOLD:find("libre")) state.Techs[2].Ready=T+5 ACT.Tech3() check(TOLD,#hits==0) free=false ACT.Tech1() check("menu ouvert : rien",#hits==0) free=true ACT.Discret() check("discret",sent[#sent][1]=="discret" and sent[#sent][2]=="Tout") ui.Frame.Visible=false ACT.Escouade() check("panneau",PANEL=="escouade")
 E.On=false beatall(.1) check("mini-carte cachée : la liste revient",not mini.Visible and LIST==true)
 '''
-cl=rd('Client.lua');a=cl.index('local function keyOf(id)');k=cl[a:cl.index('local DIGITS',a)]
+cl=rd('EcranOutils.lua');a=cl.index('local function keyOf(id)');k=cl[a:cl.index('local DIGITS',a)]
 l+='''
 do local KEYS={} local state={} local UserInputService={GetStringForKeyCode=function(_,c) return KEYS[c] or "" end} '''+k+'''
 KEYS.Semicolon=";" check("clavier anglais : M",keyOf("Carte")=="M") KEYS.Semicolon="M" check("clavier français : la touche gravée M",keyOf("Carte")=="Semicolon") state.Keys={Vol="Semicolon"} check("déjà prise par le joueur : on n'y touche pas",keyOf("Carte")=="M") state.Keys={Carte="T"} check("choix du joueur gardé",keyOf("Carte")=="T" and keyOf("Vol")=="P") end

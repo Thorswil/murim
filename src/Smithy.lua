@@ -51,7 +51,7 @@
 		w.Bar:Destroy()
 		player.CameraMinZoomDistance = w.Zoom
 		camera.FieldOfView = w.View
-		placing = false
+		flag.placing = false
 		game:GetService("ProximityPromptService").Enabled = true
 		camera.CameraType = Enum.CameraType.Custom
 	end
@@ -60,7 +60,7 @@
 		local job = d and state.Town and state.Town.Anvil
 		if not job then return end
 		setPanel(nil)
-		placing = true
+		flag.placing = true
 		game:GetService("ProximityPromptService").Enabled = false
 		local place, metal = Config.Anvils[d.Spot], Config.Metals[job.Metal].Color
 		local i, since, shown, holding, wait = job.Hits + 1, os.clock(), 0, false, false

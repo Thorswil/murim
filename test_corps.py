@@ -4,7 +4,8 @@ i=src.index('-- la table'); src=src[:i]+"'''\n"
 ns={};exec(src.replace("open('/tmp/tc.lua','w').write(m)",""),ns);m=ns['m']
 import re
 S='/home/user/murim/src/'
-sv,cl,ec=(open(S+f).read() for f in('Server.lua','Client.lua','OmbresEcran.lua'))
+rd=lambda f:open(S+f).read()
+sv,ec=rd('Server.lua'),rd('OmbresEcran.lua');cl=''.join(rd(f) for f in __import__('os').listdir(S) if f=='Client.lua' or f.startswith('Ecran'))
 assert 'SetAttribute("Vitesse", nil)' in sv and 'GetAttribute("Vitesse")' not in cl and 'state.Speed' in cl
 assert 'function ctx.ACTIONS.Masque()' in ec and 'function ctx.ACTIONS.Intention()' in ec
 m+=r'''

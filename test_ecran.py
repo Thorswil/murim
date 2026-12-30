@@ -55,7 +55,7 @@ for _,d in Config.Domains do for rk=1,5 do state.Faction={Id=d.Id,Rank=rk,Merit=
 ACTIONS.Tortue() assert(sent[#sent]=="tortue") char.at.Tortue=true beat:Fire(.1) char.at.Tortue=nil beat:Fire(.1) for v=0,100,5 do fx.soupcon(v) end fx.cible({Pos=V.new(),Text="Voler"}) beat:Fire(.1) fx.cible({Who=3,Text="Suivre"}) beat:Fire(.1) fx.cible(nil) beat:Fire(.1)
 for _,net in ESP.NetOrder do for _,sp in {{Trust=0},{Trust=9,Plate={Id="Tang",Grade=1,Until=2e6,On=true}},{Trust=3,Job={Net=net,Kind="Ecouter",Id="Culte",Done=false}},{Trust=3,Job={Net=net,Kind="Voler",Id="Shaolin",Done=true},Mole={For="Alliance",In="Culte",N=3,Heat=2}}} do state.Spy=sp fx.reseau(net) assert(shown=="reseau") for _,b in panels.reseau.List.ch do if b.ClassName=="TextButton" and b.Visible then b.Activated:Fire() panels.reseau.refresh() end end end end state.Spy={Trust=2,Plate={Id="Tang",Grade=1,Until=2e6,On=false},Mole={For="Alliance",In="Culte",N=3,Heat=2}}
 -- la fiche entière
-local folder={WaitForChild=function(_,n) return n end} local require=req local stateEvent={OnClientEvent=sig()} local UserInputService=UIS local Players,workshop,hud,setPanel,openSlot,capturing=nil,nil,gui,function() end,function() end,nil
+local folder={WaitForChild=function(_,n) return n end} local require=req local stateEvent={OnClientEvent=sig()} local UserInputService=UIS local Players,workshop,hud,setPanel,openSlot,flag=nil,nil,gui,function() end,function() end,{}
 local function mine() return state.Town end local GREEN=V.new() local function myRoot() return rp,{Health=50,MaxHealth=100} end local function seqText() return "" end
 do '''+rd('Sheet.lua')+r'''
 end

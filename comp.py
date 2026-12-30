@@ -1,5 +1,5 @@
 import re,subprocess
-t=open('/home/user/murim/murim_v34.lua').read()
+t=open('/home/user/murim/murim_v35.lua').read()
 open('/tmp/all.lua','w').write(t)
 L=re.findall(r'\[==\[(.*?)\]==\]',t,re.S)
 for i,x in enumerate(L+[t]):
@@ -17,3 +17,12 @@ for m in re.finditer(r'share\(\{(.*?)\}\)|part\("(\w+)"\)',srv,re.S):
         body=re.search(r'\{ "'+m.group(2)+r'", \[==\[(.*?)\]==\]',t,re.S).group(1)
         lack=set(re.findall(r'\bS\.(\w+)',body))-given
         if lack:print(m.group(2),'MANQUE',sorted(lack))
+
+# Même contrôle pour l'écran : chaque morceau ne lit dans S que ce qu'un morceau d'avant y a déposé
+cli=open('/home/user/murim/src/Client.lua').read();given=set(re.findall(r'(\w+) = \1\b',cli[cli.index('local S = {'):cli.index('for _, name in ipairs({')]))
+for n in re.findall(r'"(\w+)"',cli[cli.index('for _, name in ipairs({'):].split('\n')[0]):
+    body=re.search(r'\{ "'+n+r'", \[==\[(.*?)\]==\]',t,re.S).group(1)
+    give=set(x for l in re.findall(r'^(S\.\w+(?:, S\.\w+)*) = ',body,re.M) for x in re.findall(r'S\.(\w+)',l))
+    lack=set(re.findall(r'\bS\.(\w+)',body))-given-give
+    if lack:print(n,'MANQUE',sorted(lack))
+    given|=give

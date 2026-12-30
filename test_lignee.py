@@ -69,7 +69,7 @@ local miss=0 for _,d in CFG.Domains do local v=FLK.Voice[d.Id] if not (v and #v.
 '''
 open('/tmp/tl.lua','w').write(m)
 # --- le bloc d'escalade de l'écran, seul, dans une petite physique
-c=open('/home/user/murim/src/Client.lua').read(); a=c.index('do\n	local params = RaycastParams.new()\n	params.RespectCanCollide'); b=c.index('\nend\n',a)+5
+c=open('/home/user/murim/src/EcranEscalade.lua').read(); a=c.index('do\n	local params = RaycastParams.new()\n	params.RespectCanCollide'); b=c.index('\nend\n',a)+5
 j=r'''
 local T=100 local os={clock=function() return T end}
 local V={} V.__index=function(s,k) if k=="Magnitude" then return math.sqrt(s.X^2+s.Y^2+s.Z^2) elseif k=="Unit" then local m=s.Magnitude return V.new(s.X/m,s.Y/m,s.Z/m) end return V[k] end
@@ -85,7 +85,7 @@ local RunService={PreSimulation=sig()} local at={Endurance=100,Corps=0} local pl
 local RaycastParams={new=function() return {} end} local walls={} -- { x, normale } : murs perpendiculaires à X
 local Workspace={Raycast=function(_,from,dir) local best for _,w in walls do local d=(w.X-from.X)/(dir.X~=0 and dir.X or 1e-9) if dir.X~=0 and d>0 and d<=1 then local hit={Normal=V.new(w.N,0,0),Position=from+dir*d,Distance=(dir*d).Magnitude} if not best or hit.Distance<best.Distance then best=hit end end end return best end}
 local root={Position=V.new(),AssemblyLinearVelocity=V.new()} root.CFrame=CFrame.lookAt(V.new(),V.new(0,0,-1)) local hum={FloorMaterial="Material.Grass",MoveDirection=V.new(),ChangeState=function() end}
-local function myRoot() return root,hum end local panelOpen,placing=false,false local function stunned() return false end local sent={} local actionEvent={FireServer=function(_,k,v) table.insert(sent,k..tostring(v)) end}
+local function myRoot() return root,hum end local flag={panel=false,placing=false} local function stunned() return false end local sent={} local actionEvent={FireServer=function(_,k,v) table.insert(sent,k..tostring(v)) end}
 local state={Color=1} local camera={CFrame={LookVector=V.new(0,0,-1)}} local fx={ring=function() end} local said={} local function tell(t) table.insert(said,t) end local pushes={} local function slide(v) local p={VectorVelocity=v} p.Destroy=function() p.gone=true end table.insert(pushes,p) return p end
 local Config={Leaps=function(l) return 3+math.floor(l/2) end,LeapCost=6,LeapSpeed=function() return 42 end,Colors={{Color=1}}}
 '''+(lambda k:k[k.index('function Config.WallLeap'):k.index('Config.LightQiMax = ')])(open('/home/user/murim/src/Config.lua').read())+c[a:b]+r'''
