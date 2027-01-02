@@ -1,6 +1,6 @@
 -- Quêtes : le fil de l'histoire, l'épreuve d'entrée de chaque maison, et de quoi montrer le chemin. Données partagées, aucun droit ici.
 -- Do : Aller (être dans le rayon R de At), Mediter (Need secondes, dans R de At), Battre (Need fois l'événement Key), Etat (la valeur Key atteint Need), Donner (Give, au registre)
--- At : "@Nom" un lieu de la carte, "#Secte" son relais, "%Bandit" ou "%Culte" le camp le plus proche, "Alliance"
+-- At : "@Nom" un lieu de la carte, "#Secte" son relais, "%Bandit" ou "%Culte" le camp le plus proche, "Alliance", "!Registre" la secte honorable la plus proche
 do
 	Config.Story = {
 		{ Name = "La lettre sans nom", Text = "Une lettre, dans ta manche. Un seul mot dessus : Luoyang. Suis la route.", Do = "Aller", At = "@Luoyang", R = 235, Gold = 10 },
@@ -10,7 +10,7 @@ do
 		{ Name = "Le premier souffle", Text = "La lettre est écrite en Qi. Éveille ton dantian : [Mediter] puis [Percee].", Do = "Etat", Key = "Royaume", Need = 2, Gold = 50, Rep = 5 },
 		{ Name = "Là où l'eau respire", Text = "Une ligne apparaît : « Assieds-toi sous le Dragon d'argent. » Médite 20 s à la cascade.", Do = "Mediter", Need = 20, At = "@Cascade du Dragon d'argent", R = 70, Gold = 60, Rep = 5 },
 		{ Name = "L'homme au balai", Text = "« Shaolin. L'homme au balai. » Range ton arme, incline-toi trois fois, suis sa leçon.", Do = "Etat", Key = "Lecons", Need = 1, At = "#Shaolin", Gold = 60, Rep = 8 },
-		{ Name = "Une feuille, un arbre", Text = "« Seule, une feuille se perd. » Entre dans une secte à son registre, ou fonde la tienne ([Secte]).", Do = "Etat", Key = "Maison", Need = 1, Gold = 80, Rep = 10 },
+		{ Name = "Une feuille, un arbre", Text = "« Seule, une feuille se perd. » Entre dans une secte à son registre, ou fonde la tienne ([Secte]). Le choix est dans le [Quetes].", Do = "Etat", Key = "Maison", Need = 1, At = "!Registre", Gold = 80, Rep = 10 },
 		{ Name = "Deuxième Classe", Text = "Le reste de la lettre demande plus de souffle que tu n'en as. Atteins « Deuxième Classe ».", Do = "Etat", Key = "Royaume", Need = 3, Gold = 100, Rep = 8 },
 		{ Name = "Ouvrir les barrages", Text = "Ouvre 3 méridiens : [Perso], Cultivation, pendant que tu médites.", Do = "Etat", Key = "Meridiens", Need = 3, Gold = 80, Rep = 5 },
 		{ Name = "Mille lames, un cachet", Text = "Le même cachet est gravé sur les lames de la Plaine des Mille Lames.", Do = "Aller", At = "@Plaine des Mille Lames", R = 95, Gold = 80, Rep = 5 },
@@ -57,9 +57,28 @@ do
 		Hao = { go("Fais un tour à Luoyang et ouvre grand les oreilles.", "@Luoyang", 235), give("Une information se paie. 50 or.", { Or = 50 }) },
 	}
 
+	local SHADY = { Culte = true, ForetVerte = true, CoursDeau = true, HallMort = true, Sang = true }
 	-- Où aller. X, Z et le nom du lieu ; x, z : d'où l'on part, pour choisir le camp le plus proche
+	-- Les sectes qui s'affichent au grand jour, et le panneau où l'on s'y inscrit : à côté du relais, devant l'entrée
+	function Config.Registers()
+		local list = {}
+		for _, d in ipairs(Config.Domains) do
+			if not d.Hidden and not SHADY[d.Id] then
+				for _, r in ipairs(Config.Relays) do if r.Name == d.Name then table.insert(list, { Id = d.Id, Name = d.Name, X = r.X + 12, Z = r.Z + 4 }) break end end
+			end
+		end
+		return list
+	end
 	function Config.QuestAt(ref, x, z)
 		if not ref then return nil end
+		if ref == "!Registre" then
+			local best, near = math.huge, nil
+			for _, r in ipairs(Config.Registers()) do
+				local far = (r.X - (x or Config.Plains.X)) ^ 2 + (r.Z - (z or 0)) ^ 2
+				if far < best then best, near = far, r end
+			end
+			return near.X, near.Z, near.Name
+		end
 		if ref == "Alliance" then return Config.Siege.X, Config.Siege.Z, "Alliance" end
 		local kind, name = string.sub(ref, 1, 1), string.sub(ref, 2)
 		if kind == "@" then
@@ -109,7 +128,12 @@ do
 		return list
 	end
 	-- Celle que l'on suit ; à défaut, la première
+	-- Config.Guide : la secte choisie dans le journal, sur cet écran seulement. Elle s'efface dès qu'on a parlé au registre.
 	function Config.QuestTracked(s)
+		local g = Config.Guide
+		if g and s.Quests and not s.Faction and not s.Quests.Entree then
+			return { Kind = "Guide", Name = g.Name, Text = "Son registre est devant l'entrée, à côté du relais. Suis le losange d'or.", N = 0, Need = 1, X = g.X, Z = g.Z }
+		end
 		local list = Config.QuestList(s)
 		for _, q in ipairs(list) do if s.Quests.Suivi == q.Kind then return q end end
 		return s.Quests and s.Quests.Suivi ~= "Rien" and list[1] or nil

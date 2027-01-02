@@ -41,6 +41,7 @@ do
 	require(folder:WaitForChild("LigneeEcran"))(screen)
 	require(folder:WaitForChild("EveilEcran")).Panels(screen)
 	screen.hud, screen.release = hud, release
+	function screen.drawGoal() S.drawGoal() end
 	function screen.quick(n)
 		S.faceNearest()
 		actionEvent:FireServer("tech", n)

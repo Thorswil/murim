@@ -26,6 +26,33 @@ function J.Panels(ctx)
 		ui.onRefresh(function() b.BackgroundColor3 = S().Quests and S().Quests.Suivi == kind and ctx.GREEN or ctx.OFF end)
 	end
 	ctx.big(ui, function() return find("Entree") and "Abandonner l'épreuve d'entrée" or nil end, ctx.RED, function() ctx.ask(ui, "quete", "laisser") end)
+	-- Choisir une secte : le losange d'or mène à son registre
+	local open = false
+	local function free() return S().Birth and S().Quests and not S().Faction and not S().Quests.Entree end
+	ctx.big(ui, function() return free() and (open and "Fermer la liste" or "Rejoindre une secte   ·   me guider") or nil end, ctx.GREEN, function()
+		open = not open
+		ui.refresh()
+	end)
+	local function away(r)
+		local root = ctx.player.Character and ctx.player.Character:FindFirstChild("HumanoidRootPart")
+		return root and ((root.Position.X - r.X) ^ 2 + (root.Position.Z - r.Z) ^ 2) ^ 0.5 or 0
+	end
+	local houses = Config.Registers()
+	table.sort(houses, function(a, b) return (a.X - Config.Plains.X) ^ 2 + a.Z ^ 2 < (b.X - Config.Plains.X) ^ 2 + b.Z ^ 2 end) -- de Luoyang vers les terres lointaines
+	for _, r in ipairs(houses) do
+		local b = ctx.big(ui, function()
+			if not open or not free() then return nil end
+			local d = away(r)
+			return r.Name .. "   ·   " .. (d >= 1000 and string.format("%.1f km", d / 1000) or math.floor(d) .. " m") .. (Config.Guide == r and "   ·   suivi" or "")
+		end, ctx.OFF, function()
+			Config.Guide = Config.Guide ~= r and r or nil
+			open = false
+			ctx.drawGoal()
+			if Config.Guide then ctx.setPanel(nil) else ui.refresh() end
+		end)
+		b.Size = UDim2.new(1, -4, 0, 34)
+		ui.onRefresh(function() b.BackgroundColor3 = Config.Guide == r and ctx.GREEN or ctx.OFF end)
+	end
 	function ctx.ACTIONS.Quetes() if ui.Frame.Visible then ctx.setPanel(nil) elseif ctx.free() then ctx.setPanel("quetes") end end
 	function fx.quete(d)
 		fx.announce(d.Name, "+" .. (d.Gold or 0) .. " or" .. (d.Rep and ", +" .. d.Rep .. " de réputation" or ""))
