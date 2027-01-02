@@ -939,15 +939,15 @@ end
 
 -- Calcule l'effet réel d'une technique avec une arme et un nombre d'étoiles.
 function Config.Compute(tech, weaponId, stars)
-	local w, s = Config.Weapons[weaponId], tech.Stats
+	local w, s, tier = Config.Weapons[weaponId], tech.Stats, Config.Tiers[Config.TierOf(tech)]
 	local r = {
-		Damage = (16 + 5 * s.Puissance) * w.Tech * (1 + 0.03 * math.max(0, (stars or 1) - 1)),
+		Damage = (16 + 5 * s.Puissance) * w.Tech * tier.Power * (1 + 0.03 * math.max(0, (stars or 1) - 1)),
 		Range = w.Range + 2 + 2 * s.Portee,
 		Angle = 50 + 24 * s.Zone, -- ouverture totale en degrés
 		Targets = 1 + s.Zone,
-		Cooldown = 9 - s.Vitesse,
+		Cooldown = math.max(4.5, tier.Cool - 0.3 * s.Vitesse),
 		Windup = 0.45 - 0.05 * s.Vitesse,
-		Cost = 25,
+		Cost = tier.Qi,
 		Hits = 1,
 		Break = false,
 		Knock = 20,
@@ -966,7 +966,7 @@ function Config.Compute(tech, weaponId, stars)
 		r.Range += 4
 		r.Damage *= 0.95
 	elseif tech.Principle == "Defense" then
-		r.Damage *= 0.7
+		r.Damage *= 0.75
 		r.Range *= 0.8
 		r.Angle = 360
 		r.Targets += 2

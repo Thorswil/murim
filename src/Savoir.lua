@@ -187,6 +187,7 @@ return function(ctx)
 		local t = fresh(spec)
 		t.Book, t.Base, t.Seq, t.Ready = not home and id or nil, home, seq, now() + 2
 		if home then id = home .. "Base" end
+		t.Ready = math.max(t.Ready, (p.restAt or {})[id] or 0) -- la sortir puis la reposer ne remet pas le délai à zéro
 		if p.lore.Kept[id] then t.Mastery, p.lore.Kept[id] = p.lore.Kept[id], nil end -- déjà sue : les étoiles reviennent
 		p.techs[free] = t
 		p.dirty = true
@@ -195,7 +196,11 @@ return function(ctx)
 	-- Une technique quitte l'Atelier : sa maîtrise attend qu'on la reprenne
 	function lore.drop(p, slot)
 		local t = p.techs[slot]
-		if t and (t.Book or t.Base) then p.lore.Kept[t.Book or t.Base .. "Base"] = t.Mastery end
+		if t and (t.Book or t.Base) then
+			p.lore.Kept[t.Book or t.Base .. "Base"] = t.Mastery
+			p.restAt = p.restAt or {}
+			p.restAt[t.Book or t.Base .. "Base"] = t.Ready
+		end
 		p.techs[slot] = nil
 		p.dirty = true
 	end

@@ -17,9 +17,14 @@ do
 	------------------------------------------------------------------
 	Config.TierOrder = { "Base", "Avance", "Elite", "Secret" }
 	Config.Tiers = {
-		Base = { Name = "Base", Seqs = { "LLH" } }, Avance = { Name = "Avancé", Seqs = { "LHLH" } },
-		Elite = { Name = "Élite", Seqs = { "HLLH", "LPLH" } }, Secret = { Name = "Secret", Seqs = { "HHLH", "HLHLH" } },
+		-- Power : dégâts ; Qi : coût ; Cool : attente avant Vitesse (Config.Compute)
+		Base = { Name = "Base", Power = 1, Qi = 20, Cool = 6, Seqs = { "LLH" } },
+		Avance = { Name = "Avancé", Power = 1.04, Qi = 25, Cool = 7, Seqs = { "LHLH" } },
+		Elite = { Name = "Élite", Power = 1.08, Qi = 32, Cool = 8.5, Seqs = { "HLLH", "LPLH" } },
+		Secret = { Name = "Secret", Power = 1.12, Qi = 40, Cool = 10, Seqs = { "HHLH", "HLHLH" } },
 	}
+	-- Le palier d'une technique : celui du répertoire ; un art de manuel sans maison compte comme avancé, une technique de joueur comme une base
+	function Config.TierOf(tech) return (Config.TechSpec(tech) or tech).Tier or tech.Book and "Avance" or "Base" end
 	Config.TierMargin = 4 -- points au-dessus de ce que permet l'Atelier
 	local E, P, L = "Epee", "Poing", "Lance" -- sabre, hache et dague se tiennent comme l'épée ; bâton, trident et éventail comme la lance
 	local function t(tier, name, formes, weapon, principle, a, b, c, d, method) return { Tier = tier, Name = name, formes = formes, Weapon = weapon, Principle = principle, P = { a, b, c, d }, Method = method } end
@@ -46,7 +51,7 @@ do
 		},
 		Mendiants = {
 			t("Base", "Bâton du Mendiant", nil, L, "Fluide", 3, 3, 2, 2),
-			t("Avance", "Bâton des Sept Déviations", 8, L, "Rapide", 3, 4, 3, 2),
+			t("Avance", "Bâton des Sept Déviations", 7, L, "Rapide", 3, 4, 3, 2),
 			t("Elite", "Paume de l'Écrasement", nil, P, "Lourd", 5, 3, 3, 2),
 			t("Secret", "Paumes des Dix-Huit Souffles Célestes", 18, P, "Lourd", 5, 5, 3, 1),
 		},

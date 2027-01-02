@@ -210,7 +210,7 @@ lab.title("Résultat")
 lab.note(66, function()
 	local r = Config.Compute(draft, draft.Weapon, 1)
 	return string.format(
-		"Dégâts %d%s   ·   Portée %d   ·   Jusqu'à %d cibles\nQi %d   ·   Attente %d s   ·   Préparation %.2f s%s",
+		"Dégâts %d%s   ·   Portée %d   ·   Jusqu'à %d cibles\nQi %d   ·   Attente %.1f s   ·   Préparation %.2f s%s",
 		math.floor(r.Damage + 0.5), r.Hits > 1 and " en 3 coups" or "", math.floor(r.Range + 0.5), r.Targets, r.Cost, r.Cooldown, r.Windup,
 		r.SelfDamage > 0 and "   ·   Te coûte 10 de vie" or "")
 end)

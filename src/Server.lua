@@ -478,7 +478,8 @@ local function strike(a, b, damage, opts)
 	damage = math.max(1, math.floor(damage + 0.5))
 	-- Le plafond compte tout le lancer, bonus compris : ses trois frappes ensemble ne retirent jamais plus de DamageCap % de la vie d'un joueur
 	if bp and opts.Purse and Config.CapTotal then
-		local left = math.max(0, math.floor(b.hum.MaxHealth * Config.DamageCap / 100) - (opts.Purse[b] or 0))
+		-- Sous une technique de Défense, le plafond se réduit de moitié lui aussi : sinon les 50 % ne se verraient pas sur les gros coups
+		local left = math.max(0, math.floor(b.hum.MaxHealth * Config.DamageCap / 100 * (t < b.reduce and 0.5 or 1)) - (opts.Purse[b] or 0))
 		damage = math.min(damage, left)
 		opts.Purse[b] = (opts.Purse[b] or 0) + damage
 	end
