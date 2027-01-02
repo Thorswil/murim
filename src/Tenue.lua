@@ -237,6 +237,7 @@ return function(S)
 		if p.discret then p.discret.Tenue, p.discret.Embleme = nil, nil end
 		local arm = Config.Arts[id] and Config.Arts[id].Weapon
 		if arm and not p.sect then -- le chef d'une secte garde l'arme de la sienne
+			town.savoir.base(p, id) -- sa technique de base prend la place de Premier Souffle
 			p.weapon = arm
 			player:SetAttribute("Arme", arm)
 			-- Au râtelier, la lame qui ressemble à celles de la maison ; sinon, celle qu'elle prête

@@ -1,4 +1,4 @@
-# STATUS_CLAUDE.md — jeu murim (v37, 2027-01-02)
+# STATUS_CLAUDE.md — jeu murim (v38, 2027-01-02)
 Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis la v17.
 
 ## Implémenté
@@ -33,6 +33,7 @@ Dépôt : Thorswil/murim (main). Rien n'a encore été joué dans Studio depuis 
 - v36e : côté client, ne JAMAIS attendre un objet du monde (`arena:WaitForChild`) : StreamingEnabled ne l'a peut-être pas envoyé. Utiliser `S.whenHere(nom, f)`, ou `PromptTriggered` pour les tables. Seuls les dossiers (MurimArena, Combattants) peuvent s'attendre ; test_client.py échoue sinon. Installateur : jeton `MurimInstallation`, la dernière installation lancée est la seule à poser ; serveur et écran s'arrêtent s'ils sont en double. Qualite.lua en légère : particules à 25 %, 6 lampes proches, feux à moins de 90 studs, pas de fumée, herbe coupée (sous pcall).
 - v36g : l'Orphelin est recueilli par Shaolin et en est membre dès la naissance (Config.RaisedBy, birth.start), départ sans dette tant qu'il n'a rien reçu ; les anciens membres reçoivent tenue, arme et souffle au chargement ; tas de bois dehors (Build.node `pile`, Wilds) ; panneau de méditation sous le personnage ; traînée de course à la couleur du Qi (EcranVoyage) ; loadProfile attend le verrou de sauvegarde puis renvoie le joueur, jamais de profil vide.
 - v37 : effets visuels par secte. VfxSectes.lua (24 fiches + chef/héritier du Culte, données seules), VfxEcran.lua (moteur côté écran : réserve d'éclats, motifs au sol dessinés en SurfaceGui, sillage d'arme temporaire, signature par secte, impacts). Attributs de modèle Haut (Démon Céleste) et Sobre (aura masquée ou couleurs cachées : Qi pâle sans maison). Couleurs de QiAttr alignées ; Config.QiLook / QiModel. QiEcran ne garde que l'Alliance, la méditation, les lames de Qi et l'ambiance. Essai : menu admin, « Effets de secte ». test_vfx.py.
+- v38 : Savoirs.lua (données : Config.FirstTech, HouseTechs, BookTechs, BookMethods, RareManuals ; n'importe quel manuel peut porter Tech et Method) et Savoir.lua (serveur : p.lore, apprendre, poser, technique de base ; `town.savoir.give(player, "EpeeDivine")` pour un événement). Techniques marquées Book ou Base, relues depuis la table au chargement. CircuitEcran.lua : scène des méridiens, une fois par méthode (p.lore.Studied). La fiche montre le neigong de sa maison dès le rang 1.
 
 ## Règle d'architecture (Lionel, 2026-12-30)
 - L'infrastructure d'une secte refaite est proportionnelle à sa renommée et à sa puissance : une petite secte a moins de bâtiments, moins hauts et moins riches qu'une grande. 4 000 pièces est un plafond réservé aux plus grandes, pas un but.

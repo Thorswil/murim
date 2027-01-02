@@ -11,7 +11,7 @@ local r,h=PA.Character.ch.HumanoidRootPart,PA.Character.ch.Humanoid local functi
 local function go(p) r.Position=p r.CFrame=cf(p,V.new(0,0,-1)) end local function act1(k,a) act.OnServerEvent:Fire(PA,k,a) end
 local function live(x) local n,l=0,{} for _,m in made do if m.ch.Humanoid.Health>0 and not m.gone and (not x or m.Name:find(x)) then n+=1 table.insert(l,m) end end return n,l end
 -- calculs purs
-check("24 neigong de maison, un commun, celui du Démon",#CUL.NeigongOrder==26) for _,id in CUL.NeigongOrder do assert(CUL.Neigong[id],id) assert(#CUL.NeigongText(id)>3) end
+check("24 neigong de maison, un commun, celui du Démon, deux de livres",#CUL.NeigongOrder==28) for _,id in CUL.NeigongOrder do assert(CUL.Neigong[id],id) assert(#CUL.NeigongText(id)>3) end
 local up=true local pq,ph=0,0 for R=1,7 do for S=1,3 do local c=CUL.Fresh() c.Realm,c.Stage=R,S c.Xp=0 CUL.Open(c) local q,hh=CUL.QiBonus(c),CUL.HpBonus(c) if q<pq or hh<ph then up=false end pq,ph=q,hh end end check("Qi et vie montent toujours : "..pq.." / "..ph,up)
 local c=CUL.Fresh() c.Realm=7 c.Stage=3 CUL.Open(c) check("20 méridiens au bout",select(1,CUL.Opened(c))==12 and select(2,CUL.Opened(c))==8)
 local function who(R,x) local c=CUL.Fresh() c.Realm=R for k,v in x or {} do c[k]=v end return c end

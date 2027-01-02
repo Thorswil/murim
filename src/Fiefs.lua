@@ -53,7 +53,7 @@ return function(ctx)
 		local rank = f.Rank == 5 and 5 or F.MeritRank(f.Merit, p.cultivation.Realm)
 		if rank > f.Rank then
 			tell(player, house[f.Id].Name .. " : te voilà " .. F.RankName(f.Id, rank))
-			if rank == 2 then tell(player, "Tu connais maintenant le neigong de ta faction (Mon personnage, Cultivation)") end
+			if rank == 2 then tell(player, "Le neigong de ta faction t'attend dans Mon personnage, Cultivation") end
 		end
 		f.Rank = math.max(f.Rank, rank)
 		ctx.saveSoon(p)

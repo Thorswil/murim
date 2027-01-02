@@ -80,6 +80,7 @@ do
 		for id, books in pairs(Config.Grimoires) do
 			for i, book in ipairs(books) do if book.Gain == gain and read and read[id .. i] then return true end end
 		end
+		for id, book in pairs(Config.RareManuals) do if book.Gain == gain and read and read["Rare" .. id] then return true end end
 		return false
 	end
 end

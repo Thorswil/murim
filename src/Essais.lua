@@ -83,6 +83,16 @@ return function(S)
 		end
 		return n .. " chantier(s) terminé(s)."
 	end
+	function admin.manuel(_, player)
+		local _, text = town.savoir.give(player, "EpeeDivine")
+		return text
+	end
+	function admin.circuit(p, player)
+		local order = Cultivation.NeigongOrder
+		p.circuitN = (p.circuitN or 0) % #order + 1
+		S.fxEvent:FireClient(player, "circuit", { Id = order[p.circuitN], Now = true })
+		return Cultivation.Neigong[order[p.circuitN]].Name
+	end
 	-- Voir les effets de chaque secte sans changer de maison : rien que l'image, sur l'écran de l'admin, aucun dégât
 	local function scene(i, e)
 		local home = Config.Domains[i]
@@ -138,6 +148,7 @@ return function(S)
 		p.birth, p.tuto, p.tutoN = nil, 1, 0
 		p.rep, p.mission, p.seen, p.forge, p.rested = 0, nil, table.create(#Config.Relays, false), 0, 0
 		p.town, p.tiger, p.pillAt, p.slots = town.fresh(), nil, nil, 3
+		town.savoir.unpack(p, {})
 		law.free(player, p)
 		p.crimes, p.grudge, p.feud = 0, {}, nil
 		law.remember(player, p)

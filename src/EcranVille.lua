@@ -56,6 +56,7 @@ do
 	require(folder:WaitForChild("SecretsEcran")).Panels(screen)
 	require(folder:WaitForChild("JournalEcran")).Panels(screen)
 	require(folder:WaitForChild("VoieEcran"))(screen)
+	require(folder:WaitForChild("CircuitEcran"))(screen)
 	require(folder:WaitForChild("QiEcran")).Panels(screen)
 	local clinic = panel("clinic", "Clinique des Cent Herbes")
 	clinic.note(44, function() return "« Montre-moi ça. Oui… oui. Tu vivras. »" end)

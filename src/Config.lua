@@ -664,6 +664,7 @@ Config.Manuals = {
 	{ Id = "Paume", Name = "Paume qui fend la pierre", Text = "coups lourds +8 %" },
 	{ Id = "Faucon", Name = "Regard du faucon", Text = "la parade parfaite est plus facile" },
 }
+@@SAVOIRS@@
 -- Solde du jour versée par le chef de l'Alliance, selon le rang (même ordre que Config.Fame)
 Config.Pay = { 10, 25, 60, 120, 250 }
 function Config.PayOf(rep)
@@ -801,6 +802,8 @@ Config.AdminActions = {
 	{ Id = "naitreMarchand", Name = "Naître : enfant de marchand" },
 	{ Id = "naitreDisciple", Name = "Naître : petite secte" },
 	{ Id = "naitreFamille", Name = "Naître : grande famille" },
+	{ Id = "manuel", Name = "Découvrir le Manuel de l'Épée Divine" },
+	{ Id = "circuit", Name = "Scène des méridiens : la suivante" },
 	{ Id = "vfx", Name = "Effets de secte : la suivante" },
 	{ Id = "vfxTout", Name = "Effets de secte : les voir tous" },
 	{ Id = "heal", Name = "Vie et Qi au maximum" },

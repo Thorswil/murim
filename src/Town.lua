@@ -122,7 +122,7 @@
 	end, RED, function() ask(library, "search") end)
 	library.title("Manuels d'arts martiaux")
 	for _, m in ipairs(Config.Manuals) do
-		local l = library.note(22, function() return mine().Manuals[m.Id] and "« " .. m.Name .. " » : " .. m.Text or "« ? ? ? »   pas encore trouvé" end)
+		local l = library.note(34, function() return mine().Manuals[m.Id] and "« " .. m.Name .. " » : " .. Config.BookText(m) or "« ? ? ? »   pas encore trouvé" end)
 		library.onRefresh(function() l.TextColor3 = mine().Manuals[m.Id] and Color3.fromRGB(255, 215, 110) or GREY:Lerp(PAPER, 0.35) end)
 	end
 

@@ -69,11 +69,13 @@ C.Neigong = {
 	Potala = { Name = "Souffle du Vajra", Speed = 0.98, Hp = 15, Qi = 10, Calm = 1.12, Text = "Mille marches, un souffle par marche." },
 	Hao = { Name = "Souffle des Mille Oreilles", Speed = 1.12, Regen = 1.05, Hp = -5, Text = "Respire comme la foule, et personne ne t'entendra." },
 }
+for id, m in pairs(Config.BookMethods or {}) do C.Neigong[id] = m end -- celles des livres (Savoirs.lua)
 C.NeigongOrder = { "Commun" }
 for _, d in ipairs(Config.Domains) do
 	table.insert(C.NeigongOrder, d.Id)
 	if d.Id == "Culte" then table.insert(C.NeigongOrder, "Demon") end
 end
+for _, id in ipairs(Config.BookMethodOrder or {}) do table.insert(C.NeigongOrder, id) end
 -- Résistances / immunités (0 = immunisé, 1 = normal). Facile à étendre pour d'autres constitutions.
 C.TalentResist = {
 	Celeste = { Poison = 0.65, Brulure = 0.65, Slow = 0.75 },

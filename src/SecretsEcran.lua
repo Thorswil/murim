@@ -28,7 +28,7 @@ function X.Panels(ctx)
 		local function book() return (S().Scrolls or {})[i] end
 		ui.note(30, function()
 			local b = book()
-			return b and Config.ScrollName(b) .. "   ·   " .. Config.Grimoires[b.Id][b.N].Text .. "   ·   " .. b.Left .. (b.Left > 1 and " lectures" or " lecture") or i == 1 and "Tes manches sont vides." or ""
+			return b and Config.ScrollName(b) .. "   ·   " .. Config.BookText(Config.Grimoires[b.Id][b.N]) .. "   ·   " .. b.Left .. (b.Left > 1 and " lectures" or " lecture") or i == 1 and "Tes manches sont vides." or ""
 		end)
 		ctx.big(ui, function() local b = book() return b and not knows(b) and "Lire, en méditant" or nil end, ctx.OFF, function() if book() then act("lire", book().Uid) end end)
 		ctx.big(ui, function() return book() and "Confier au joueur le plus proche" or nil end, ctx.OFF, function() if book() then act("donner", book().Uid) end end)

@@ -233,6 +233,7 @@ return function(ctx)
 	function voie.knows(p, id)
 		if id == "Commun" then return p.cultivation == nil or p.cultivation.Realm >= 2 end
 		if id == "Demon" then return not (p.spy and p.spy.Mole) and F.Demonic(p.faction, p.line) end -- le chef du Culte et son héritier
+		if p.lore and p.lore.Methods[id] then return true end -- apprise dans un livre
 		return p.arts[id] ~= nil or p.faction ~= nil and p.faction.Id == id or Config.BirthHouse(p.birth) == id -- dès le premier rang, ou de naissance
 	end
 	function ctx.actions.neigong(player, p, id)
@@ -243,6 +244,8 @@ return function(ctx)
 		if p.trial then return false, "Pas en pleine percée." end
 		if now() < (e.fought or 0) + 5 then return false, "Pas en plein combat." end
 		c.Neigong = id
+		local first = not p.lore.Studied[id]
+		if first then ctx.savoir.soon(p) end -- première étude : la scène des méridiens
 		grown(player, p, e)
 		return true, C.Neigong[id].Name .. " : " .. C.NeigongText(id) .. "."
 	end

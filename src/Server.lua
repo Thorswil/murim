@@ -581,7 +581,7 @@ local function sendState(player)
 		if s then
 			table.insert(list, {
 				Slot = i, Name = s.Name, Weapon = s.Weapon, Principle = s.Principle, Flaw = s.Flaw, Stats = s.Stats, Seq = s.Seq, Start = s.Start,
-				Shape = s.Shape, Style = s.Style, Mastery = s.Mastery, Ready = s.Ready, CooldownTime = s.CooldownTime,
+				Shape = s.Shape, Style = s.Style, Book = s.Book, Base = s.Base, Mastery = s.Mastery, Ready = s.Ready, CooldownTime = s.CooldownTime,
 			})
 		end
 	end
@@ -589,7 +589,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Soul = Config.QiOf(p), High = town.demonic(p), Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Quests = p.quests, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
+		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Lore = p.lore, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Quests = p.quests, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -970,7 +970,7 @@ local function pack(p, release)
 	for i, tech in pairs(p.techs) do
 		techs[tostring(i)] = {
 			Name = tech.Name, Weapon = tech.Weapon, Principle = tech.Principle, Flaw = tech.Flaw, Seq = tech.Seq, Start = tech.Start,
-			Stats = tech.Stats, Shape = tech.Shape, Style = tech.Style, Mastery = tech.Mastery,
+			Stats = tech.Stats, Shape = tech.Shape, Style = tech.Style, Mastery = tech.Mastery, Book = tech.Book, Base = tech.Base,
 		}
 	end
 	local out = {
@@ -1082,7 +1082,7 @@ local function unpackData(player, p, data)
 		p.techs = {}
 		for i = 1, Config.Slots do
 			local raw = data.Techs[tostring(i)]
-			local clean = raw and Config.Validate(raw, p.techs, 1)
+			local clean = raw and (town.savoir.reread(p, raw) or Config.Validate(raw, p.techs, 1))
 			if clean then
 				clean.Mastery = {}
 				for id in pairs(Config.Weapons) do
@@ -1156,6 +1156,9 @@ local function loadProfile(player, p)
 	end
 	-- Membre d'une maison depuis une partie d'avant, jamais équipé par elle : c'est fait maintenant, une fois
 	if p.birth and p.faction and not p.town.Owned[p.faction.Id] and not (p.spy and p.spy.Mole) then town.house(player, p, p.faction.Id) end
+	-- Partie d'avant : Premier Souffle laisse la place à la technique de sa maison
+	local home = p.birth and not (p.spy and p.spy.Mole) and (p.faction and p.faction.Id or Config.BirthHouse(p.birth))
+	if home and Config.HouseTechs[home] then town.savoir.base(p, home) end
 	player:SetAttribute("Arme", p.weapon)
 	if p.ent and alive(p.ent) then
 		giveWeapon(p.ent, p.weapon)
@@ -1243,7 +1246,7 @@ local function onPlayer(player)
 		body = { Level = 0, Xp = 0 }, relic = false, elixir = false, tuto = 1, tutoN = 0,
 		rep = 0, mission = nil, quests = { Fil = 1, N = 0, Faits = 0, Passe = {}, Suivi = "Fil" }, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
 		wanted = 0, crimes = 0, jail = nil, grudge = {},
-		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, spy = { Trust = 0, Breath = 0 }, arcanes = {}, arcaneAt = {}, discret = {}, fog = {},
+		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, lore = { Techs = {}, Methods = {}, Studied = {} }, spy = { Trust = 0, Breath = 0 }, arcanes = {}, arcaneAt = {}, discret = {}, fog = {},
 		loaded = false, canSave = false, dirty = false,
 	}
 	profiles[player] = profile
@@ -1471,6 +1474,7 @@ function birth.start(player, p, origin)
 	local robe = raised or Config.BirthHouse(p.birth) or origin == "Disciple" and "Disciple" or nil
 	for _, d in ipairs(Config.Domains) do if not p.arts[d.Id] then p.town.Owned[d.Id] = nil end end -- les tenues prêtées par l'ancienne vie
 	if robe then town.house(player, p, robe) end
+	if not Config.HouseTechs[robe or ""] then town.savoir.base(p, nil) end -- pas de maison : on repart de Premier Souffle
 	town.glow(e, p)
 	dress(e)
 	applyBody(e, false)
@@ -1707,10 +1711,12 @@ do
 	town.maitres = require(script:WaitForChild("Maitres"))(ctx)
 	ctx.maitres = town.maitres
 	town.meridiens = require(script:WaitForChild("Meridiens"))(ctx)
+	town.savoir = require(script:WaitForChild("Savoir"))(ctx)
+	ctx.savoir = town.savoir
 	town.scrolls = require(script:WaitForChild("Manuscrits"))(ctx)
 	town.journal = require(script:WaitForChild("Journal"))(ctx)
 	ctx.journal = town.journal
-	town.lots = { town.formations, town.maitres, town.meridiens, town.scrolls, town.journal }
+	town.lots = { town.formations, town.maitres, town.meridiens, town.savoir, town.scrolls, town.journal }
 	function ctx.ail(b, kind, seconds)
 		town.confort.ail(b, kind, seconds)
 		if kind == "Poison" then town.meridiens.poison(b) end

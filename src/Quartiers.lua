@@ -15,6 +15,7 @@ return function(ctx)
 	--------------------------------------------------------------
 	function quarters.unpack(p, data)
 		p.read = {}
+		for id in pairs(Config.RareManuals) do if type(data.Read) == "table" and data.Read["Rare" .. id] == true then p.read["Rare" .. id] = true end end
 		local saved = type(data.Read) == "table" and data.Read or {}
 		for id, books in pairs(Config.Grimoires) do
 			for i in ipairs(books) do if saved[id .. i] == true then p.read[id .. i] = true end end
@@ -29,7 +30,7 @@ return function(ctx)
 		p.read[id .. i] = true
 		if book.Gain == "Sens" then p.cultivation.Perception = math.min(10, p.cultivation.Perception + 2) end
 		fxEvent:FireAllClients("ring", p.ent.root.Position, Config.QiAttr[id].Main, 2, 12, 0.9)
-		tell(player, "« " .. book.Name .. " » : " .. book.Text)
+		tell(player, "« " .. book.Name .. " » : " .. book.Text .. "." .. ctx.savoir.learn(p, book))
 		ctx.saveSoon(p)
 		ctx.sendState(player)
 	end

@@ -46,6 +46,17 @@ do
 		lab.refresh()
 	end
 end
+-- Apprises dans un livre : elles ne se créent pas, elles se posent dans une place libre
+for _, id in ipairs(Config.BookTechOrder) do
+	local b = button({ Size = UDim2.new(1, -4, 0, 38), LayoutOrder = lab.next(), Text = "", BackgroundColor3 = KEYCOLOR.L, Visible = false }, lab.List)
+	lab.onRefresh(function()
+		local known = ((state.Lore or {}).Techs or {})[id]
+		for _, tech in ipairs(state.Techs) do if tech.Book == id then known = nil end end
+		b.Visible = known == true
+		b.Text = "Poser « " .. Config.BookTechs[id].Name .. " »   ·   apprise dans un livre"
+	end)
+	b.Activated:Connect(function() ask(lab, "savoir", id) end)
+end
 lab.title("Nom")
 lab.input("Ex. : Pétales du Dernier Hiver", 30, function() return draft.Name end, function(v) draft.Name = v end)
 

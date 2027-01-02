@@ -359,7 +359,7 @@ return function(ctx)
 			if bp and bp.loaded then line.settle(b, bp) end
 		end
 		local c = p.cultivation
-		if c.Neigong and c.Neigong ~= "Commun" and not p.arts[c.Neigong] then c.Neigong = c.Realm >= 2 and "Commun" or nil end
+		if c.Neigong and c.Neigong ~= "Commun" and not p.arts[c.Neigong] and not p.lore.Methods[c.Neigong] then c.Neigong = c.Realm >= 2 and "Commun" or nil end
 		p.town.Outfit = nil
 	end
 

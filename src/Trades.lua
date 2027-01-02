@@ -194,10 +194,11 @@ return function(S)
 			if roll < Config.SearchOdds.Manuel and #unread > 0 then
 				local m = unread[luck:NextInteger(1, #unread)]
 				w.Manuals[m.Id] = true
+				local more = town.savoir.learn(p, m)
 				applyBody(p.ent, false)
 				fxEvent:FireAllClients("ring", p.ent.root.Position, Color3.fromRGB(255, 205, 90), 1, 14, 1)
 				tell(player, "Manuel trouvé : « " .. m.Name .. " »")
-				return done(player, p, "Sous la poussière : « " .. m.Name .. " » ! Pour toujours, " .. m.Text .. ".")
+				return done(player, p, "Sous la poussière : « " .. m.Name .. " » ! Pour toujours, " .. m.Text .. "." .. more)
 			elseif roll < Config.SearchOdds.Manuel + Config.SearchOdds.Traite then
 				local best
 				for i = 1, Config.Slots do

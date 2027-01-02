@@ -161,11 +161,12 @@
 			return n > 0 and n .. (n > 1 and " méridiens abîmés" or " méridien abîmé") .. " : ton Qi fuit. Médite (" .. math.ceil(left / Config.Tear.Calm / 60) .. " min) ou va voir le médecin." or ""
 		end)
 		me.title("Neigong")
-		me.note(56, function() return c().Realm < 2 and "Un corps mortel ne sent pas encore le Qi. Réussis ta première percée." or "Un seul circule à la fois. On apprend celui d'une maison en battant son maître, ou en montant d'un rang chez elle." end)
+		me.note(56, function() return c().Realm < 2 and "Un corps mortel ne sent pas encore le Qi. Réussis ta première percée." or "Un seul circule à la fois. On apprend celui d'une maison en battant son maître, en entrant chez elle." end)
 		for _, id in ipairs(Cultivation.NeigongOrder) do
 			local b = big(me, function()
 				local f = state.Faction
-				if c().Realm < 2 or id == "Demon" and not Factions.Demonic(f, state.Line) or id ~= "Commun" and id ~= "Demon" and not (state.Arts or {})[id] and not (f and f.Id == id and f.Rank >= 2) then return nil end
+				if c().Realm < 2 or id == "Demon" and not Factions.Demonic(f, state.Line) then return nil end
+				if id ~= "Commun" and id ~= "Demon" and not (state.Arts or {})[id] and not (f and f.Id == id) and Config.BirthHouse(state.Birth) ~= id and not ((state.Lore or {}).Methods or {})[id] then return nil end
 				return Cultivation.Neigong[id].Name .. (c().Neigong == id and "   ·   circule" or "") .. "\n" .. Cultivation.NeigongText(id)
 			end, OFF, function() ask(me, "neigong", id) end)
 			me.onRefresh(function() b.BackgroundColor3 = c().Neigong == id and GREEN or OFF end)
@@ -228,9 +229,10 @@
 			me.onRefresh(function() b.BackgroundColor3 = mine().Hold == i and GREEN or OFF end)
 		end
 		me.title("Manuels lus")
-		me.note(112, function()
+		me.note(170, function()
 			local out = {}
-			for _, m in ipairs(Config.Manuals) do if mine().Manuals[m.Id] then table.insert(out, "« " .. m.Name .. " » : " .. m.Text) end end
+			for _, m in ipairs(Config.Manuals) do if mine().Manuals[m.Id] then table.insert(out, "« " .. m.Name .. " » : " .. Config.BookText(m)) end end
+			for id, m in pairs(Config.RareManuals) do if (state.Read or {})["Rare" .. id] then table.insert(out, "« " .. m.Name .. " » : " .. Config.BookText(m)) end end
 			return #out > 0 and table.concat(out, "\n") or "Aucun. La librairie de Luoyang en cache cinq."
 		end)
 	end)

@@ -7,7 +7,7 @@ def rooms(): # les planchers intérieurs, relevés par geo.py
 # Assemble un faux Roblox minimal + Config + Server et joue des scénarios
 import sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg as _c
-PARTS=(('Loi', 'Law'), ('Defis', 'Sects'), ('Metiers', 'Trades'), ('Tenue', 'Tenue'), ('Chantiers', 'Chantiers'), ('Services', 'Services'), ('Essais', 'Essais'), ('Adversaires', 'Adversaires'), ('Escouade', 'Escouade'), ('Confort', 'Confort'), ('Formations','Formations'), ('Maitres','Maitres'), ('Meridiens','Meridiens'), ('Manuscrits','Manuscrits'), ('Journal','Journal'))
+PARTS=(('Savoir', 'Savoir'), ('Loi', 'Law'), ('Defis', 'Sects'), ('Metiers', 'Trades'), ('Tenue', 'Tenue'), ('Chantiers', 'Chantiers'), ('Services', 'Services'), ('Essais', 'Essais'), ('Adversaires', 'Adversaires'), ('Escouade', 'Escouade'), ('Confort', 'Confort'), ('Formations','Formations'), ('Maitres','Maitres'), ('Meridiens','Meridiens'), ('Manuscrits','Manuscrits'), ('Journal','Journal'))
 cfg=_c(); rd=lambda f:open('/home/user/murim/src/'+f).read(); lx=open('/home/user/murim/src/Lieux.lua').read(); srv=open('/home/user/murim/src/Server.lua').read(); flk=open('/home/user/murim/src/Folk.lua').read(); sty=open('/home/user/murim/src/Style.lua').read()
 mock=r'''
 local T=0
@@ -328,7 +328,7 @@ do
 	-- touches
 	check("touches",Z("keys",{Esquive="LeftBracket",Leger="Q"}) and last.Keys.Esquive=="LeftBracket" and not Z("keys",{Esquive="R"})) check("touches réservées ignorées",Z("keys",{H="W",P="Space",L={},Aide="<b>"}) and next(last.Keys)==nil) Z("keys",{H="R",P="Semicolon"}) check("touche gardée",last.Keys.P=="Semicolon")
 	-- techniques : places et suites
-	local tt={Name="Un",Weapon="Epee",Principle="Rapide",Flaw="Aucune",Seq="LLHL",Shape=1,Style=1,Stats={Puissance=3,Portee=2,Zone=2,Vitesse=2}} tt.Name="Suite" check("place 4 fermée",not Z("create",4,tt) and msg:find("8")~=nil and not Z("create",0/0,tt) and not Z("create",99,tt))
+	local tt={Name="Un",Weapon="Epee",Principle="Rapide",Flaw="Aucune",Seq="LLHL",Shape=1,Style=1,Stats={Puissance=3,Portee=2,Zone=2,Vitesse=2}} tt.Name="Suite" check("place 5 fermée",not Z("create",5,tt) and msg:find("16")~=nil and not Z("create",0/0,tt) and not Z("create",99,tt))
 	assert(Z("create",1,(function() local a=table.clone(tt) a.Name="Courte" a.Seq="LLH" return a end)()),msg) assert(Z("create",2,tt),msg) local av=table.clone(tt) av.Name="Avance" av.Start="Avant" check("même suite, autre départ",Z("create",3,av)) av.Name="Double" check("même suite, même départ refusée",not Z("create",2,av)) check("suite absurde",not Z("create",2,(function() local a=table.clone(tt) a.Seq="LLLLLLL" return a end)()) and not Z("create",2,(function() local a=table.clone(tt) a.Start="Haut" return a end)()))
 	local function play(seq,st,gap) run(12) PT.pr.Qi=100 log={} for i=1,#seq do act.OnServerEvent:Fire(PT,"key",seq:sub(i,i),st) run(gap or 0.15) end run(0.5) local out={} for _,l in log do if l:sub(1,4)=="cast" then table.insert(out,l) end end return #out end
 	local casts={} local old=fx.FireAllClients fx.FireAllClients=function(a,k,d,...) if k=="cast" then table.insert(casts,d.Name) end return old(a,k,d,...) end

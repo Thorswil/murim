@@ -76,9 +76,10 @@ return function(ctx)
 		if book.Gain == "Sens" then p.cultivation.Perception = math.min(10, p.cultivation.Perception + 2) end
 		b.Left -= 1
 		if b.Left <= 0 then table.remove(p.scrolls, i) end
+		local more = ctx.savoir.learn(p, book)
 		ctx.applyBody(e, false)
 		done(player)
-		return true, "« " .. book.Name .. " » : " .. book.Text .. "." .. (b.Left <= 0 and " L'encre s'efface sous tes yeux." or "")
+		return true, "« " .. book.Name .. " » : " .. book.Text .. "." .. more .. (b.Left <= 0 and " L'encre s'efface sous tes yeux." or "")
 	end
 	function acts.donner(player, p, e, v)
 		local i, b = find(p, v)
