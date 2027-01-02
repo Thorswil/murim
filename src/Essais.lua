@@ -58,7 +58,7 @@ return function(S)
 	function admin.body(p, _, e)
 		p.body.Level, p.body.Xp = math.min(Config.MaxBody, p.body.Level + 2), 0
 		applyBody(e, true)
-		return "Arts externes niveau " .. p.body.Level .. ", " .. Config.Leaps(p.body.Level) .. " saut(s) de mur en mur."
+		return "Arts externes niveau " .. p.body.Level .. ", " .. Config.Leaps(p.body.Level, p.cultivation.Realm) .. " saut(s) de mur en mur."
 	end
 	function admin.stars(p)
 		for _, tech in pairs(p.techs) do

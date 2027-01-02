@@ -93,8 +93,8 @@
 			local armour = Config.Armours[mine().Armour]
 			return armour and "-" .. math.floor(armour.Guard * 100 + 0.5) .. " % de dégâts reçus" or "Aucune"
 		end)
-		row("Vitesse en pas léger", function() return math.floor(Config.LightSpeed(attr("Qi"), attr("QiMax", Config.MaxQi)) + 0.5) .. "   (marche : " .. Config.WalkSpeed .. ")" end)
-		row("Sauts de mur en mur", function() return tostring(Config.Leaps(attr("Corps"))) end)
+		row("Vitesse en pas léger", function() return math.floor(Config.LightSpeed(attr("Qi"), attr("QiMax", Config.MaxQi)) * (state.Speed or 1) * (state.Rush or 1) + 0.5) .. "   (marche : " .. math.floor(Config.WalkSpeed * (state.Speed or 1) + 0.5) .. ")" end)
+		row("Sauts de mur en mur", function() return tostring(Config.Leaps(attr("Corps"), state.Cult and state.Cult.Realm)) end)
 		me.title("Où m'améliorer")
 		me.note(150, function()
 			local w, tips = mine(), {}

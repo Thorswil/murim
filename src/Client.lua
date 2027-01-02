@@ -45,9 +45,9 @@ end)
 local S = {
 	player = player, folder = folder, Config = Config, Style = Style, actionEvent = actionEvent, stateEvent = stateEvent, fxEvent = fxEvent, workshop = workshop, arena = arena,
 	fighters = fighters, camera = camera, INK = INK, PAPER = PAPER, RED = RED, GREY = GREY, KEYCOLOR = KEYCOLOR, state = state, flag = flag,
-	duel = duel, fx = fx, ACTIONS = ACTIONS,
+	duel = duel, fx = fx, ACTIONS = ACTIONS, photo = {}, -- photo : rempli par le dernier morceau
 }
-for _, name in ipairs({ "Outils", "Affichage", "Commandes", "Menus", "Atelier", "MenuSecte", "Ville", "Panneaux", "Tableau", "Corps", "Effets", "Reseau", "Voyage", "Escalade", "Placement", "Bulles" }) do require(script:WaitForChild(name))(S) end
+for _, name in ipairs({ "Outils", "Affichage", "Commandes", "Menus", "Atelier", "MenuSecte", "Ville", "Panneaux", "Tableau", "Corps", "Effets", "Reseau", "Voyage", "Escalade", "Placement", "Bulles", "Photo" }) do require(script:WaitForChild(name))(S) end
 local make, label, myRoot = S.make, S.label, S.myRoot
 
 -- Les habitants des Plaines centrales, et le jour qui passe

@@ -1,5 +1,5 @@
 --[[
-	JEU MURIM - Arène de test, version 41
+	JEU MURIM - Arène de test, version 41b
 	À coller dans la Command Bar de Roblox Studio, en mode ÉDITION, dans un NOUVEAU projet Baseplate.
 	Relançable : supprime d'abord l'ancienne arène. Ctrl+Z annule l'installation.
 ]]
@@ -727,6 +727,8 @@ for _, m in ipairs({
 @@ECRANPLACEMENT@@]==] },
 	{ "Bulles", [==[
 @@ECRANBULLES@@]==] },
+	{ "Photo", [==[
+@@ECRANPHOTO@@]==] },
 }) do
 	local s = Instance.new("ModuleScript")
 	s.Name, s.Source, s.Parent = m[1], m[2], client
@@ -741,5 +743,5 @@ end
 local count = { copies(Workspace, "MurimArena"), copies(ServerScriptService, "MurimServeur"), copies(StarterPlayer.StarterPlayerScripts, "MurimClient") }
 if count[1] == 1 and count[2] == 1 and count[3] == 1 then print("Contrôle : 1 arène, 1 serveur, 1 écran.") else warn("Contrôle : copies en trop (" .. table.concat(count, ", ") .. "). Recolle l'installateur une seule fois.") end
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v41")
-print("Arène murim v41 installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v41b")
+print("Arène murim v41b installée ! Appuie sur Play.")

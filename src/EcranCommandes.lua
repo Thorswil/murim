@@ -126,11 +126,13 @@ local function pressed(input, id)
 	return key == "Clic" and input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode.Name == key
 end
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed or flag.capturing or UserInputService:GetFocusedTextBox() then return end
+	if processed or flag.capturing or flag.placing == "photo" or UserInputService:GetFocusedTextBox() then return end
 	if input.KeyCode == Enum.KeyCode.K and player:GetAttribute("Admin") and not flag.placing then return setPanel("admin") end
+	if input.KeyCode == Enum.KeyCode.K and player:GetAttribute("Photo") and not flag.placing then return S.photo.start() end -- serveur privé : le mode photo seul
 	for id, run in pairs(ACTIONS) do if Config.KeyActions[id] and pressed(input, id) then return run() end end
 end)
 UserInputService.InputEnded:Connect(function(input)
+	if flag.placing == "photo" then return end
 	if pressed(input, "P") then release() end
 	if pressed(input, "Leger") then flag.light = false end
 end)

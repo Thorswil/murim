@@ -14,6 +14,7 @@ for _, action in ipairs(Config.AdminActions) do
 	local b = button({ Size = UDim2.new(1, -4, 0, 38), LayoutOrder = adminUi.next(), Text = action.Name, BackgroundColor3 = action.Confirm and RED or OFF }, adminUi.List)
 	local sure = false
 	b.Activated:Connect(function()
+		if action.Photo then return S.photo.start() end
 		if action.Confirm and not sure then
 			sure = true
 			b.Text = "Sûr ? Tout sera effacé. Clique encore."

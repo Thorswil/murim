@@ -1,5 +1,5 @@
 import re,subprocess
-t=open('/home/user/murim/murim_v41.lua').read()
+t=open('/home/user/murim/murim_v41b.lua').read()
 open('/tmp/all.lua','w').write(t)
 L=re.findall(r'\[==\[(.*?)\]==\]',t,re.S)
 for i,x in enumerate(L+[t]):
@@ -22,6 +22,7 @@ for m in re.finditer(r'share\(\{(.*?)\}\)|part\("(\w+)"\)',srv,re.S):
 cli=open('/home/user/murim/src/Client.lua').read();given=set(re.findall(r'(\w+) = \1\b',cli[cli.index('local S = {'):cli.index('for _, name in ipairs({')]))
 for n in re.findall(r'"(\w+)"',cli[cli.index('for _, name in ipairs({'):].split('\n')[0]):
     body=re.search(r'\{ "'+n+r'", \[==\[(.*?)\]==\]',t,re.S).group(1)
+    if n=='Commandes':given|={'photo'} if 'photo = {}' in cli else set()
     give=set(x for l in re.findall(r'^(S\.\w+(?:, S\.\w+)*) = ',body,re.M) for x in re.findall(r'S\.(\w+)',l))
     lack=set(re.findall(r'\bS\.(\w+)',body))-given-give
     if lack:print(n,'MANQUE',sorted(lack))

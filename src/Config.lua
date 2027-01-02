@@ -6,8 +6,15 @@ Config.RingRadius = 27
 Config.MaxQi = 100
 Config.Budget = 10 -- points à répartir
 Config.MaxStat = 5 -- maximum par ligne
-Config.DamageCap = 45 -- une technique ne retire jamais plus de 45 % de la vie d'un joueur
+Config.DamageCap = 45 -- plafond le plus haut, en % de la vie d'un joueur ; chaque palier a le sien (Config.Tiers, Cap : 36, 39, 42, 45)
 Config.CapTotal = true -- ce plafond compte aussi les bonus du combat (contre, garde brisée, royaume, aura) et les trois frappes d'une technique rapide. false : il ne vaut qu'avant les bonus
+function Config.CapOf(tech) return Config.Tiers[Config.TierOf(tech)].Cap end
+-- Grand écart de royaume (From royaumes ou plus) : le plafond se lève, les dégâts grandissent de Step par royaume au-delà du premier.
+-- Une cible qui avait encore Full de sa vie au début du lancer en garde Floor : elle sent l'écart, et peut fuir.
+Config.Gap = { From = 3, Step = 0.25, Full = 0.8, Floor = 0.12 }
+function Config.GapPower(gap) return gap >= Config.Gap.From and 1 + Config.Gap.Step * (gap - 1) or 1 end
+-- Mode photo : vitesse de la caméra (studs par seconde), sensibilité, distance la plus grande au personnage
+Config.Photo = { Speed = 24, Min = 2, Max = 160, Turn = 0.004, Reach = 400 }
 Config.Slots = 10 -- au plus. On commence avec 3, le reste s'ouvre avec l'expérience martiale
 Config.SlotNeed = { 0, 0, 0, 8, 16, 26, 38, 52, 68, 86 }
 -- Expérience martiale : les étoiles de ses techniques, plus ses arts externes
@@ -442,7 +449,7 @@ Config.StaminaRest = 25 -- endurance rendue par seconde quand on ne grimpe pas
 function Config.MaxStamina(level) return 100 + 10 * level end
 -- Sauts de mur en mur sans retoucher le sol : 3 pour tout le monde, puis un de plus tous les 2 niveaux
 Config.LeapCost = 6 -- endurance
-function Config.Leaps(level) return 3 + math.floor(level / 2) end
+function Config.Leaps(level, realm) return 3 + math.floor(level / 2) + math.floor(((realm or 1) - 1) / 2) end -- le corps, et un de plus tous les deux royaumes
 function Config.LeapSpeed(level) return 42 + 1.5 * level end
 function Config.MaxHealth(level) return 100 + 2 * level end
 function Config.BodyPower(level) return 1 + 0.01 * level end -- coups légers et lourds
@@ -770,6 +777,7 @@ Config.Ambience = {
 
 -- Menu admin (touche K) : seulement dans Studio, ou pour le créateur du jeu
 Config.AdminActions = {
+	{ Id = "photo", Name = "Mode photo (caméra libre)", Photo = true },
 	{ Id = "seal", Name = "Recevoir le Sceau du maître" },
 	{ Id = "res", Name = "+500 de chaque ressource" },
 	{ Id = "body", Name = "+2 niveaux d'arts externes" },
@@ -974,7 +982,7 @@ function Config.Compute(tech, weaponId, stars)
 	if tech.Flaw == "Lente" then r.Windup += 0.5 end
 	if tech.Flaw == "Blessure" then r.SelfDamage = 10 end
 	if tech.Flaw == "Gourmande" then r.Cost += 20 end
-	r.Damage = math.min(r.Damage, Config.DamageCap)
+	r.Damage = math.min(r.Damage, tier.Cap)
 	return r
 end
 

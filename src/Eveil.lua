@@ -251,13 +251,14 @@ return function(ctx)
 				e.fury, e.furyPower = now() + a.Time, a.Power
 				tell(player, "Ton sang brûle : " .. a.Time .. " secondes")
 			end
+			local purse = {} -- pas de plafond de palier ici (a.Cap), mais l'écart de royaume et le seuil de survie comptent
 			for i = 1, a.Damage and a.Hits or 0 do
 				if e.token ~= token or not alive(e) then break end
 				fxEvent:FireAllClients("tech", { Model = e.model, CF = e.root.CFrame, Range = a.Range, Angle = a.Angle, Color = color, Qi = soul, Principle = "Lourd", Seed = seed, Shape = a.Shape, Index = i, Full = true })
 				for _, b in ipairs(ctx.findTargets(e, a.Range, a.Angle, 10)) do
 					local damage = a.Damage / a.Hits
 					if b.player then damage = math.min(damage, b.hum.MaxHealth / (b.veil or 1) * a.Cap / a.Hits) end
-					ctx.strike(e, b, damage, { Break = i == a.Hits, Knock = i == a.Hits and 50 or 8, Stun = 0.4, Tech = true, Color = color })
+					ctx.strike(e, b, damage, { Break = i == a.Hits, Knock = i == a.Hits and 50 or 8, Stun = 0.4, Tech = true, Purse = purse, Color = color })
 					if e.token ~= token then break end
 				end
 				ctx.law.hit(e, a.Range, a.Angle, a.Damage / a.Hits, 10)

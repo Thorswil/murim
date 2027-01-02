@@ -17,11 +17,11 @@ do
 	------------------------------------------------------------------
 	Config.TierOrder = { "Base", "Avance", "Elite", "Secret" }
 	Config.Tiers = {
-		-- Power : dégâts ; Qi : coût ; Cool : attente avant Vitesse (Config.Compute)
-		Base = { Name = "Base", Power = 1, Qi = 20, Cool = 6, Seqs = { "LLH" } },
-		Avance = { Name = "Avancé", Power = 1.04, Qi = 25, Cool = 7, Seqs = { "LHLH" } },
-		Elite = { Name = "Élite", Power = 1.08, Qi = 32, Cool = 8.5, Seqs = { "HLLH", "LPLH" } },
-		Secret = { Name = "Secret", Power = 1.12, Qi = 40, Cool = 10, Seqs = { "HHLH", "HLHLH" } },
+		-- Power : dégâts ; Qi : coût ; Cool : attente avant Vitesse (Config.Compute) ; Cap : % de vie retiré au plus à royaume proche
+		Base = { Name = "Base", Power = 1, Qi = 20, Cool = 6, Cap = 36, Seqs = { "LLH" } },
+		Avance = { Name = "Avancé", Power = 1.04, Qi = 25, Cool = 7, Cap = 39, Seqs = { "LHLH" } },
+		Elite = { Name = "Élite", Power = 1.08, Qi = 32, Cool = 8.5, Cap = 42, Seqs = { "HLLH", "LPLH" } },
+		Secret = { Name = "Secret", Power = 1.12, Qi = 40, Cool = 10, Cap = 45, Seqs = { "HHLH", "HLHLH" } },
 	}
 	-- Le palier d'une technique : celui du répertoire ; un art de manuel sans maison compte comme avancé, une technique de joueur comme une base
 	function Config.TierOf(tech) return (Config.TechSpec(tech) or tech).Tier or tech.Book and "Avance" or "Base" end

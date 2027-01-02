@@ -449,8 +449,11 @@ local function strike(a, b, damage, opts)
 	if bp then damage *= Config.ArtFx(bp.art, "Taken") end
 	if bp and not opts.Tech then damage *= Config.BodyFx(bp, "Taken", 1) end
 	local ap = a.player and profiles[a.player]
+	-- L'écart de royaume ne compte que pour les techniques, et seulement du plus fort vers le plus faible (vrais royaumes : frapper trahit un souffle masqué)
+	local gap = ap and bp and opts.Purse and Config.GapPower(ap.cultivation.Realm - bp.cultivation.Realm) or 1
 	if ap then
 		local c = ap.cultivation
+		damage *= gap
 		damage *= Cultivation.Force(c) * Cultivation.AuraPower(c)
 		if c.KillingIntent then damage *= 1.08 end
 		if ap.weapon == "Epee" or opts.Sword then damage *= Cultivation.SwordPower(c) * Config.BodyFx(ap, "Sword", 1) end
@@ -476,12 +479,22 @@ local function strike(a, b, damage, opts)
 		damage *= b.veil or 1
 	end
 	damage = math.max(1, math.floor(damage + 0.5))
-	-- Le plafond compte tout le lancer, bonus compris : ses trois frappes ensemble ne retirent jamais plus de DamageCap % de la vie d'un joueur
-	if bp and opts.Purse and Config.CapTotal then
-		-- Sous une technique de Défense, le plafond se réduit de moitié lui aussi : sinon les 50 % ne se verraient pas sur les gros coups
-		local left = math.max(0, math.floor(b.hum.MaxHealth * Config.DamageCap / 100 * (t < b.reduce and 0.5 or 1)) - (opts.Purse[b] or 0))
-		damage = math.min(damage, left)
-		opts.Purse[b] = (opts.Purse[b] or 0) + damage
+	-- Le plafond compte tout le lancer, bonus compris : ses trois frappes ensemble ne retirent jamais plus que le plafond du palier
+	if bp and opts.Purse then
+		local full, purse = b.hum.MaxHealth, opts.Purse[b]
+		if not purse then
+			purse = { Done = 0, Start = b.hum.Health }
+			opts.Purse[b] = purse
+		end
+		local left = math.huge
+		if opts.Cap and Config.CapTotal then
+			-- Grand écart : le royaume dépasse le plafond. Sous une Défense, il se réduit de moitié : sinon les 50 % ne se verraient pas sur les gros coups
+			local lift = gap > 1 and gap * Cultivation.Force(ap.cultivation) * Cultivation.AuraPower(ap.cultivation) or 1
+			left = math.floor(full * opts.Cap / 100 * lift * (t < b.reduce and 0.5 or 1)) - purse.Done
+		end
+		if gap > 1 and purse.Start >= full * Config.Gap.Full then left = math.min(left, math.floor(b.hum.Health - full * Config.Gap.Floor)) end
+		damage = math.max(0, math.min(damage, left))
+		purse.Done += damage
 	end
 	if b.static then
 		b.hum.Health = math.max(1, b.hum.Health - damage)
@@ -668,10 +681,10 @@ local function castTechnique(e, tech)
 		tell(player, "Pas assez de Qi")
 		return
 	end
-	local blade = town.blade(p, weaponId)
-	if blade then r.Damage = math.min(Config.DamageCap, r.Damage * (1 + Config.BladePower(blade) * 0.7)) end
-	if p.relic and weaponId == "Epee" and not blade then r.Damage = math.min(Config.DamageCap, r.Damage * Config.Relic.Tech) end
-	r.Damage = math.min(Config.DamageCap, r.Damage * Config.ArtFx(p.art, "Tech"))
+	local blade, cap = town.blade(p, weaponId), Config.CapOf(tech)
+	if blade then r.Damage = math.min(cap, r.Damage * (1 + Config.BladePower(blade) * 0.7)) end
+	if p.relic and weaponId == "Epee" and not blade then r.Damage = math.min(cap, r.Damage * Config.Relic.Tech) end
+	r.Damage = math.min(cap, r.Damage * Config.ArtFx(p.art, "Tech"))
 	r.Cooldown *= Config.ArtFx(p.art, "Cool")
 	setQi(e, e.qi - r.Cost)
 	if r.SelfDamage > 0 then e.hum.Health = math.max(1, e.hum.Health - r.SelfDamage * (e.veil or 1)) end
@@ -704,7 +717,7 @@ local function castTechnique(e, tech)
 		if e.token ~= token or not alive(e) then return end
 		if tech.Principle == "Fluide" then
 			e.invuln = now() + 0.35
-			fxEvent:FireClient(player, "dash", { Speed = 65, Time = 0.2, Forward = true })
+			fxEvent:FireClient(player, "dash", { Speed = 65 * Cultivation.Speed(p.cultivation), Time = 0.2, Forward = true })
 		elseif tech.Principle == "Defense" then
 			e.reduce = now() + 3
 			fxEvent:FireAllClients("shield", { Model = e.model, Color = color, Time = 3 })
@@ -718,7 +731,7 @@ local function castTechnique(e, tech)
 			})
 			for _, b in ipairs(findTargets(e, r.Range, r.Angle, r.Targets)) do
 				local hit = strike(e, b, r.Damage / r.Hits, {
-					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color, Qi = look, Purse = purse, Sword = weaponId == "Epee",
+					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color, Qi = look, Purse = purse, Cap = cap, Sword = weaponId == "Epee",
 				})
 				if hit and i == 1 then brain.element(e, b, soul) end
 				landed = landed or hit
@@ -912,7 +925,7 @@ local function trainBody(e, amount)
 		if p.body.Level >= Config.MaxBody then p.body.Xp = 0 end
 		saveSoon(p) -- un niveau gagné se garde tout de suite, même si on coupe Play juste après
 		tell(e.player, "Arts externes niveau " .. p.body.Level .. " : +2 vie, +1 % de force"
-			.. (Config.Leaps(p.body.Level) > Config.Leaps(p.body.Level - 1) and ", sauts de mur en mur : " .. Config.Leaps(p.body.Level) or ""))
+			.. (Config.Leaps(p.body.Level) > Config.Leaps(p.body.Level - 1) and ", sauts de mur en mur : " .. Config.Leaps(p.body.Level, p.cultivation.Realm) or ""))
 	end
 	applyBody(e, false)
 end
@@ -1253,6 +1266,11 @@ local function isAdmin(player)
 	return game:GetService("RunService"):IsStudio() or (game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId)
 end
 
+-- Mode photo : l'admin, et le propriétaire d'un serveur privé (qui ne reçoit rien d'autre du menu admin)
+local function canPhoto(player)
+	return isAdmin(player) or (game.PrivateServerId or "") ~= "" and game.PrivateServerOwnerId == player.UserId
+end
+
 local function onPlayer(player)
 	if profiles[player] then return end
 	buckets[player] = {}
@@ -1269,6 +1287,7 @@ local function onPlayer(player)
 	profiles[player] = profile
 	player:SetAttribute("Arme", "Epee")
 	player:SetAttribute("Admin", isAdmin(player))
+	player:SetAttribute("Photo", canPhoto(player))
 	player.CharacterAdded:Connect(function(c) onCharacter(player, c) end)
 	-- Le corps change de taille quand l'avatar finit de charger : on réajuste les vêtements
 	player.CharacterAppearanceLoaded:Connect(function(c)

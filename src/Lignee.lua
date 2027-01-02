@@ -169,13 +169,14 @@ return function(ctx)
 		fxEvent:FireAllClients("cast", { Qi = id, Model = e.model, Name = spec.Name, Color = q.Main, Time = spec.Wind, Full = spec.Supreme, Seed = #spec.Name * 97 + #id * 311, Hits = spec.Hits })
 		task.delay(spec.Wind, function()
 			if e.token ~= token or not alive(e) then return end
-			local damage = math.min(Config.DamageCap, spec.Damage * Config.ArtFx(id, "Tech"))
+			local cap = Config.Tiers[spec.Supreme and "Secret" or "Elite"].Cap
+			local damage = math.min(cap, spec.Damage * Config.ArtFx(id, "Tech"))
 			local purse = {}
 			for i = 1, spec.Hits do
 				if e.token ~= token or not alive(e) then return end
 				fxEvent:FireAllClients("tech", { Model = e.model, CF = e.root.CFrame, Range = spec.Range, Angle = spec.Angle, Color = q.Main, Qi = id, Principle = spec.Supreme and "Lourd" or "Vif", Seed = #id * 311 + i, Shape = q.Shape, Index = i, Full = spec.Supreme })
 				for _, b in ipairs(ctx.findTargets(e, spec.Range, spec.Angle, 5)) do
-					local hit = ctx.strike(e, b, damage / spec.Hits, { Break = spec.Supreme and i == spec.Hits, Knock = i == spec.Hits and 45 or 12, Stun = 0.35, Tech = true, Purse = purse, Color = q.Main })
+					local hit = ctx.strike(e, b, damage / spec.Hits, { Break = spec.Supreme and i == spec.Hits, Knock = i == spec.Hits and 45 or 12, Stun = 0.35, Tech = true, Purse = purse, Cap = cap, Color = q.Main })
 					if hit and i == 1 then ctx.brain.element(e, b, id) end
 					if e.token ~= token then return end -- parade parfaite : tout s'arrête
 				end

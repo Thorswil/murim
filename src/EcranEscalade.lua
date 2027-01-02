@@ -129,9 +129,10 @@ do
 		local root, hum = myRoot()
 		if not root then return end
 		local body = player:GetAttribute("Corps") or 0
+		local most = Config.Leaps(body, state.Cult and state.Cult.Realm)
 		wish = nil
-		if leaps >= Config.Leaps(body) or (player:GetAttribute("Endurance") or 0) < Config.LeapCost then
-			if os.clock() - leapAt > 0.25 then tell(leaps >= Config.Leaps(body) and "Plus de saut : touche le sol pour te reposer" or "Plus d'endurance") end
+		if leaps >= most or (player:GetAttribute("Endurance") or 0) < Config.LeapCost then
+			if os.clock() - leapAt > 0.25 then tell(leaps >= most and "Plus de saut : touche le sol pour te reposer" or "Plus d'endurance") end
 			leapAt = os.clock()
 			stop(normal * 34 + UP * 38)
 			return

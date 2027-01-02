@@ -34,7 +34,7 @@
 	-- Marcher dans l'air, monter sur son épée. Qi par seconde.
 	Config.Air = {
 		Vide = { Name = "Pas du vide", Realm = 6, Qi = 6 },
-		Epee = { Name = "Vol sur l'épée", Sword = 4, Qi = 8, Speed = 58 },
+		Epee = { Name = "Vol sur l'épée", Sword = 4, Qi = 8, Speed = 70, Step = 0.05 }, -- toujours plus vite que la course ; Step : par niveau de maîtrise de l'épée au-delà de Sword,
 		Eau = { Name = "Marche sur l'eau", Realm = 5, Qi = 5, Start = 8 }, -- au pas léger, tant qu'il reste du Qi
 		Start = 10, Fight = 2, Roof = 240, Calm = 5,
 	}

@@ -166,7 +166,8 @@ function E.Effects(ctx)
 			end
 			floor.CFrame = CFrame.new(root.Position.X, level - 0.52, root.Position.Z)
 		else
-			local speed = Config.Air.Epee.Speed * (ctx.state().Speed or 1)
+			local A, cult = Config.Air.Epee, ctx.state().Cult
+			local speed = A.Speed * (1 + A.Step * math.max(0, (cult and cult.SwordMastery or 1) - A.Sword)) * (ctx.state().Speed or 1)
 			local v = age < 0.35 and V3(0, 14, 0) or E.Bound(root.Position, E.Course(ctx.closed() and V3(0, 0, 0) or hum.MoveDirection, look, up, speed))
 			drive.VectorVelocity = drive.VectorVelocity:Lerp(v + V3(0, math.sin(os.clock() * 2) * 0.6, 0), math.min(1, dt * 5))
 			local flat = V3(drive.VectorVelocity.X, 0, drive.VectorVelocity.Z)
