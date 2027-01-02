@@ -547,14 +547,16 @@ function M.Start(ctx)
 	hook("tech", function(d, old)
 		local p, sober = read(d.Qi, d.Model, d.High)
 		if not p or not near(d.CF.Position) then return old(d) end
-		local r = math.clamp(d.Range, 6, 20)
+		local part = Q.Low and 0 or d.Part or 0 -- plus de formes connues, des effets un peu plus amples ; rien de plus en qualité légère
+		local r = math.clamp(d.Range, 6, 20) * (1 + 0.12 * part)
 		if sober then return SIGN.Ombre(p, d.CF, r) end
 		d.Full, d.Second = d.Full and not Q.Low, p.couleurSecondaire
 		old(d)
 		if not close(d.CF.Position) then return end
 		if (d.Index or 1) == 1 then
 			SIGN[p.signature](p, d.CF, r, d.Full)
-			floorMark(p, p.solCible and d.CF * CF(0, 0, -r * 0.55) or d.CF, d.Model, d.Angle and d.Angle >= 360 and 1.3 or 1)
+			floorMark(p, p.solCible and d.CF * CF(0, 0, -r * 0.55) or d.CF, d.Model, (d.Angle and d.Angle >= 360 and 1.3 or 1) * (1 + 0.15 * part))
+			if part > 0 then spray(p.effetImpact.matiere, p.couleurPrincipale, p.couleurSecondaire, d.CF, 8 * part, 110, 12, 3) end
 		else
 			spray(p.effetImpact.matiere, p.couleurPrincipale, p.couleurSecondaire, d.CF, 8, 110, 12, 3)
 		end

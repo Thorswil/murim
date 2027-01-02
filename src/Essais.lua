@@ -87,6 +87,19 @@ return function(S)
 		local _, text = town.savoir.give(player, "EpeeDivine")
 		return text
 	end
+	function admin.repertoire(p)
+		local id = p.faction and p.faction.Id or Config.BirthHouse(p.birth)
+		if not id then return "Il te faut d'abord une maison." end
+		local n = 0
+		for _, line in ipairs(Config.Repertoire[id]) do
+			if line.Tier ~= "Base" then
+				n += 1
+				if line.Weapon then p.lore.Techs[line.Id] = true end
+				if line.Method then p.lore.Methods[line.Method] = true end
+			end
+		end
+		return n .. " arts appris : pose-les dans l'Atelier ([Atelier])."
+	end
 	function admin.circuit(p, player)
 		local order = Cultivation.NeigongOrder
 		p.circuitN = (p.circuitN or 0) % #order + 1

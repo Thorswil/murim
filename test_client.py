@@ -1,7 +1,7 @@
 # Tout l'écran assemblé (MurimClient et ses morceaux) démarre dans un faux Roblox, reçoit l'état, ouvre chaque menu et répond aux touches
 import re,sys; sys.path.insert(0,'/home/user/murim')
 from cfg import cfg
-t=open('/home/user/murim/murim_v38.lua').read()
+t=open('/home/user/murim/murim_v39.lua').read()
 mods=dict(re.findall(r'\{ "(\w+)", \[==\[(.*?)\]==\]',t,re.S))
 one=lambda n:re.search(n+r'\.Source = \[==\[(.*?)\]==\]',t,re.S).group(1)
 mods['Style']=one('style');mods['MurimClient']=one('client');mods['Config']=cfg()
@@ -12,7 +12,7 @@ local T=100 local os={clock=function() return T end,time=function() return 10000
 local V={} V.__index=function(s,k) if k=="Position" or k=="Unit" or k=="LookVector" or k=="RightVector" or k=="UpVector" or k=="Rotation" then return s elseif k=="Magnitude" then return math.sqrt(s.X^2+s.Y^2+s.Z^2) elseif k=="Scale" or k=="Offset" then return 0 end return V[k] end
 local function num(x) return type(x)=="number" and x or 0 end function V.new(x,y,z) return setmetatable({X=num(x),Y=num(y),Z=num(z)},V) end
 V.__add=function(a,b) return V.new(a.X+b.X,a.Y+b.Y,a.Z+b.Z) end V.__sub=function(a,b) return V.new(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end V.__unm=function(a) return V.new(-a.X,-a.Y,-a.Z) end V.__div=function(a,b) return a end V.__mul=function(a,b) if type(a)=="number" then a,b=b,a end return type(b)=="number" and V.new(a.X*b,a.Y*b,a.Z*b) or a+b end
-function V:Dot(b) return self.X*b.X+self.Y*b.Y+self.Z*b.Z end function V:Cross() return self end function V:Lerp() return self end function V:ToHSV() return .5,.5,.5 end function V:PointToObjectSpace(p) return p end function V:PointToWorldSpace(p) return p end function V:VectorToWorldSpace(p) return p end function V:ToEulerAnglesYXZ() return 0,0,0 end
+function V:Dot(b) return self.X*b.X+self.Y*b.Y+self.Z*b.Z end function V:Cross() return self end function V:Lerp() return self end function V:ToHSV() return .5,.5,.5 end function V:PointToObjectSpace(p) return p end function V:PointToWorldSpace(p) return p end function V:VectorToWorldSpace(p) return p end function V:ToEulerAnglesYXZ() return 0,0,0 end function V:ToOrientation() return 0,0,0 end
 for _,k in {"Angles","lookAt","fromRGB","fromHSV","fromHex","fromScale","fromOffset","fromMatrix","fromAxisAngle"} do V[k]=V.new end V.zero=V.new() V.identity=V.new() V.one=V.new(1,1,1) V.yAxis=V.new(0,1,0) V.xAxis=V.new(1) V.zAxis=V.new(0,0,1)
 local Vector3,Vector2,UDim2,UDim,CFrame,Color3,NumberRange,NumberSequence,NumberSequenceKeypoint,ColorSequence,ColorSequenceKeypoint,TweenInfo=V,V,V,V,V,V,V,V,V,V,V,V local U2={} U2.__index=U2 U2.new=function(a,b,c,d) return setmetatable({X={Scale=a or 0,Offset=b or 0},Y={Scale=c or 0,Offset=d or 0}},U2) end U2.__add=function(a,b) return U2.new(a.X.Scale+b.X.Scale,a.X.Offset+b.X.Offset,a.Y.Scale+b.Y.Scale,a.Y.Offset+b.Y.Offset) end U2.fromScale=function(a,b) return U2.new(a,0,b,0) end U2.fromOffset=function(a,b) return U2.new(0,a,0,b) end UDim2=U2 local Rect,Font=V,V local RaycastParams={new=function() return {} end} local OverlapParams=RaycastParams
 local Enum=setmetatable({},{__index=function(t,c) local e=setmetatable({},{__index=function(q,k) local v={Name=k,Value=200} rawset(q,k,v) return v end}) rawset(t,c,e) return e end})

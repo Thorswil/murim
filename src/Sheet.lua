@@ -166,7 +166,7 @@
 			local b = big(me, function()
 				local f = state.Faction
 				if c().Realm < 2 or id == "Demon" and not Factions.Demonic(f, state.Line) then return nil end
-				if id ~= "Commun" and id ~= "Demon" and not (state.Arts or {})[id] and not (f and f.Id == id) and Config.BirthHouse(state.Birth) ~= id and not ((state.Lore or {}).Methods or {})[id] then return nil end
+				if id ~= "Commun" and id ~= "Demon" and not (state.Arts or {})[id] and not (f and f.Id == id) and Config.BirthHouse(state.Birth) ~= id and not ((state.Learn or {}).Methods or {})[id] then return nil end
 				return Cultivation.Neigong[id].Name .. (c().Neigong == id and "   ·   circule" or "") .. "\n" .. Cultivation.NeigongText(id)
 			end, OFF, function() ask(me, "neigong", id) end)
 			me.onRefresh(function() b.BackgroundColor3 = c().Neigong == id and GREEN or OFF end)
@@ -243,7 +243,7 @@
 			big(me, function()
 				if i > (state.Slots or 3) then return i <= (state.Slots or 3) + 1 and "Place " .. i .. " fermée   ·   " .. (state.Martial or 0) .. " / " .. Config.SlotNeed[i] .. " d'expérience martiale" or nil end
 				for _, tech in ipairs(state.Techs) do
-					if tech.Slot == i then return tech.Name .. "\n" .. seqText(tech.Seq, tech.Start) .. "   ·   " .. tech.Mastery[state.Weapon].Stars .. " / 12 étoiles" end
+					if tech.Slot == i then return tech.Name .. "\n" .. seqText(tech.Seq, tech.Start) .. "   ·   " .. tech.Mastery[state.Weapon].Stars .. " / 12 étoiles" .. (Config.Forms(tech, 1) and "   ·   " .. Config.FormText(tech, tech.Mastery[state.Weapon].Stars) or "") end
 				end
 				return "Place " .. i .. " libre   ·   créer une technique"
 			end, OFF, function()
@@ -251,6 +251,29 @@
 				setPanel("lab")
 				openSlot(i)
 			end)
+		end
+		-- Le répertoire de sa maison : ce que l'on sait, et ce qu'il reste à mériter
+		me.title("Arts de ma maison")
+		me.note(20, function() return not (state.Learn or {}).House and "Entre dans une maison pour apprendre les siens." or "" end)
+		for i = 1, 6 do
+			local function line() return (Config.Repertoire[(state.Learn or {}).House or ""] or {})[i] end
+			local function known(l) return l.Tier == "Base" or state.Learn.Techs[l.Id] or l.Method and state.Learn.Methods[l.Method] end
+			local b = big(me, function()
+				local l = line()
+				if not l then return nil end
+				local on, out = nil, Config.Tiers[l.Tier].Name
+				for _, tech in ipairs(state.Techs) do if tech.Book == l.Id or l.Tier == "Base" and tech.Base == l.House then on = tech end end
+				if not known(l) then out ..= "   ·   " .. Config.TierNeed(l.House, l.Tier)
+				elseif not l.Weapon then out ..= "   ·   méthode de cultivation"
+				elseif on and l.formes then out ..= "   ·   " .. Config.FormText(on, on.Mastery[state.Weapon].Stars)
+				elseif on then out ..= "   ·   " .. on.Mastery[state.Weapon].Stars .. " / 12 étoiles"
+				else out ..= l.Tier == "Base" and "   ·   oubliée" or "   ·   à poser dans l'Atelier" end
+				return "« " .. l.Name .. " »\n" .. out
+			end, OFF, function()
+				local l = line()
+				if l and l.Tier ~= "Base" and l.Weapon and known(l) then setPanel("lab") end
+			end)
+			me.onRefresh(function() local l = line() b.BackgroundColor3 = l and known(l) and GREEN or OFF end)
 		end
 	end)
 

@@ -493,7 +493,7 @@ local function strike(a, b, damage, opts)
 	push(b, a.root.Position, (opts.Knock or 0) * (blocked and 0.3 or 1))
 	town.strain(b, Config.Posture[opts.Tech and "Tech" or opts.Heavy and "Heavy" or "Light"] * (blocked and Config.Posture.Guard or 1))
 	fxEvent:FireAllClients("impact", {
-		Pos = b.root.Position, Color = opts.Color, Final = b.hum.Health <= 0 and not b.static, By = a.model, On = b.model,
+		Pos = b.root.Position, Color = opts.Color, Final = b.hum.Health <= 0 and not b.static, By = a.model, On = b.model, Qi = opts.Qi,
 	})
 	return true
 end
@@ -581,7 +581,7 @@ local function sendState(player)
 		if s then
 			table.insert(list, {
 				Slot = i, Name = s.Name, Weapon = s.Weapon, Principle = s.Principle, Flaw = s.Flaw, Stats = s.Stats, Seq = s.Seq, Start = s.Start,
-				Shape = s.Shape, Style = s.Style, Book = s.Book, Base = s.Base, Mastery = s.Mastery, Ready = s.Ready, CooldownTime = s.CooldownTime,
+				Shape = s.Shape, Style = s.Style, Book = s.Book, Base = s.Base, Vfx = s.Vfx, Mastery = s.Mastery, Ready = s.Ready, CooldownTime = s.CooldownTime,
 			})
 		end
 	end
@@ -589,7 +589,7 @@ local function sendState(player)
 	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Soul = Config.QiOf(p), High = town.demonic(p), Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
-		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Lore = p.lore, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Quests = p.quests, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
+		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Lore = p.lore, Learn = town.savoir.view(p), Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Quests = p.quests, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
 end
 
 -- Après un moment important, on n'attend pas la prochaine sauvegarde automatique
@@ -615,7 +615,8 @@ local function gainMastery(player, tech, weaponId)
 	if m.Xp >= 4 * m.Stars then
 		m.Xp = 0
 		m.Stars += 1
-		tell(player, tech.Name .. " : " .. m.Stars .. (m.Stars == Config.MaxStars and " étoiles, maîtrise totale !" or " étoiles"))
+		local forms = Config.FormText(tech, m.Stars)
+		tell(player, tech.Name .. " : " .. m.Stars .. (m.Stars == Config.MaxStars and " étoiles, maîtrise totale !" or " étoiles") .. (forms and ", " .. forms or ""))
 	end
 end
 
@@ -676,11 +677,20 @@ local function castTechnique(e, tech)
 	e.cast = t + r.Windup + 0.15 + 0.14 * (r.Hits - 1)
 	e.busy = e.cast
 	local soul = Config.QiOf(p)
-	local color = soul and Config.QiLook(soul, town.demonic(p)).Main or Config.Colors[p.color].Color -- l'art porté donne sa couleur au Qi
+	local look = town.savoir.vfx(p, tech) -- le style choisi ne change que l'image
+	local color = look and Config.QiLook(look, town.demonic(p)).Main or Config.Colors[p.color].Color -- l'art porté donne sa couleur au Qi
+	-- Chaque lancer enchaîne sur la forme suivante, parmi celles que l'on connaît
+	local forms, all = Config.Forms(tech, mastery.Stars)
+	local name, seed, part = tech.Name, Style.Seed(tech.Style, player.UserId), forms and forms / all or nil
+	if forms then
+		tech.Form = (tech.Form or 0) % forms + 1
+		name ..= ", " .. (tech.Form == 1 and "1re" or tech.Form .. "e") .. " forme"
+		seed = (seed + (tech.Form - 1) * 104729) % 2147483647
+	end
 	fxEvent:FireAllClients("cast", {
-		Qi = soul,
-		Model = e.model, Name = tech.Name, Color = color, Time = r.Windup, Full = mastery.Stars >= Config.MaxStars,
-		Seed = Style.Seed(tech.Style, player.UserId), Hits = r.Hits,
+		Qi = look, Part = part,
+		Model = e.model, Name = name, Color = color, Time = r.Windup, Full = mastery.Stars >= Config.MaxStars,
+		Seed = seed, Hits = r.Hits,
 	})
 	sendState(player)
 	task.delay(r.Windup, function()
@@ -696,12 +706,12 @@ local function castTechnique(e, tech)
 		for i = 1, r.Hits do
 			if e.token ~= token or not alive(e) then break end
 			fxEvent:FireAllClients("tech", {
-				Model = e.model, CF = e.root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Qi = soul, Principle = tech.Principle,
-				Seed = Style.Seed(tech.Style, player.UserId), Shape = tech.Shape, Index = i, Full = mastery.Stars >= Config.MaxStars,
+				Model = e.model, CF = e.root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Qi = look, Part = part, Principle = tech.Principle,
+				Seed = seed, Shape = tech.Shape, Index = i, Full = mastery.Stars >= Config.MaxStars,
 			})
 			for _, b in ipairs(findTargets(e, r.Range, r.Angle, r.Targets)) do
 				local hit = strike(e, b, r.Damage / r.Hits, {
-					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color, Sword = weaponId == "Epee",
+					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color, Qi = look, Sword = weaponId == "Epee",
 				})
 				if hit and i == 1 then brain.element(e, b, soul) end
 				landed = landed or hit
@@ -970,7 +980,7 @@ local function pack(p, release)
 	for i, tech in pairs(p.techs) do
 		techs[tostring(i)] = {
 			Name = tech.Name, Weapon = tech.Weapon, Principle = tech.Principle, Flaw = tech.Flaw, Seq = tech.Seq, Start = tech.Start,
-			Stats = tech.Stats, Shape = tech.Shape, Style = tech.Style, Mastery = tech.Mastery, Book = tech.Book, Base = tech.Base,
+			Stats = tech.Stats, Shape = tech.Shape, Style = tech.Style, Mastery = tech.Mastery, Book = tech.Book, Base = tech.Base, Vfx = tech.Vfx,
 		}
 	end
 	local out = {
@@ -1246,7 +1256,7 @@ local function onPlayer(player)
 		body = { Level = 0, Xp = 0 }, relic = false, elixir = false, tuto = 1, tutoN = 0,
 		rep = 0, mission = nil, quests = { Fil = 1, N = 0, Faits = 0, Passe = {}, Suivi = "Fil" }, seen = table.create(#Config.Relays, false), forge = 0, rested = 0, arts = {}, art = nil, town = town.fresh(), keys = {}, slots = 3,
 		wanted = 0, crimes = 0, jail = nil, grudge = {},
-		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, lore = { Techs = {}, Methods = {}, Studied = {} }, spy = { Trust = 0, Breath = 0 }, arcanes = {}, arcaneAt = {}, discret = {}, fog = {},
+		line = { Heirs = {}, Prize = 0 }, cultivation = Cultivation.Fresh(), faction = nil, fiefs = {}, racket = {}, passes = {}, met = {}, read = {}, lore = { Techs = {}, Methods = {}, Studied = {}, Told = {}, Kept = {} }, spy = { Trust = 0, Breath = 0 }, arcanes = {}, arcaneAt = {}, discret = {}, fog = {},
 		loaded = false, canSave = false, dirty = false,
 	}
 	profiles[player] = profile
@@ -1638,8 +1648,7 @@ workshop.OnServerInvoke = function(player, kind, slot, spec)
 	if type(slot) ~= "number" or slot % 1 ~= 0 or slot < 1 or slot > Config.Slots then return false, "Emplacement inconnu." end
 	if slot > p.slots then return false, "Emplacement fermé : il faut " .. Config.SlotNeed[slot] .. " d'expérience martiale, tu en as " .. town.martial(p) .. "." end
 	if kind == "delete" then
-		p.techs[slot] = nil
-		p.dirty = true
+		town.savoir.drop(p, slot)
 		sendState(player)
 		return true, "Technique oubliée."
 	elseif kind == "create" then
@@ -1669,6 +1678,8 @@ workshop.OnServerInvoke = function(player, kind, slot, spec)
 		local old = p.techs[slot]
 		clean.Ready = math.max(now() + 2, old and old.Ready or 0) -- recréer ne remet pas le délai à zéro
 		clean.CooldownTime = 2
+		if clean.Vfx and not town.savoir.styles(p)[clean.Vfx] then clean.Vfx = nil end
+		town.savoir.drop(p, slot)
 		p.techs[slot] = clean
 		saveSoon(p)
 		sendState(player)
@@ -1691,7 +1702,7 @@ part("Loi")
 -- Cultivation et factions, dans leurs propres modules (rangés sous ce script : les joueurs ne peuvent pas les lire)
 do
 	local ctx = {
-		glow = town.glow, house = town.house, unhouse = town.unhouse, Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
+		factions = town.factions, glow = town.glow, house = town.house, unhouse = town.unhouse, Config = Config, Cultivation = Cultivation, Folk = Folk, Build = Build, law = law, arena = arena, fighters = fighters, ents = ents, profiles = profiles, actions = site.actions, admin = admin, fxEvent = fxEvent,
 		now = now, tell = tell, alive = alive, flat = flat, near = law.near, atHQ = atHQ, nearEnough = nearEnough, ground = ground, applyBody = applyBody, trainBody = trainBody, setStamina = setStamina, stopClimbing = stopClimbing, setQi = setQi, addRes = addRes,
 		saveSoon = saveSoon, sendState = sendState, stopMeditating = stopMeditating, buildHuman = buildHuman, newEnt = newEnt, giveWeapon = giveWeapon, dress = town.dress, clothe = dress, skin = town.skin, play = play,
 		cast = castTechnique, releaseLand = releaseLand, sealed = function(p) return voie.sealed(p) end, strike = strike, findTargets = findTargets, hostile = hostile, push = push, pop = pop, slow = town.slow, pay = pay,

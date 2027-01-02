@@ -24,6 +24,7 @@ local function loadSlot(i)
 			draft = {
 				Name = tech.Name, Weapon = tech.Weapon, Principle = tech.Principle, Flaw = tech.Flaw,
 				Stats = table.clone(tech.Stats), Seq = tech.Seq, Start = tech.Start or "Neutre", Shape = tech.Shape, Style = tech.Style,
+				Vfx = tech.Vfx, Book = tech.Book, Base = tech.Base, Filled = true,
 			}
 		end
 	end
@@ -46,16 +47,28 @@ do
 		lab.refresh()
 	end
 end
--- Apprises dans un livre : elles ne se créent pas, elles se posent dans une place libre
-for _, id in ipairs(Config.BookTechOrder) do
-	local b = button({ Size = UDim2.new(1, -4, 0, 38), LayoutOrder = lab.next(), Text = "", BackgroundColor3 = KEYCOLOR.L, Visible = false }, lab.List)
+-- Apprises dans sa maison ou dans un livre : elles ne se créent pas, elles se posent dans une place libre. Un bouton n'existe que s'il sert.
+do
+	local order, pool = lab.next(), {}
 	lab.onRefresh(function()
-		local known = ((state.Lore or {}).Techs or {})[id]
-		for _, tech in ipairs(state.Techs) do if tech.Book == id then known = nil end end
-		b.Visible = known == true
-		b.Text = "Poser « " .. Config.BookTechs[id].Name .. " »   ·   apprise dans un livre"
+		local n, known, placed = 0, (state.Learn or {}).Techs or {}, {}
+		for _, tech in ipairs(state.Techs) do if tech.Book then placed[tech.Book] = true end end
+		for _, id in ipairs(Config.BookTechOrder) do
+			if known[id] and not placed[id] then
+				n += 1
+				local row = pool[n]
+				if not row then
+					row = { Button = button({ Size = UDim2.new(1, -4, 0, 38), LayoutOrder = order, Text = "", BackgroundColor3 = KEYCOLOR.L }, lab.List) }
+					pool[n] = row
+					row.Button.Activated:Connect(function() ask(lab, "savoir", row.Id) end)
+				end
+				local spec = Config.BookTechs[id]
+				row.Id, row.Button.Visible = id, true
+				row.Button.Text = "Poser « " .. spec.Name .. " »" .. (spec.Tier and "   ·   " .. Config.Tiers[spec.Tier].Name or "")
+			end
+		end
+		for i = n + 1, #pool do pool[i].Button.Visible = false end
 	end)
-	b.Activated:Connect(function() ask(lab, "savoir", id) end)
 end
 lab.title("Nom")
 lab.input("Ex. : Pétales du Dernier Hiver", 30, function() return draft.Name end, function(v) draft.Name = v end)
@@ -65,6 +78,35 @@ lab.note(34, function() return "Chaque style a ses propres gestes. Change-le jus
 local styleRow = make("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = lab.next() }, lab.List)
 local reroll = button({ Position = UDim2.new(0, 2, 0, 0), Size = UDim2.new(0.5, -4, 1, 0), Text = "Autre style" }, styleRow)
 local watchIt = button({ Position = UDim2.new(0.5, 2, 0, 0), Size = UDim2.new(0.5, -4, 1, 0), Text = "Voir l'animation", BackgroundColor3 = KEYCOLOR.L }, styleRow)
+-- Le style des effets : celui de sa maison, ou un autre que l'on a débloqué. L'image seule change, jamais la puissance.
+lab.title("Style des effets")
+do
+	local row = make("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = lab.next() }, lab.List)
+	local back = button({ Position = UDim2.new(0, 2, 0, 0), Size = UDim2.new(0, 44, 1, 0), Text = "<", TextSize = 20 }, row)
+	local name = label({ Position = UDim2.new(0, 52, 0, 0), Size = UDim2.new(1, -104, 1, 0), Text = "", TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center }, row)
+	local ahead = button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 0), Size = UDim2.new(0, 44, 1, 0), Text = ">", TextSize = 20 }, row)
+	local function options()
+		local out, open = { false }, (state.Learn or {}).Vfx or {}
+		for _, d in ipairs(Config.Domains) do if open[d.Id] and d.Id ~= state.Soul then table.insert(out, d.Id) end end
+		return out
+	end
+	local function house(id) for _, d in ipairs(Config.Domains) do if d.Id == id then return d.Name end end end
+	local function turn(way)
+		local list = options()
+		local id = list[((table.find(list, draft.Vfx or false) or 1) - 1 + way) % #list + 1] or nil
+		if draft.Filled and not ask(lab, "vfx", { Slot = slot, Id = id }) then return end
+		draft.Vfx = id
+		lab.refresh()
+	end
+	back.Activated:Connect(function() turn(-1) end)
+	ahead.Activated:Connect(function() turn(1) end)
+	lab.onRefresh(function()
+		local many, look = #options() > 1, Config.QiLook(draft.Vfx or state.Soul, state.High)
+		back.Visible, ahead.Visible = many, many
+		name.Text = draft.Vfx and house(draft.Vfx) or state.Soul and house(state.Soul) .. " (le tien)" or "Sans maison"
+		name.TextColor3 = look and look.Main or Config.Colors[state.Color].Color
+	end)
+end
 lab.title("Forme de l'aura")
 lab.choices(optionsList(Style.Shapes), function() return draft.Shape end, function(v) draft.Shape = v end, 4)
 lab.title("Couleur de l'aura")
@@ -169,13 +211,19 @@ watchIt.Activated:Connect(function()
 	local minZoom = player.CameraMinZoomDistance
 	player.CameraMinZoomDistance = math.min(14, player.CameraMaxZoomDistance)
 	local r = Config.Compute(draft, draft.Weapon, 1)
-	local seed, color = Style.Seed(draft.Style, player.UserId), Config.QiColor(state)
-	fx.cast({ Model = player.Character, Name = draft.Name == "" and "Sans nom" or draft.Name, Color = color, Time = r.Windup, Seed = seed, Hits = r.Hits })
+	local qi = draft.Vfx or state.Soul
+	local look = Config.QiLook(qi, state.High)
+	local seed, color = Style.Seed(draft.Style, player.UserId), look and look.Main or Config.QiColor(state)
+	local stars = 1
+	for _, tech in ipairs(state.Techs) do if tech.Slot == slot then stars = tech.Mastery[state.Weapon].Stars end end
+	local forms, all = Config.Forms(draft, stars)
+	local part = forms and forms / all or nil
+	fx.cast({ Qi = qi, Part = part, Model = player.Character, Name = draft.Name == "" and "Sans nom" or draft.Name, Color = color, Time = r.Windup, Seed = seed, Hits = r.Hits })
 	task.wait(r.Windup)
 	for i = 1, r.Hits do
 		root = myRoot()
 		if root then
-			fx.tech({ CF = root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Principle = draft.Principle, Index = i, Seed = seed, Shape = draft.Shape })
+			fx.tech({ Qi = qi, Part = part, Model = player.Character, CF = root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Principle = draft.Principle, Index = i, Seed = seed, Shape = draft.Shape })
 		end
 		task.wait(0.14)
 	end

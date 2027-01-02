@@ -92,15 +92,20 @@ return function(ctx)
 		return mine and mine ~= "" and viewed == mine and "Choisir un élève de la maison" or nil
 	end, OFF, function() ask(ui, "nommer", { Id = 0, Rank = rank }) end)
 	-- Une secte fondée par un joueur transmet une technique de son chef
+	local function teachable()
+		local out = {}
+		for _, t in ipairs(S().Techs or {}) do if not t.Book then table.insert(out, t) end end
+		return out
+	end
 	big(ui, function()
 		if realm() ~= "" then return nil end
-		local list = S().Techs or {}
+		local list = teachable()
 		if #list == 0 then return nil end
 		local now
 		for _, t in ipairs(list) do if t.Slot == L().Teach then now = t end end
 		return "Technique transmise : " .. (now and "« " .. now.Name .. " »" or "aucune") .. "   (clique pour changer)"
 	end, OFF, function()
-		local list, at = S().Techs or {}, 0
+		local list, at = teachable(), 0
 		for i, t in ipairs(list) do if t.Slot == L().Teach then at = i end end
 		if #list > 0 then ask(ui, "transmettre", list[at % #list + 1].Slot) end
 	end)

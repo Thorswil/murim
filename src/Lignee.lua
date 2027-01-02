@@ -50,7 +50,10 @@ return function(ctx)
 		for _, k in ipairs(names) do table.insert(out, k .. tostring(tech.Stats[k])) end
 		return table.concat(out, "|")
 	end
-	local function teach(p) return p.line.Teach and p.techs[p.line.Teach] or nil end
+	local function teach(p) 
+		local t = p.line.Teach and p.techs[p.line.Teach]
+		return t and not t.Book and t or nil -- l'art d'une maison ou d'un livre ne se donne pas
+	end
 	local function live(m) -- la technique reçue, prête à être lancée
 		if not m.Tech then return nil end
 		local clean = Config.Validate(m.Tech, {}, 1)
@@ -276,6 +279,7 @@ return function(ctx)
 	function ctx.actions.transmettre(player, p, slot)
 		if realm(p) ~= "" then return false, "Une maison transmet son propre art. Ta secte, elle, transmet une de tes techniques." end
 		if type(slot) ~= "number" or not p.techs[slot] then return false, "Choisis une de tes techniques." end
+		if p.techs[slot].Book then return false, "Cet art vient d'un livre ou d'une maison : transmets une technique à toi." end
 		p.line.Teach = slot
 		for _, h in ipairs(p.line.Heirs) do
 			local q, qp = byId(h.Id)
@@ -359,7 +363,7 @@ return function(ctx)
 			if bp and bp.loaded then line.settle(b, bp) end
 		end
 		local c = p.cultivation
-		if c.Neigong and c.Neigong ~= "Commun" and not p.arts[c.Neigong] and not p.lore.Methods[c.Neigong] then c.Neigong = c.Realm >= 2 and "Commun" or nil end
+		if c.Neigong and c.Neigong ~= "Commun" and not p.arts[c.Neigong] and not ctx.savoir.method(p, c.Neigong) then c.Neigong = c.Realm >= 2 and "Commun" or nil end
 		p.town.Outfit = nil
 	end
 

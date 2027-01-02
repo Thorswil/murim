@@ -741,5 +741,5 @@ end
 local count = { copies(Workspace, "MurimArena"), copies(ServerScriptService, "MurimServeur"), copies(StarterPlayer.StarterPlayerScripts, "MurimClient") }
 if count[1] == 1 and count[2] == 1 and count[3] == 1 then print("Contrôle : 1 arène, 1 serveur, 1 écran.") else warn("Contrôle : copies en trop (" .. table.concat(count, ", ") .. "). Recolle l'installateur une seule fois.") end
 
-ChangeHistoryService:SetWaypoint("Installation de l'arène murim v38")
-print("Arène murim v38 installée ! Appuie sur Play.")
+ChangeHistoryService:SetWaypoint("Installation de l'arène murim v39")
+print("Arène murim v39 installée ! Appuie sur Play.")

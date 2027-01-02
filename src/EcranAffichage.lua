@@ -180,7 +180,7 @@ local function drawTechs()
 		label({ Position = UDim2.new(0, 10, 0, 23), Size = UDim2.new(1, -20, 0, 16), Text = seqText(tech.Seq, tech.Start), TextSize = 12, Font = Enum.Font.GothamMedium, ZIndex = 2 }, f)
 		label({
 			Position = UDim2.new(0, 10, 0, 39), Size = UDim2.new(1, -20, 0, 14), TextSize = 12, Font = Enum.Font.Gotham, ZIndex = 2,
-			Text = m.Stars > 0 and ("Maîtrise : " .. m.Stars .. " / 12 étoiles") or ("À réapprendre : " .. m.Xp .. " / " .. Config.LearnNeed(state.Build and state.Build.Biblio)),
+			Text = m.Stars > 0 and ("Maîtrise : " .. m.Stars .. " / 12" .. (Config.FormText(tech, m.Stars) and ", " .. Config.FormText(tech, m.Stars) or " étoiles")) or ("À réapprendre : " .. m.Xp .. " / " .. Config.LearnNeed(state.Build and state.Build.Biblio)),
 			TextColor3 = m.Stars > 0 and Color3.fromRGB(255, 215, 110) or Color3.fromRGB(255, 150, 130),
 		}, f)
 		table.insert(cooldowns, { Frame = cd, Ready = tech.Ready, Time = math.max(0.1, tech.CooldownTime) })

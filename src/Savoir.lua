@@ -1,9 +1,58 @@
 --!nocheck
 -- Serveur : ce que l'on apprend dans les livres et chez sa maison. Techniques rangées dans l'Atelier, méthodes que l'on fait circuler en méditant.
 -- p.lore : Techs et Methods apprises pour toujours (on peut oublier une technique et la reprendre), Studied : méthodes dont on a déjà vu le circuit
+-- Kept : la maîtrise des techniques sorties de l'Atelier, rendue si on les reprend ; Told : arts de sa maison déjà annoncés
+-- Ce qu'une maison enseigne (Config.Repertoire) n'est jamais écrit dans Techs : le droit se relit au rang, et part avec lui
 return function(ctx)
 	local lore = {}
 	local Config, C, now, tell, fxEvent, profiles, alive = ctx.Config, ctx.Cultivation, ctx.now, ctx.tell, ctx.fxEvent, ctx.profiles, ctx.alive
+
+	local F = ctx.factions
+
+	-- Sa place dans sa maison : maison, rang, titre. Un espion n'y apprend rien.
+	local function place(p)
+		local f = p.faction
+		if not f or p.spy and p.spy.Mole then return nil end
+		return f.Id, f.Rank, F.Standing(f, p.line)
+	end
+	local function taught(p, house, tier)
+		local id, rank, standing = place(p)
+		return id == house and Config.TierOpen(house, tier, rank, standing)
+	end
+	function lore.knows(p, id) -- une technique
+		local spec = Config.BookTechs[id]
+		return spec ~= nil and (p.lore.Techs[id] == true or spec.House ~= nil and taught(p, spec.House, spec.Tier))
+	end
+	function lore.method(p, id) -- une méthode de cultivation
+		local m = Config.BookMethods[id]
+		return p.lore.Methods[id] == true or m ~= nil and m.From ~= nil and taught(p, m.From, m.Tier)
+	end
+	-- Les styles d'effets débloqués : sa maison, celles dont on a battu le maître, celles dont on a lu un livre ou appris une technique
+	function lore.styles(p)
+		local out = {}
+		local function add(id) if id and Config.QiAttr[id] then out[id] = true end end
+		add(Config.QiOf(p))
+		add(p.faction and p.faction.Id)
+		add(Config.BirthHouse(p.birth))
+		for id in pairs(p.arts) do add(id) end
+		for id in pairs(p.lore.Techs) do add(Config.BookTechs[id].House) end
+		for id in pairs(p.lore.Methods) do add(Config.BookMethods[id] and Config.BookMethods[id].From or id) end
+		for id, books in pairs(Config.Grimoires) do for i in ipairs(books) do if p.read[id .. i] then add(id) end end end
+		return out
+	end
+	-- Le style que montre une technique. Rien que l'image : le pouvoir du Qi reste celui de sa maison.
+	function lore.vfx(p, tech)
+		local own = Config.QiOf(p)
+		if tech.Vfx and tech.Vfx ~= own and lore.styles(p)[tech.Vfx] then return tech.Vfx end
+		return own
+	end
+	-- Ce que l'écran a le droit de montrer
+	function lore.view(p)
+		local out = { Techs = {}, Methods = {}, Vfx = lore.styles(p), House = place(p) or Config.BirthHouse(p.birth) }
+		for id in pairs(Config.BookTechs) do if lore.knows(p, id) then out.Techs[id] = true end end
+		for id in pairs(Config.BookMethods) do if lore.method(p, id) then out.Methods[id] = true end end
+		return out
+	end
 
 	local function absorb(p, book)
 		if book.Tech and Config.BookTechs[book.Tech] then p.lore.Techs[book.Tech] = true end
@@ -16,7 +65,12 @@ return function(ctx)
 			for id in pairs(known) do if type(list) == "table" and list[id] == true then out[id] = true end end
 			return out
 		end
-		p.lore = { Techs = keep(raw.Techs, Config.BookTechs), Methods = keep(raw.Methods, C.Neigong), Studied = keep(raw.Studied, C.Neigong) }
+		if type(raw.Techs) == "table" then for old, id in pairs(Config.OldTechs) do if raw.Techs[old] == true then raw.Techs[id] = true end end end
+		p.lore = { Techs = keep(raw.Techs, Config.BookTechs), Methods = keep(raw.Methods, C.Neigong), Studied = keep(raw.Studied, C.Neigong), Told = keep(raw.Told, Config.RareManuals), Kept = {} }
+		for id, m in pairs(type(raw.Kept) == "table" and raw.Kept or {}) do
+			if Config.BookTechs[id] and type(m) == "table" then p.lore.Kept[id] = lore.mastery(m) end
+		end
+		p.loreSig = nil
 		-- Les livres lus avant que les livres n'enseignent vraiment : rien n'est perdu
 		for _, m in ipairs(Config.Manuals) do if p.town.Manuals[m.Id] then absorb(p, m) end end
 		for id, books in pairs(Config.Grimoires) do for i, book in ipairs(books) do if p.read[id .. i] then absorb(p, book) end end end
@@ -24,6 +78,14 @@ return function(ctx)
 	end
 	function lore.pack(p, out) out.Savoir = p.lore end
 
+	function lore.mastery(raw)
+		local out = {}
+		for id in pairs(Config.Weapons) do
+			local m = type(raw[id]) == "table" and raw[id] or {}
+			out[id] = { Stars = type(m.Stars) == "number" and math.clamp(m.Stars, 0, Config.MaxStars) or 0, Xp = type(m.Xp) == "number" and m.Xp or 0 }
+		end
+		return out
+	end
 	local function mastery(weapon)
 		local out = {}
 		for id in pairs(Config.Weapons) do out[id] = { Stars = id == weapon and 1 or 0, Xp = 0 } end
@@ -34,15 +96,25 @@ return function(ctx)
 		t.Stats, t.Mastery, t.Ready, t.CooldownTime = table.clone(spec.Stats), mastery(spec.Weapon), 0, 1
 		return t
 	end
+	function lore.carry(list, weapon)
+		local best = 0
+		for _, m in pairs(list) do if type(m) == "table" and type(m.Stars) == "number" then best = math.max(best, m.Stars) end end
+		local m = list[weapon]
+		if type(m) ~= "table" or (m.Stars or 0) < best then list[weapon] = { Stars = best, Xp = 0 } end
+	end
 	-- Relit une technique de livre ou de maison : ses chiffres viennent toujours de la table, seuls la suite et le départ sont à lui
 	function lore.reread(p, raw)
 		local id = type(raw) == "table" and (raw.Book or raw.Base)
-		local spec = type(id) == "string" and (raw.Book and p.lore.Techs[id] and Config.BookTechs[id] or not raw.Book and Config.HouseTechs[id])
+		if raw and raw.Book then id = Config.OldTechs[id] or id end
+		local spec = type(id) == "string" and (raw.Book and Config.BookTechs[id] or not raw.Book and Config.HouseTechs[id])
 		if not spec then return nil end
 		local t = table.clone(spec)
-		t.Seq, t.Start = raw.Seq, raw.Start
-		local clean = Config.Validate(t, p.techs, 2)
-		if clean then clean.Book, clean.Base = raw.Book and id or nil, not raw.Book and id or nil end
+		t.Seq, t.Start, t.Vfx = raw.Seq, raw.Start, raw.Vfx
+		local clean = Config.Validate(t, p.techs, Config.TierMargin)
+		if not clean then return nil end
+		clean.Book, clean.Base = raw.Book and id or nil, not raw.Book and id or nil
+		-- La technique a changé d'arme depuis : ce que l'on savait passe à la nouvelle
+		if raw.Weapon ~= clean.Weapon and type(raw.Mastery) == "table" then lore.carry(raw.Mastery, clean.Weapon) end
 		return clean
 	end
 
@@ -65,6 +137,7 @@ return function(ctx)
 			if plain(old) then
 				if old.Base == id and (id or old.Name == spec.Name) then return end
 				local t = fresh(spec)
+				t.Vfx = old.Vfx
 				t.Seq, t.Start, t.Base = old.Seq, old.Start, Config.HouseTechs[id or ""] and id or nil
 				-- Ce qui était su avec l'ancienne arme passe à celle de la maison
 				local best = 1
@@ -96,7 +169,7 @@ return function(ctx)
 	end
 	function lore.place(p, id)
 		local spec = Config.BookTechs[id]
-		if not spec or not p.lore.Techs[id] then return nil, "Tu n'as pas appris cette technique." end
+		if not spec or not lore.knows(p, id) then return nil, "Tu n'as pas appris cette technique." end
 		for i, t in pairs(p.techs) do if t.Book == id then return nil, "« " .. spec.Name .. " » est déjà dans ton Atelier, place " .. i .. "." end end
 		local free
 		for i = 1, math.min(p.slots or 3, Config.Slots) do if not p.techs[i] then free = i break end end
@@ -105,9 +178,29 @@ return function(ctx)
 		if not seq then return nil, "Toutes les suites sont prises : change celle d'une autre technique." end
 		local t = fresh(spec)
 		t.Book, t.Seq, t.Ready = id, seq, now() + 2
+		if p.lore.Kept[id] then t.Mastery, p.lore.Kept[id] = p.lore.Kept[id], nil end -- déjà sue : les étoiles reviennent
 		p.techs[free] = t
 		p.dirty = true
 		return free
+	end
+	-- Une technique quitte l'Atelier : sa maîtrise attend qu'on la reprenne
+	function lore.drop(p, slot)
+		local t = p.techs[slot]
+		if t and t.Book then p.lore.Kept[t.Book] = t.Mastery end
+		p.techs[slot] = nil
+		p.dirty = true
+	end
+	-- Le style d'effets d'une technique : n'y touche à rien d'autre
+	function ctx.actions.vfx(player, p, v)
+		local slot, id = type(v) == "table" and v.Slot, type(v) == "table" and v.Id
+		local t = type(slot) == "number" and p.techs[slot]
+		if not t then return false, "Cette place est vide." end
+		if id ~= nil and (type(id) ~= "string" or not lore.styles(p)[id]) then return false, "Tu ne connais pas encore ce style." end
+		if id == Config.QiOf(p) then id = nil end
+		t.Vfx = id
+		ctx.saveSoon(p)
+		ctx.sendState(player)
+		return true, "« " .. t.Name .. " » : effets " .. (id and F.ById[id].Name or "de ta maison") .. "."
 	end
 	function ctx.actions.savoir(player, p, id)
 		if type(id) ~= "string" or not p.ent or not alive(p.ent) or p.dream then return false, "Pas maintenant." end
@@ -160,7 +253,41 @@ return function(ctx)
 	-- La première fois qu'une méthode circule : son chemin dans le corps, sur l'écran du joueur
 	--------------------------------------------------------------
 	function lore.soon(p) p.circuitAt = now() end
+	-- Rang, titre ou maison ont changé : les arts ouverts s'annoncent, ceux que l'on n'a plus le droit de pratiquer repartent
+	local function settle(player, p, e)
+		local id, rank, standing = place(p)
+		local sig = tostring(id) .. tostring(rank) .. tostring(standing)
+		if sig == p.loreSig or p.dream or ctx.fighting(p) then return end
+		p.loreSig = sig
+		local changed, news, gone = false, {}, {}
+		for i, t in pairs(table.clone(p.techs)) do
+			if t.Book and not lore.knows(p, t.Book) then
+				table.insert(gone, "« " .. t.Name .. " »")
+				lore.drop(p, i)
+				changed = true
+			end
+		end
+		local m = Config.BookMethods[p.cultivation.Neigong or ""]
+		if m and not lore.method(p, p.cultivation.Neigong) then
+			table.insert(gone, "« " .. m.Name .. " »")
+			p.cultivation.Neigong = id and C.Neigong[id] and id or "Commun"
+			ctx.applyBody(e, false)
+			changed = true
+		end
+		for _, line in ipairs(id and Config.Repertoire[id] or {}) do
+			if line.Tier ~= "Base" and not p.lore.Told[line.Id] and taught(p, id, line.Tier) then
+				p.lore.Told[line.Id] = true
+				table.insert(news, "« " .. line.Name .. " »")
+				changed = true
+			end
+		end
+		if #gone > 0 then tell(player, "Cet art n'est plus à toi : " .. table.concat(gone, ", ")) end
+		if #news > 0 then fxEvent:FireClient(player, "announce", F.ById[id].Name .. " t'ouvre " .. (#news > 1 and "ses arts" or "un art"), table.concat(news, ", ") .. " ([Atelier])") end
+		if changed then ctx.saveSoon(p) end
+		ctx.sendState(player)
+	end
 	function lore.step(player, p, e)
+		settle(player, p, e)
 		local id = p.cultivation.Neigong
 		if not id or p.lore.Studied[id] then
 			p.circuitAt = nil

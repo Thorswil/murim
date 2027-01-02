@@ -803,6 +803,7 @@ Config.AdminActions = {
 	{ Id = "naitreDisciple", Name = "Naître : petite secte" },
 	{ Id = "naitreFamille", Name = "Naître : grande famille" },
 	{ Id = "manuel", Name = "Découvrir le Manuel de l'Épée Divine" },
+	{ Id = "repertoire", Name = "Apprendre tout le répertoire de ma maison" },
 	{ Id = "circuit", Name = "Scène des méridiens : la suivante" },
 	{ Id = "vfx", Name = "Effets de secte : la suivante" },
 	{ Id = "vfxTout", Name = "Effets de secte : les voir tous" },
@@ -880,7 +881,7 @@ function Config.Validate(spec, others, extra)
 	if not isInt(spec.Style, 0, Config.MaxStyle) then return nil, "Style inconnu." end
 	return {
 		Name = spec.Name, Weapon = spec.Weapon, Principle = spec.Principle, Flaw = spec.Flaw, Stats = stats, Seq = seq, Start = start,
-		Shape = spec.Shape, Style = spec.Style,
+		Shape = spec.Shape, Style = spec.Style, Vfx = type(spec.Vfx) == "string" and Config.QiAttr[spec.Vfx] and spec.Vfx or nil,
 	}
 end
 
