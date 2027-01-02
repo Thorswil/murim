@@ -465,11 +465,12 @@ Config.Gate = Vector3.new(56, 0.5, -4) -- la Porte du murim, dans la cour
 -- La naissance. Chance : sur 100
 Config.OriginOrder = { "Orphelin", "Marchand", "Disciple", "Famille" }
 Config.Origins = {
-	Orphelin = { Name = "Orphelin", Chance = 38, Gold = 0, Perk = "Corps endurci : tes arts externes montent 25 % plus vite." },
+	Orphelin = { Name = "Orphelin", Chance = 38, Gold = 0, Perk = "Recueilli par Shaolin : son disciple, sa robe, son bâton. Corps endurci : tes arts externes montent 25 % plus vite." },
 	Marchand = { Name = "Enfant de marchand", Chance = 27, Gold = 150, Perk = "Sens des affaires : tu vends 20 % plus cher au marché." },
 	Disciple = { Name = "Enfant d'une petite secte", Chance = 23, Gold = 40, Perk = "Bases solides : tes techniques progressent 25 % plus vite." },
 	Famille = { Name = "Enfant d'une grande famille", Chance = 12, Gold = 80, Perk = "Sang noble : +10 Qi maximum. La famille rivale te surveille déjà." },
 }
+Config.RaisedBy = { Orphelin = "Shaolin" } -- élevé par une maison : on en est membre dès la naissance
 Config.Families = {
 	{ Name = "Namgung", Art = "l'épée noble", Rival = "Peng", Color = Color3.fromRGB(60, 110, 190) },
 	{ Name = "Tang", Art = "les aiguilles et le poison", Rival = "Zhuge", Color = Color3.fromRGB(60, 140, 80) },

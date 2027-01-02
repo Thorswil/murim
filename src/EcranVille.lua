@@ -32,7 +32,7 @@ do
 
 @@TOWN@@
 	local screen = {
-		make = make, label = label, button = button, round = round, stroke = stroke, fx = fx, gui = gui, player = player, INK = INK, PAPER = PAPER, RED = RED, OFF = OFF, GREEN = KEYCOLOR.L,
+		touch = S.onTouch, make = make, label = label, button = button, round = round, stroke = stroke, fx = fx, gui = gui, player = player, INK = INK, PAPER = PAPER, RED = RED, OFF = OFF, GREEN = KEYCOLOR.L,
 		ACTIONS = ACTIONS, keyed = keyed, big = big, ask = ask, panel = panel, state = function() return state end, send = function(...) actionEvent:FireServer(...) end,
 		free = function() return not flag.panel and not flag.placing end, setPanel = function(id) setPanel(id) end,
 	}

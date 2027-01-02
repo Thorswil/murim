@@ -21,8 +21,8 @@ p.town.Constitution="WindBody" PL.PlayerRemoving:Fire(PA) run(3) check("sauvée"
 for _,bad in {"Zzz",5,{},true} do PL.PlayerRemoving:Fire(PA) run(3) DB.Joueur_11.Town.Constitution=bad PL.PlayerAdded:Fire(PA) run(3) p=cx.profiles[PA] if not (p.loaded and CFG.Constitutions[p.town.Constitution]) then check("valeur folle "..tostring(bad),false) end end
 PL.PlayerRemoving:Fire(PA) run(3) DB.Joueur_11=nil PL.PlayerAdded:Fire(PA) run(3) p=cx.profiles[PA] check("profil neuf : aucun corps, purge à 0, pas de plantage",p.loaded and p.town.Constitution==nil and p.town.Pills.Purge==0 and COMM.getResist({player=PA},"Poison")==1)
 for _,e in cx.ents do if e.player==PA then me=e end end studio=true
-check("naissance",A("admin","naitreOrphelin") and CFG.Constitutions[p.town.Constitution]~=nil) run(80) check("remise à zéro",A("admin","reset") and p.town.Constitution==nil)
-A("admin","naitreOrphelin") run(80) p.birth.Talent="Ordinaire" p.town.Constitution="Ordinaire" for i=1,12 do local ok,msg=A("admin","corps") if i==1 then print(msg) check("admin : corps suivant",ok and p.town.Constitution=="Celeste") end end check("le tour complet",p.town.Constitution=="Ordinaire") me.invuln=0
+check("naissance",A("admin","naitreMarchand") and CFG.Constitutions[p.town.Constitution]~=nil) run(80) check("remise à zéro",A("admin","reset") and p.town.Constitution==nil)
+A("admin","naitreMarchand") run(80) p.birth.Talent="Ordinaire" p.town.Constitution="Ordinaire" for i=1,12 do local ok,msg=A("admin","corps") if i==1 then print(msg) check("admin : corps suivant",ok and p.town.Constitution=="Celeste") end end check("le tour complet",p.town.Constitution=="Ordinaire") me.invuln=0
 -- résistances
 local R=function(id,k) p.town.Constitution=id return COMM.getResist(me,k) end
 check("immunités",R("NineYin","Gel")==0 and R("NineYang","Brulure")==0 and R("MyriadPoison","Poison")==0) check("faiblesses",near(R("NineYin","Brulure"),1.2) and near(R("NineYang","Gel"),1.2)) check("Céleste et Diamant",near(R("Celeste","Poison"),.5) and near(R("Celeste","Brulure"),.5) and near(R("DiamondBody","Slow"),.3) and R("Ordinaire","Slow")==1)

@@ -38,10 +38,10 @@ check("une offre ne sert qu'une fois",not A(PB,"repondre",true)) for i=1,3 do ok
 made={} ok,msg=A(PA,"call") local hs=0 for _,x in cx.ents do if x.ally==PA then hs+=1 end end check("ils viennent : "..hs,ok and hs==3) run(5)
 -- renaissance
 pr[PB].cultivation.Neigong="Demon" pr[PA].town.Owned.Culte=100 pr[PA].town.Outfit="Culte" pr[PA].line.Prize=100 studio=true
-ok,msg=A(PA,"admin","naitreOrphelin") check("renaître chef : "..msg,pr[PA].faction==nil and #pr[PA].line.Heirs==0 and pr[PA].town.Outfit==nil and pr[PA].line.Prize==100) check("l'héritier l'apprend",pr[PB].line.Master==nil and pr[PB].cultivation.Neigong~="Demon") run(80)
+ok,msg=A(PA,"admin","naitreMarchand") check("renaître chef : "..msg,pr[PA].faction==nil and #pr[PA].line.Heirs==0 and pr[PA].town.Outfit==nil and pr[PA].line.Prize==100) check("l'héritier l'apprend",pr[PB].line.Master==nil and pr[PB].cultivation.Neigong~="Demon") run(80)
 PL.PlayerRemoving:Fire(PA) run(2) check("et la sauvegarde le sait",DB.Joueur_11.Faction==nil and DB.Joueur_11.Line.Prize==100) PL.PlayerAdded:Fire(PA) run(3) check("prime relue",PA.at.Contrat==100) pr[PA].line.Prize=0 LIGM.show(PA,pr[PA])
 -- infiltré
-pr[PC].faction={Id="Culte",Merit=0,Rank=5,Day=0} pr[PC].spy.Mole={For="Alliance",In="Culte",Heat=0,N=0,Keep={Id="Wudang",Merit=9,Rank=5,Day=0}} check("un espion n'est pas chef",LIGM.realm(pr[PC])==nil) A(PC,"admin","naitreOrphelin") check("renaître efface aussi la vraie maison d'un espion",pr[PC].faction==nil and pr[PC].spy.Mole==nil) run(80)
+pr[PC].faction={Id="Culte",Merit=0,Rank=5,Day=0} pr[PC].spy.Mole={For="Alliance",In="Culte",Heat=0,N=0,Keep={Id="Wudang",Merit=9,Rank=5,Day=0}} check("un espion n'est pas chef",LIGM.realm(pr[PC])==nil) A(PC,"admin","naitreMarchand") check("renaître efface aussi la vraie maison d'un espion",pr[PC].faction==nil and pr[PC].spy.Mole==nil) run(80)
 -- sa propre secte
 local S={Name="Lotus",Motto="",Color=2,Shape=1,Glyph=1,Ranks=table.clone(CFG.DefaultRanks)} for k,l in {Weapon=CFG.Weapons,Philosophy=CFG.Philosophies,Ban=CFG.Bans} do for id in l do S[k]=id break end end local clean=CFG.ValidateSect(S)
 pr[PA].sect=clean check("secte d'essai",clean~=nil) run(4) all(chief("Wudang")) check("être chef de sa secte",LIGM.realm(pr[PA])=="")

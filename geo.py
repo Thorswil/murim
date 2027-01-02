@@ -1,11 +1,11 @@
 import re
-inst=open('/home/user/murim/murim_v36e.lua').read()
+inst=open('/home/user/murim/murim_v36g.lua').read()
 build=open('/home/user/murim/src/Build.lua').read()
 from cfg import cfg as _c
 cfg=_c()
 cut=inst.index('-- Scripts du jeu')
 a=inst.index('local folder = Instance.new'); b=inst.index('local rng = Random.new(7)')
-inst=inst[:a]+'local Config=(function() '+cfg+' end)() local Build=(function() '+build+' end)()\n'+inst[b:]; inst=inst.replace('if not Relief.Skip then','if false then').replace('	Relief.chunk = chunk','	RELIEF = Relief CONFIG = Config Relief.chunk = chunk'); cut=inst.index('-- Scripts du jeu')
+inst=inst[:a]+'local Config=(function() '+cfg+' end)() local Build=(function() '+build+' end)()\n'+inst[b:]; inst=inst.replace('if not Relief.Skip then','if false then').replace('	Relief.chunk = chunk','	RELIEF = Relief CONFIG = Config Relief.chunk = chunk'); inst=inst.replace('game:GetService("HttpService"):GenerateGUID(false)','"jeton"').replace('ReplicatedStorage:GetAttribute("MurimInstallation")','turn'); cut=inst.index('-- Scripts du jeu')
 pre=r'''
 local V={} V.__index=function(s,k) if k=="Magnitude" then return math.sqrt(s.X^2+s.Y^2+s.Z^2) elseif k=="Unit" then local m=s.Magnitude return V.new(s.X/m,s.Y/m,s.Z/m) end return V[k] end
 function V.new(x,y,z) return setmetatable({X=x or 0,Y=y or 0,Z=z or 0},V) end

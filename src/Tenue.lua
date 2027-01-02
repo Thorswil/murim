@@ -3,6 +3,7 @@
 -- S : ce que le script du serveur partage avec ses modules (voir « share » dans Server.lua)
 return function(S)
 	local Config, alive, folder, now, profiles, town = S.Config, S.alive, S.folder, S.now, S.profiles, S.town
+	local Cultivation = S.Cultivation
 
 	------------------------------------------------------------------
 	-- Arme tenue en main
@@ -228,7 +229,7 @@ return function(S)
 		{ "LeftUpperLeg", "Left Leg", "B", 0.1 }, { "RightUpperLeg", "Right Leg", "B", 0.1 }, { "LeftLowerLeg", "", "C", 0.12 }, { "RightLowerLeg", "", "C", 0.12 },
 	}
 	function town.crest(part, glyph, image) pcall(function() require(folder:WaitForChild("Gens")).Crest(part, glyph, image) end) end
-	-- Entrer dans une maison, par la naissance ou par son registre : sa tenue, son emblème et son arme, une seule fois.
+	-- Entrer dans une maison, par la naissance ou par son registre : sa tenue, son emblème, son arme et son souffle, une seule fois.
 	-- Rien n'est refait au chargement ni à la réapparition : ensuite, le joueur s'habille et s'arme comme il veut.
 	function town.house(player, p, id)
 		local w, e = p.town, p.ent
@@ -249,6 +250,9 @@ return function(S)
 			if m and m.Stars == 0 then m.Stars, m.Xp = 1, 0 end
 			if e then e.buffer, e.starts, e.pending = "", {}, nil end
 		end
+		-- Et son souffle, sauf si l'on en fait déjà circuler un meilleur, gagné ailleurs
+		local breath = p.cultivation.Neigong
+		if Cultivation.Neigong[id] and (not breath or breath == "Commun") then p.cultivation.Neigong = id end
 		p.dirty = true
 		if not e then return end
 		town.wield(e)

@@ -158,14 +158,20 @@ function Build.dummy(parent, cf, name, strikes)
 end
 
 -- Ressource à récolter
-function Build.node(parent, kind, cf, rng, label)
+function Build.node(parent, kind, cf, rng, label, pile)
 	local m = Instance.new("Model")
 	m.Name = kind
 	m:SetAttribute("Type", kind)
 	m:SetAttribute("X", cf.Position.X)
 	m:SetAttribute("Z", cf.Position.Z)
 	local target
-	if kind == "Bois" then
+	if kind == "Bois" and pile then -- bûches empilées, ou branches tombées
+		for i, at in ipairs({ { -1.1, 0.5 }, { 0, 0.5 }, { 1.1, 0.5 }, { -0.55, 1.4 }, { 0.55, 1.4 } }) do
+			local long = rng:NextNumber(4.6, 5.6)
+			local log = part(m, Vector3.new(long, 1, 1), cf * CFrame.new(at[1], at[2], rng:NextNumber(-0.3, 0.3)) * CFrame.Angles(0, math.pi / 2, 0), i % 2 == 0 and Color3.fromRGB(112, 78, 50) or Color3.fromRGB(94, 64, 42), M.Wood, { Shape = Enum.PartType.Cylinder })
+			if i == 2 then target = log end
+		end
+	elseif kind == "Bois" then
 		for i = 1, 4 do
 			local h = rng:NextNumber(9, 14)
 			local at = cf * CFrame.new(math.cos(i * 1.6) * 1.1, h / 2, math.sin(i * 1.6) * 1.1)
@@ -185,7 +191,7 @@ function Build.node(parent, kind, cf, rng, label)
 		end
 	end
 	target.Name = "Cible"
-	Build.prompt(target, "Récolter", label, 0.6, 11)
+	Build.prompt(target, pile and "Ramasser" or "Récolter", label, 0.6, 11)
 	m.Parent = parent
 	return m
 end

@@ -65,7 +65,7 @@ run(12) check("les protecteurs viennent",has("Embuscade")) go(far) run(30)
 -- quitter
 local gr ok,msg=A("quit") check("quitter le Culte : "..msg,ok and last.Faction==nil and last.Cult.Neigong~=nil)
 -- sauvegarde
-go(far) run(3) local R0,F0=last.Cult.Realm,last.Cult.Neigong reg("CoursDeau") ok,msg=A("join","CoursDeau") check("pirate : "..msg,ok) go(far) run(1) PL.PlayerRemoving:Fire(PA) run(2) check("tout est gardé",DB.Joueur_11.Cultivation.Realm==R0 and DB.Joueur_11.Faction.Id=="CoursDeau") PL.PlayerAdded:Fire(PA) run(3) check("et relu",last.Cult.Realm==R0 and last.Faction.Id=="CoursDeau" and last.Cult.Neigong==F0)
+go(far) run(3) local R0,F0=last.Cult.Realm,last.Cult.Neigong reg("CoursDeau") ok,msg=A("join","CoursDeau") check("pirate : "..msg,ok) go(far) run(1) PL.PlayerRemoving:Fire(PA) run(2) check("tout est gardé",DB.Joueur_11.Cultivation.Realm==R0 and DB.Joueur_11.Faction.Id=="CoursDeau") PL.PlayerAdded:Fire(PA) run(3) check("et relu",last.Cult.Realm==R0 and last.Faction.Id=="CoursDeau" and last.Cult.Neigong==((F0==nil or F0=="Commun") and "CoursDeau" or F0))
 check("remise à zéro",A("admin","reset") and last.Cult.Realm==1 and last.Faction==nil and h.MaxHealth==100)
 '''
 open('/tmp/tv.lua','w').write(m)

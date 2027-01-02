@@ -119,7 +119,7 @@ return function(ctx)
 			law.remember(player, p)
 		end
 		fxEvent:FireClient(player, "serment", { Id = id, Rank = F.RankName(id, 1) })
-		return done(player, p, "Ton nom est dans le registre : " .. F.RankName(id, 1) .. ". Sa tenue et son arme sont à toi.")
+		return done(player, p, "Ton nom est dans le registre : " .. F.RankName(id, 1) .. ". Sa tenue, son arme et son souffle sont à toi.")
 	end
 	function ctx.actions.quit(player, p)
 		local f = p.faction
@@ -130,6 +130,8 @@ return function(ctx)
 		if p.cultivation.Neigong == f.Id and not p.arts[f.Id] then p.cultivation.Neigong = "Commun" end
 		if p.ent then ctx.applyBody(p.ent, false) end
 		ctx.unhouse(p, f.Id)
+		-- Élevé là sans l'avoir choisi, et rien reçu depuis : on peut partir la tête haute
+		if p.birth and Config.RaisedBy[p.birth.Origin] == f.Id and f.Rank == 1 and f.Merit == 0 then return done(player, p, house[f.Id].Name .. " te laisse aller. « La porte reste ouverte. »") end
 		law.offend(player, p, f.Id, F.LeavePrice[f.Id] or 25)
 		return done(player, p, house[f.Id].Name .. " ne te pardonne pas ton départ.")
 	end

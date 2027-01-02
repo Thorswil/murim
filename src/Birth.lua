@@ -244,7 +244,7 @@ local SHOTS = {}
 function SHOTS.Orphelin(x)
 	return {
 		{
-			Time = 7, Clock = 0.5, Rain = true, Title = "Une nuit de pluie", Text = "On te dépose devant un temple. Personne ne se retourne.",
+			Time = 7, Clock = 0.5, Rain = true, Title = "Une nuit de pluie", Text = "On te dépose devant le temple de Shaolin. Un moine ouvre.",
 			Cam = { Vector3.new(-13, 5, -20), Vector3.new(-5, 3.2, -7), Vector3.new(0, 2, 3) },
 			Make = function(set)
 				Build.part(set, Vector3.new(2.6, 1.1, 1.8), at(0, 0.9, 0), rgb(165, 125, 75), M.WoodPlanks)

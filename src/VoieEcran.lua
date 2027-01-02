@@ -14,7 +14,7 @@ return function(ctx)
 	-- Le souffle : une petite jauge, seulement quand elle sert
 	------------------------------------------------------------------
 	local live = {}
-	local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -176), Size = UDim2.new(0, 340, 0, 62), BackgroundColor3 = INK, BackgroundTransparency = 0.35, Visible = false }, gui)
+	local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -58), Size = UDim2.new(0, 340, 0, 62), BackgroundColor3 = INK, BackgroundTransparency = 0.35, Visible = false }, gui)
 	round(box, 8)
 	local title = label({ Position = UDim2.new(0, 10, 0, 5), Size = UDim2.new(1, -20, 0, 18), Text = "", TextSize = 14, TextXAlignment = MID }, box)
 	local back = make("Frame", { Position = UDim2.new(0, 12, 0, 27), Size = UDim2.new(1, -24, 0, 6), BackgroundColor3 = OFF, BorderSizePixel = 0 }, box)
@@ -22,7 +22,13 @@ return function(ctx)
 	local fill = make("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = GOLD, BorderSizePixel = 0 }, back)
 	round(fill, 3)
 	local under = label({ Position = UDim2.new(0, 10, 0, 37), Size = UDim2.new(1, -20, 0, 18), Text = "", TextSize = 12, Font = Enum.Font.Gotham, TextXAlignment = MID }, box)
-	local go = button({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -244), Size = UDim2.new(0, 240, 0, 40), Text = "", BackgroundColor3 = Color3.fromRGB(170, 120, 30), Visible = false }, gui)
+	local go = button({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -128), Size = UDim2.new(0, 240, 0, 40), Text = "", BackgroundColor3 = Color3.fromRGB(170, 120, 30), Visible = false }, gui)
+	-- Tout en bas, sous le personnage. Au doigt, un peu à gauche : les boutons gardent leur coin
+	local function seat()
+		local finger = ctx.touch()
+		local x = finger and -80 or 0
+		box.Position, go.Position = UDim2.new(0.5, x, 1, finger and -8 or -58), UDim2.new(0.5, x, 1, finger and -62 or -128)
+	end
 	local trial
 	local function sickness()
 		local out = {}
@@ -33,6 +39,7 @@ return function(ctx)
 	local red = make("ColorCorrectionEffect", { Name = "MurimDeviation", TintColor = Color3.new(1, 1, 1), Enabled = false }, Lighting)
 	local blur = make("BlurEffect", { Name = "MurimTrouble", Size = 0, Enabled = false }, Lighting)
 	local function draw()
+		seat()
 		local sitting = player:GetAttribute("Medite") and live.Realm ~= nil
 		local sick = sickness()
 		box.Visible = (sitting or sick ~= "") and not trial

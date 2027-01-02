@@ -764,7 +764,7 @@ function town.quick(p, e, slot)
 end
 
 -- Arme en main, tenue, armure, ceinture et blason du joueur : module Tenue
-share({ Config = Config, alive = alive, folder = folder, now = now, profiles = profiles, town = town })
+share({ Config = Config, Cultivation = Cultivation, alive = alive, folder = folder, now = now, profiles = profiles, town = town })
 local tenue = part("Tenue")
 local giveWeapon, starterTech, dress = tenue.giveWeapon, tenue.starterTech, tenue.dress
 
@@ -1063,12 +1063,13 @@ local function unpackData(player, p, data)
 	town.confort.unpack(p, data)
 	for _, m in ipairs(town.lots) do if m.unpack then m.unpack(p, data, int) end end
 	if data.Teinte ~= 1 and p.faction and p.art ~= p.faction.Id then p.art = p.arts[p.faction.Id] and p.faction.Id or nil end -- parties d'avant : un art d'une autre vie teintait encore le Qi
-	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) if id == "Commun" then return c.Realm >= 2 end return voie.knows(p, id) end)
 	local b = data.Birth
 	if type(b) == "table" and Config.Origins[b.Origin] and Config.Talents[b.Talent] then
 		p.birth = { Origin = b.Origin, Talent = b.Talent, Family = b.Origin == "Famille" and (int(b.Family, 1, #Config.Families) or 1) or nil }
 		if not p.town.Constitution then p.town.Constitution, p.dirty = Config.DrawBody(Random.new():NextNumber()), true end -- né avant les constitutions : un seul tirage, gardé
 	end
+	-- Après la naissance et la faction : ce sont elles qui disent quel souffle on connaît
+	p.cultivation = Cultivation.Unpack(data.Cultivation, function(id, c) if id == "Commun" then return c.Realm >= 2 end return voie.knows(p, id) end)
 	if type(data.Techs) == "table" then
 		p.techs = {}
 		for i = 1, Config.Slots do
@@ -1090,7 +1091,9 @@ end
 local function loadProfile(player, p)
 	local ok, data, busy = false, nil, false
 	if store then
-		for i = 1, 4 do
+		-- Un autre serveur tient encore la sauvegarde (changement d'appareil, coupure) : on attend qu'il la rende, ou que son verrou expire
+		local since, fails, said = os.clock(), 0, -math.huge
+		while profiles[player] == p do
 			busy = false
 			ok, data = retry(function()
 				return store:UpdateAsync("Joueur_" .. player.UserId, function(old)
@@ -1101,8 +1104,21 @@ local function loadProfile(player, p)
 					return old
 				end)
 			end)
-			if not ok or not busy or profiles[player] ~= p then break end
-			task.wait(4)
+			if ok and not busy then break end
+			if not ok then
+				fails += 1
+				if fails >= 4 then break end
+			elseif os.clock() - since > LOCK_LIFE + 20 then
+				break
+			elseif os.clock() - said > 20 then
+				said = os.clock()
+				tell(player, "Ta sauvegarde est encore ouverte ailleurs : elle arrive, patiente un peu")
+			end
+			task.wait(ok and 7 or 4)
+		end
+		if ok and busy and profiles[player] == p then
+			player:Kick("Ta sauvegarde est encore ouverte ailleurs. Reviens dans deux minutes : rien n'est perdu.")
+			return -- jamais de personnage vide à la place du vrai
 		end
 	end
 	if profiles[player] ~= p then
@@ -1130,6 +1146,8 @@ local function loadProfile(player, p)
 			restoreLand(player, p, { X = old.X, Z = old.Z, Turn = math.deg(math.atan2(old.X, old.Z)) })
 		end
 	end
+	-- Membre d'une maison depuis une partie d'avant, jamais équipé par elle : c'est fait maintenant, une fois
+	if p.birth and p.faction and not p.town.Owned[p.faction.Id] and not (p.spy and p.spy.Mole) then town.house(player, p, p.faction.Id) end
 	player:SetAttribute("Arme", p.weapon)
 	if p.ent and alive(p.ent) then
 		giveWeapon(p.ent, p.weapon)
@@ -1434,7 +1452,15 @@ function birth.start(player, p, origin)
 	p.town.Constitution, p.last = Config.DrawBody(luck:NextNumber()), nil
 	p.art, p.color = nil, 1 -- les arts gagnés restent acquis, mais le Qi repart de la nouvelle maison
 	-- Né dans une maison, on en porte la tenue et l'emblème ; son Qi vient de Config.QiOf
-	local robe = Config.BirthHouse(p.birth) or origin == "Disciple" and "Disciple" or nil
+	-- Recueilli par une maison : son nom est au registre dès maintenant, sans épreuve ni réputation
+	local raised = Config.RaisedBy[origin]
+	if raised then
+		p.faction = { Id = raised, Merit = 0, Rank = 1, Day = 0 }
+		p.grudge[raised] = nil
+		if p.quests then p.quests.Passe[raised] = true end
+		law.remember(player, p)
+	end
+	local robe = raised or Config.BirthHouse(p.birth) or origin == "Disciple" and "Disciple" or nil
 	for _, d in ipairs(Config.Domains) do if not p.arts[d.Id] then p.town.Owned[d.Id] = nil end end -- les tenues prêtées par l'ancienne vie
 	if robe then town.house(player, p, robe) end
 	town.glow(e, p)

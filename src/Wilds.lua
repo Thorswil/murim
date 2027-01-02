@@ -380,4 +380,37 @@ do
 		end
 	end
 	wild.into(nil)
+	-- Du bois à ramasser : au bord des chemins, et près du registre de chaque secte
+	local function pile(x, z)
+		local y = clear(x, z, 3) and soil(x, z, 3, 2.4)
+		if not y then return false end
+		local at = V3(x, y, z)
+		table.insert(used, { at, 5 })
+		Build.node(nodes, "Bois", CF(at) * rad(0, rng:NextNumber(0, 180), 0), rng, "Tas de bois", true)
+		return true
+	end
+	for _, relay in ipairs(Config.Relays) do
+		if relay.X > 1010 and not relay.Hidden then
+			local n = 0
+			for k = 0, 71 do
+				local a, r = k * 2.4, 32 + k * 1.1
+				if n < 4 and pile(relay.X + math.cos(a) * r, relay.Z + math.sin(a) * r) then n += 1 end
+			end
+		end
+	end
+	for _, road in ipairs(Config.Roads) do
+		for i = 2, #road - 1 do
+			local a, b = V3(road[i][1], 0, road[i][2]), V3(road[i + 1][1], 0, road[i + 1][2])
+			if a.X > 1010 then
+				local dir, len = (b - a).Unit, (b - a).Magnitude
+				for step = 70, len - 20, 190 do
+					local s = step % 380 < 190 and 1 or -1
+					for try = 0, 4 do
+						local at = a + dir * (step + try * 9) + V3(-dir.Z, 0, dir.X) * s * (road[1] / 2 + 13)
+						if pile(at.X, at.Z) then break end
+					end
+				end
+			end
+		end
+	end
 end

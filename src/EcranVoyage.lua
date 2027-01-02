@@ -99,6 +99,31 @@ do
 	end)
 	-- Tout le monde voit le souffle sous les pieds, et la course bras en arrière
 	local nextPuff, leaning = 0, {}
+	-- La couleur de son Qi : sa maison, sinon celle qu'il a choisie
+	local function qiOf(other, model)
+		if other == player then return Config.QiColor(state) end
+		local soul = Config.QiAttr[model:GetAttribute("Souffle") or ""]
+		return soul and soul.Main or Config.Colors[other:GetAttribute("Couleur") or 1].Color
+	end
+	-- La traînée de la course : un ruban de Qi dans le dos, qui s'éteint avec elle
+	local trails = setmetatable({}, { __mode = "k" }) -- [corps] = ruban
+	local function streak(model, body, color)
+		local t = trails[model]
+		if not t or t.Parent ~= body then
+			local a = make("Attachment", { Position = Vector3.new(0, 0.9, 0.5) }, body)
+			local b = make("Attachment", { Position = Vector3.new(0, -1.1, 0.5) }, body)
+			t = make("Trail", {
+				Name = "TraineeQi", Attachment0 = a, Attachment1 = b, LightEmission = 0.5, Lifetime = 0.45, MinLength = 0.1, FaceCamera = true,
+				Transparency = NumberSequence.new(0.45, 1), WidthScale = NumberSequence.new(1, 0.15),
+			}, body)
+			trails[model] = t
+		end
+		if t:GetAttribute("Teinte") ~= color then
+			t:SetAttribute("Teinte", color)
+			t.Color = ColorSequence.new(color)
+		end
+		if not t.Enabled then t.Enabled = true end
+	end
 	RunService.Stepped:Connect(function()
 		local puff = os.clock() > nextPuff
 		if puff then nextPuff = os.clock() + 0.28 end
@@ -108,10 +133,13 @@ do
 			if body and model:GetAttribute("Leger") and body.AssemblyLinearVelocity.Magnitude > 18 and near(body.Position) then
 				leaning[model] = true
 				if not posing[model] then applyPose(model, { W = { -16 }, N = { 14 }, RS = { -46, 0, 14 }, RE = { 14 }, LS = { -46, 0, -14 }, LE = { 14 } }, 0.85) end
-				if puff then fx.ring(body.Position - Vector3.new(0, 2.7, 0), (Config.QiAttr[body.Parent:GetAttribute("Souffle") or ""] or { Main = Config.Colors[other:GetAttribute("Couleur") or 1].Color }).Main, 0.6, 3.6, 0.35) end
+				local color = qiOf(other, model)
+				streak(model, body, color)
+				if puff then fx.ring(body.Position - Vector3.new(0, 2.7, 0), color, 0.6, 3.6, 0.35) end
 			elseif model and leaning[model] then
 				leaning[model] = nil
 				relax(model)
+				if trails[model] then trails[model].Enabled = false end
 			end
 		end
 	end)

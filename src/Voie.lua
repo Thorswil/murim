@@ -233,7 +233,7 @@ return function(ctx)
 	function voie.knows(p, id)
 		if id == "Commun" then return p.cultivation == nil or p.cultivation.Realm >= 2 end
 		if id == "Demon" then return not (p.spy and p.spy.Mole) and F.Demonic(p.faction, p.line) end -- le chef du Culte et son héritier
-		return p.arts[id] ~= nil or p.faction ~= nil and p.faction.Id == id and p.faction.Rank >= 2
+		return p.arts[id] ~= nil or p.faction ~= nil and p.faction.Id == id or Config.BirthHouse(p.birth) == id -- dès le premier rang, ou de naissance
 	end
 	function ctx.actions.neigong(player, p, id)
 		local e, c = p.ent, p.cultivation

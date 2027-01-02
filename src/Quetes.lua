@@ -31,7 +31,7 @@ do
 	local function give(text, cost) return { Text = text, Do = "Donner", Give = cost } end
 	-- Deux gestes par maison, qui lui ressemblent
 	Config.Entries = {
-		Shaolin = { sit("Assieds-toi près de la porte et tais-toi vingt secondes.", "#Shaolin"), give("Offre 10 bois pour le feu des cuisines.", { Bois = 10 }) },
+		Shaolin = { sit("Assieds-toi près de la porte et tais-toi vingt secondes.", "#Shaolin"), give("Offre 10 bois pour le feu des cuisines. Il y en a des tas dehors, autour du relais.", { Bois = 10 }) },
 		MontHua = { beat("Une épée qui fleurit coupe aussi. Bats 4 bandits.", "Bandit", 4), sit("Reviens devant la porte et médite jusqu'à oublier les bandits.", "#MontHua") },
 		Peng = { beat("Peng ne lit pas les lettres de recommandation. Bats 6 bandits.", "Bandit", 6) },
 		Namgung = { go("Va voir la Plaine des Mille Lames, et souviens-toi qui a perdu.", "@Plaine des Mille Lames", 95), beat("Une route sûre, voilà une preuve. Bats 4 bandits.", "Bandit", 4) },
