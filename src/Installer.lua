@@ -1,5 +1,5 @@
 --[[
-	JEU MURIM - Arène de test, version 22
+	JEU MURIM - Arène de test, version 39
 	À coller dans la Command Bar de Roblox Studio, en mode ÉDITION, dans un NOUVEAU projet Baseplate.
 	Relançable : supprime d'abord l'ancienne arène. Ctrl+Z annule l'installation.
 ]]
