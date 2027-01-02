@@ -476,6 +476,12 @@ local function strike(a, b, damage, opts)
 		damage *= b.veil or 1
 	end
 	damage = math.max(1, math.floor(damage + 0.5))
+	-- Le plafond compte tout le lancer, bonus compris : ses trois frappes ensemble ne retirent jamais plus de DamageCap % de la vie d'un joueur
+	if bp and opts.Purse and Config.CapTotal then
+		local left = math.max(0, math.floor(b.hum.MaxHealth * Config.DamageCap / 100) - (opts.Purse[b] or 0))
+		damage = math.min(damage, left)
+		opts.Purse[b] = (opts.Purse[b] or 0) + damage
+	end
 	if b.static then
 		b.hum.Health = math.max(1, b.hum.Health - damage)
 		b.lastHit = t
@@ -702,7 +708,7 @@ local function castTechnique(e, tech)
 			e.reduce = now() + 3
 			fxEvent:FireAllClients("shield", { Model = e.model, Color = color, Time = 3 })
 		end
-		local landed = false
+		local landed, purse = false, {} -- purse : ce que ce lancer a déjà retiré à chacun
 		for i = 1, r.Hits do
 			if e.token ~= token or not alive(e) then break end
 			fxEvent:FireAllClients("tech", {
@@ -711,7 +717,7 @@ local function castTechnique(e, tech)
 			})
 			for _, b in ipairs(findTargets(e, r.Range, r.Angle, r.Targets)) do
 				local hit = strike(e, b, r.Damage / r.Hits, {
-					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color, Qi = look, Sword = weaponId == "Epee",
+					Break = r.Break, Knock = r.Knock, Stun = 0.35, Tech = true, Color = color, Qi = look, Purse = purse, Sword = weaponId == "Epee",
 				})
 				if hit and i == 1 then brain.element(e, b, soul) end
 				landed = landed or hit
@@ -1652,6 +1658,8 @@ workshop.OnServerInvoke = function(player, kind, slot, spec)
 		sendState(player)
 		return true, "Technique oubliée."
 	elseif kind == "create" then
+		local there = p.techs[slot]
+		if there and (there.Book or there.Base) then return false, "« " .. there.Name .. " » occupe cette place : oublie-la d'abord, ou prends une place libre." end
 		local others = {}
 		for i, tech in pairs(p.techs) do
 			if i ~= slot then others[i] = tech end

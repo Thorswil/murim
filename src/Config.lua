@@ -7,6 +7,7 @@ Config.MaxQi = 100
 Config.Budget = 10 -- points à répartir
 Config.MaxStat = 5 -- maximum par ligne
 Config.DamageCap = 45 -- une technique ne retire jamais plus de 45 % de la vie d'un joueur
+Config.CapTotal = true -- ce plafond compte aussi les bonus du combat (contre, garde brisée, royaume, aura) et les trois frappes d'une technique rapide. false : il ne vaut qu'avant les bonus
 Config.Slots = 10 -- au plus. On commence avec 3, le reste s'ouvre avec l'expérience martiale
 Config.SlotNeed = { 0, 0, 0, 8, 16, 26, 38, 52, 68, 86 }
 -- Expérience martiale : les étoiles de ses techniques, plus ses arts externes

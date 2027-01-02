@@ -1,5 +1,5 @@
 import re,subprocess
-t=open('/home/user/murim/murim_v39.lua').read()
+t=open('/home/user/murim/murim_v40.lua').read()
 open('/tmp/all.lua','w').write(t)
 L=re.findall(r'\[==\[(.*?)\]==\]',t,re.S)
 for i,x in enumerate(L+[t]):

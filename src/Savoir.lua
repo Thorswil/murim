@@ -46,9 +46,16 @@ return function(ctx)
 		if tech.Vfx and tech.Vfx ~= own and lore.styles(p)[tech.Vfx] then return tech.Vfx end
 		return own
 	end
+	-- Sa technique de base, si on l'a oubliée : la maison dont elle vient
+	local function lost(p)
+		local id = place(p) or Config.BirthHouse(p.birth)
+		if not id or not Config.HouseTechs[id] then return nil end
+		for _, t in pairs(p.techs) do if t.Base == id then return nil end end
+		return id
+	end
 	-- Ce que l'écran a le droit de montrer
 	function lore.view(p)
-		local out = { Techs = {}, Methods = {}, Vfx = lore.styles(p), House = place(p) or Config.BirthHouse(p.birth) }
+		local out = { Techs = {}, Methods = {}, Vfx = lore.styles(p), Lost = lost(p), House = place(p) or Config.BirthHouse(p.birth) }
 		for id in pairs(Config.BookTechs) do if lore.knows(p, id) then out.Techs[id] = true end end
 		for id in pairs(Config.BookMethods) do if lore.method(p, id) then out.Methods[id] = true end end
 		return out
@@ -68,7 +75,7 @@ return function(ctx)
 		if type(raw.Techs) == "table" then for old, id in pairs(Config.OldTechs) do if raw.Techs[old] == true then raw.Techs[id] = true end end end
 		p.lore = { Techs = keep(raw.Techs, Config.BookTechs), Methods = keep(raw.Methods, C.Neigong), Studied = keep(raw.Studied, C.Neigong), Told = keep(raw.Told, Config.RareManuals), Kept = {} }
 		for id, m in pairs(type(raw.Kept) == "table" and raw.Kept or {}) do
-			if Config.BookTechs[id] and type(m) == "table" then p.lore.Kept[id] = lore.mastery(m) end
+			if (Config.BookTechs[id] or Config.HouseTechs[string.match(tostring(id), "^(%a+)Base$") or ""]) and type(m) == "table" then p.lore.Kept[id] = lore.mastery(m) end
 		end
 		p.loreSig = nil
 		-- Les livres lus avant que les livres n'enseignent vraiment : rien n'est perdu
@@ -168,8 +175,9 @@ return function(ctx)
 		return nil
 	end
 	function lore.place(p, id)
-		local spec = Config.BookTechs[id]
-		if not spec or not lore.knows(p, id) then return nil, "Tu n'as pas appris cette technique." end
+		local home = id == "Base" and lost(p) or nil
+		local spec = home and Config.HouseTechs[home] or Config.BookTechs[id]
+		if not spec or not home and not lore.knows(p, id) then return nil, "Tu n'as pas appris cette technique." end
 		for i, t in pairs(p.techs) do if t.Book == id then return nil, "« " .. spec.Name .. " » est déjà dans ton Atelier, place " .. i .. "." end end
 		local free
 		for i = 1, math.min(p.slots or 3, Config.Slots) do if not p.techs[i] then free = i break end end
@@ -177,7 +185,8 @@ return function(ctx)
 		local seq = combo(p, spec)
 		if not seq then return nil, "Toutes les suites sont prises : change celle d'une autre technique." end
 		local t = fresh(spec)
-		t.Book, t.Seq, t.Ready = id, seq, now() + 2
+		t.Book, t.Base, t.Seq, t.Ready = not home and id or nil, home, seq, now() + 2
+		if home then id = home .. "Base" end
 		if p.lore.Kept[id] then t.Mastery, p.lore.Kept[id] = p.lore.Kept[id], nil end -- déjà sue : les étoiles reviennent
 		p.techs[free] = t
 		p.dirty = true
@@ -186,9 +195,25 @@ return function(ctx)
 	-- Une technique quitte l'Atelier : sa maîtrise attend qu'on la reprenne
 	function lore.drop(p, slot)
 		local t = p.techs[slot]
-		if t and t.Book then p.lore.Kept[t.Book] = t.Mastery end
+		if t and (t.Book or t.Base) then p.lore.Kept[t.Book or t.Base .. "Base"] = t.Mastery end
 		p.techs[slot] = nil
 		p.dirty = true
+	end
+	-- Une technique de maison ou de livre garde son nom et ses chiffres ; seules sa suite de touches et son départ se changent
+	function ctx.actions.suite(player, p, v)
+		local slot = type(v) == "table" and v.Slot
+		local t = type(slot) == "number" and p.techs[slot]
+		if not t or not (t.Book or t.Base) then return false, "Cette place n'a pas de technique de maison." end
+		if ctx.fighting(p) then return false, "Pas en plein combat." end
+		local spec, others = table.clone(Config.TechSpec(t)), {}
+		spec.Seq, spec.Start = v.Seq, v.Start
+		for i, other in pairs(p.techs) do if i ~= slot then others[i] = other end end
+		local clean, why = Config.Validate(spec, others, Config.TierMargin)
+		if not clean then return false, why end
+		t.Seq, t.Start = clean.Seq, clean.Start
+		ctx.saveSoon(p)
+		ctx.sendState(player)
+		return true, "« " .. t.Name .. " » : nouvelle suite enregistrée."
 	end
 	-- Le style d'effets d'une technique : n'y touche à rien d'autre
 	function ctx.actions.vfx(player, p, v)

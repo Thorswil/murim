@@ -16,6 +16,8 @@ local function blank()
 	}
 end
 local draft = blank()
+local wanted -- technique que l'on vient de poser : l'atelier s'ouvre sur elle dès que le serveur répond
+local function official() return draft.Book ~= nil or draft.Base ~= nil end -- d'une maison ou d'un livre : nom et chiffres fixés
 local function loadSlot(i)
 	slot = i
 	draft = blank()
@@ -51,18 +53,34 @@ end
 do
 	local order, pool = lab.next(), {}
 	lab.onRefresh(function()
+		if wanted then
+			for _, tech in ipairs(state.Techs) do
+				if tech.Book == wanted or wanted == "Base" and tech.Base and tech.Base == (state.Learn or {}).House then
+					wanted = nil
+					loadSlot(tech.Slot)
+					break
+				end
+			end
+		end
 		local n, known, placed = 0, (state.Learn or {}).Techs or {}, {}
 		for _, tech in ipairs(state.Techs) do if tech.Book then placed[tech.Book] = true end end
-		for _, id in ipairs(Config.BookTechOrder) do
-			if known[id] and not placed[id] then
+		local list = (state.Learn or {}).Lost and { "Base" } or {}
+		for _, id in ipairs(Config.BookTechOrder) do if known[id] and not placed[id] then table.insert(list, id) end end
+		for _, id in ipairs(list) do
+			do
 				n += 1
 				local row = pool[n]
 				if not row then
 					row = { Button = button({ Size = UDim2.new(1, -4, 0, 38), LayoutOrder = order, Text = "", BackgroundColor3 = KEYCOLOR.L }, lab.List) }
 					pool[n] = row
-					row.Button.Activated:Connect(function() ask(lab, "savoir", row.Id) end)
+					row.Button.Activated:Connect(function()
+						local id = row.Id
+						if not ask(lab, "savoir", id) then return end
+						wanted = id
+						lab.refresh()
+					end)
 				end
-				local spec = Config.BookTechs[id]
+				local spec = id == "Base" and Config.HouseTechs[state.Learn.Lost] or Config.BookTechs[id]
 				row.Id, row.Button.Visible = id, true
 				row.Button.Text = "Poser « " .. spec.Name .. " »" .. (spec.Tier and "   ·   " .. Config.Tiers[spec.Tier].Name or "")
 			end
@@ -71,6 +89,13 @@ do
 	end)
 end
 lab.title("Nom")
+local fixed = {} -- { premier, dernier } : ce qui n'a de sens que pour une technique à soi
+local nameTag = lab.note(40, function()
+	local spec = official() and Config.TechSpec(draft)
+	return spec and "« " .. spec.Name .. " »" .. (spec.Tier and "\n" .. Config.Tiers[spec.Tier].Name .. ", art officiel" or "\nArt officiel") or ""
+end)
+lab.onRefresh(function() nameTag.Visible = official() end)
+table.insert(fixed, { lab.order + 1, lab.order + 1 })
 lab.input("Ex. : Pétales du Dernier Hiver", 30, function() return draft.Name end, function(v) draft.Name = v end)
 
 lab.title("Animation")
@@ -107,6 +132,7 @@ do
 		name.TextColor3 = look and look.Main or Config.Colors[state.Color].Color
 	end)
 end
+local first = lab.order + 1
 lab.title("Forme de l'aura")
 lab.choices(optionsList(Style.Shapes), function() return draft.Shape end, function(v) draft.Shape = v end, 4)
 lab.title("Couleur de l'aura")
@@ -164,6 +190,7 @@ for _, id in ipairs(Config.StatOrder) do
 	end)
 end
 
+table.insert(fixed, { first, lab.order })
 lab.title("Départ")
 do
 	local starts = {}
@@ -189,7 +216,19 @@ lab.note(66, function()
 end)
 local create = button({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -10), Size = UDim2.new(0.68, -18, 0, 40), Text = "Créer la technique", BackgroundColor3 = RED, TextSize = 17 }, lab.Frame)
 local forget = button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -10), Size = UDim2.new(0.32, -14, 0, 40), Text = "Oublier" }, lab.Frame)
-create.Activated:Connect(function() ask(lab, "create", slot, draft) end)
+create.Activated:Connect(function()
+	if official() then ask(lab, "suite", { Slot = slot, Seq = draft.Seq, Start = draft.Start }) else ask(lab, "create", slot, draft) end
+end)
+lab.onRefresh(function()
+	local mine = not official()
+	create.Text = mine and "Créer la technique" or "Enregistrer la suite"
+	reroll.Visible = mine
+	for _, c in ipairs(lab.List:GetChildren()) do
+		if c:IsA("GuiObject") then
+			for _, range in ipairs(fixed) do if c.LayoutOrder >= range[1] and c.LayoutOrder <= range[2] then c.Visible = mine end end
+		end
+	end
+end)
 forget.Activated:Connect(function()
 	if ask(lab, "delete", slot) then
 		draft = blank()

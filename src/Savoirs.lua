@@ -40,21 +40,21 @@ do
 		},
 		Shaolin = {
 			t("Base", "Bâton du Jeune Arhat", 6, L, "Lourd", 4, 3, 2, 1),
-			t("Avance", "Poing des 18 Arhats", 18, P, "Rapide", 4, 2, 3, 3),
-			t("Elite", "Bâton du Démon Soumis", nil, L, "Lourd", 5, 3, 4, 1),
-			t("Secret", "Paume du Bouddha", nil, P, "Lourd", 5, 4, 4, 1),
+			t("Avance", "Poing des Dix-Huit Gardiens", 18, P, "Rapide", 4, 2, 3, 3),
+			t("Elite", "Bâton du Gardien Indomptable", nil, L, "Lourd", 5, 3, 4, 1),
+			t("Secret", "Paume de l'Éveil Doré", nil, P, "Lourd", 5, 4, 4, 1),
 		},
 		Mendiants = {
 			t("Base", "Bâton du Mendiant", nil, L, "Fluide", 3, 3, 2, 2),
-			t("Avance", "Bâton du Chien Battu", 8, L, "Rapide", 3, 4, 3, 2),
+			t("Avance", "Bâton des Sept Déviations", 8, L, "Rapide", 3, 4, 3, 2),
 			t("Elite", "Paume de l'Écrasement", nil, P, "Lourd", 5, 3, 3, 2),
-			t("Secret", "18 Paumes qui Soumettent le Dragon", 18, P, "Lourd", 5, 5, 3, 1),
+			t("Secret", "Paumes des Dix-Huit Souffles Célestes", 18, P, "Lourd", 5, 5, 3, 1),
 		},
 		Wudang = {
 			t("Base", "Épée de la Paix", nil, E, "Defense", 3, 2, 3, 2),
-			t("Avance", "Épée du Taiji", 13, E, "Defense", 3, 3, 4, 2),
+			t("Avance", "Épée des Deux Souffles", 13, E, "Defense", 3, 3, 4, 2),
 			t("Elite", "Épée des Deux Polarités", nil, E, "Fluide", 4, 3, 3, 3),
-			t("Secret", "Art Interne du Grand Taiji", nil, P, "Defense", 4, 4, 5, 1, "WudangSecret"),
+			t("Secret", "Canon du Vide et de la Plénitude", nil, P, "Defense", 4, 4, 5, 1, "WudangSecret"),
 		},
 		Kunlun = {
 			t("Base", "Épée des Nuages Blancs", nil, E, "Fluide", 3, 3, 2, 2),
@@ -160,8 +160,8 @@ do
 		},
 		Potala = {
 			t("Base", "Bâton de Prière", nil, L, "Lourd", 4, 2, 3, 1),
-			t("Avance", "Poing du Vajra", 8, P, "Lourd", 5, 2, 4, 1),
-			t("Elite", "Cloche d'Or Inébranlable", nil, P, "Defense", 4, 3, 5, 1),
+			t("Avance", "Poing du Diamant Inébranlable", 8, P, "Lourd", 5, 2, 4, 1),
+			t("Elite", "Corps du Sanctuaire Doré", nil, P, "Defense", 4, 3, 5, 1),
 			t("Secret", "Art Tantrique du Grand Vajra", nil, P, "Lourd", 5, 4, 4, 1),
 		},
 		Hao = {
@@ -235,7 +235,7 @@ do
 	-- Celles du répertoire : From et Tier disent quelle maison les enseigne, et à quel palier
 	local function art(house, tier, m) m.From, m.Tier = house, tier return m end
 	Config.BookMethods.MontHuaElite = art("MontHua", "Elite", { Name = "Qi du Nuage Pourpre", Speed = 1.24, Qi = 15, Regen = 1.1, Calm = 0.92, Color = Color3.fromRGB(168, 110, 224), Text = "À l'aube, le souffle prend la couleur des nuages." })
-	Config.BookMethods.WudangSecret = art("Wudang", "Secret", { Name = "Art Interne du Grand Taiji", Speed = 1.22, Regen = 1.25, Calm = 1.15, Color = Color3.fromRGB(200, 214, 250), Text = "Le plein devient vide, le vide devient plein." })
+	Config.BookMethods.WudangSecret = art("Wudang", "Secret", { Name = "Canon du Vide et de la Plénitude", Speed = 1.22, Regen = 1.25, Calm = 1.15, Color = Color3.fromRGB(200, 214, 250), Text = "Le plein devient vide, le vide devient plein." })
 	Config.BookMethods.EmeiSecret = art("Emei", "Secret", { Name = "Art Interne de la Lune Pure", Speed = 1.25, Regen = 1.15, Calm = 1.05, Color = Color3.fromRGB(252, 226, 240), Text = "La lune ne force pas la marée." })
 	Config.BookMethods.QingchengSecret = art("Qingcheng", "Secret", { Name = "Art Interne du Vent d'Émeraude", Speed = 1.27, Regen = 1.12, Calm = 0.95, Color = Color3.fromRGB(70, 214, 150), Text = "Le pin plie, et le vent passe." })
 	Config.BookMethodOrder = { "Grue", "EpeeDivine", "MontHuaElite", "WudangSecret", "EmeiSecret", "QingchengSecret" }
