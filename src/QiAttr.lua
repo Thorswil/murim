@@ -1,6 +1,7 @@
 ------------------------------------------------------------------
 -- Le Qi de chaque maison : une seule table pour les couleurs, les effets et le pouvoir. Changer une ligne ici change tout.
 -- Main, Second : couleurs ; Kind : matière du Qi (voir QiEcran) ; Air : ce qui tombe du ciel dans le domaine ; Shape : forme des techniques (1 à 8) ;
+-- Les couleurs suivent VfxSectes ; Wudang, Hall de la Mort, Vallée de l'Enfer, Forêt Verte et Hao ont ici une teinte plus claire, lisible sur la barre de Qi
 -- Element : voir QiElements ; Wide : lames plus larges ; Moves : coup rapide, art de la maison, technique de zone, lame de Qi. L'ultime est Config.Arts[id].Tech.
 ------------------------------------------------------------------
 do
@@ -9,30 +10,30 @@ do
 		return { Main = main, Second = second, Kind = kind, Shape = shape, Element = element, Air = air, Moves = moves, Wide = wide }
 	end
 	Config.QiAttr = {
-		MontHua = qi(c(255, 170, 200), c(255, 245, 248), "Petale", 2, nil, "Petales", { "Premier bourgeon", "Branche fleurie sous le givre", "Mille pruniers en fleur", "Pétale tranchant" }),
-		Shaolin = qi(c(255, 190, 60), c(255, 236, 170), "Lumiere", 8, "Garde", nil, { "Poing droit de l'arhat", "Sceau du bronze", "La cloche résonne", "Paume à distance" }),
-		Wudang = qi(c(150, 210, 255), c(255, 255, 255), "Ruban", 4, "Garde", nil, { "Fil de soie", "Le doux vainc le dur", "Grand cercle du yin et du yang", "Ruban du ciel clair" }),
-		Tang = qi(c(40, 190, 110), c(140, 70, 190), "Vapeur", 3, "Poison", nil, { "Aiguille d'ombre", "Éventail de venin", "Brume aux cent poisons", "Vol d'aiguilles vertes" }),
-		Culte = qi(c(190, 20, 35), c(25, 12, 18), "Flamme", 7, "Brulure", "Cendres", { "Griffe du disciple noir", "Sang qui bout", "Cent mille âmes en colère", "Croissant du démon" }),
-		Namgung = qi(c(50, 95, 230), c(215, 225, 240), "Eclair", 1, "Onde", nil, { "Trait d'azur", "L'épée du souverain", "Le ciel s'effondre", "Croissant impérial" }, 1.35),
-		Peng = qi(c(225, 120, 45), c(150, 95, 50), "Roche", 6, "Poids", nil, { "Coup d'épaule du tigre", "Sabre qui fend la porte", "La montagne tombe", "Crevasse" }),
-		Mendiants = qi(c(200, 160, 75), c(240, 220, 160), "Vent", 4, "Onde", nil, { "Bâton du chien errant", "Le dragon lève la tête", "Ronde des cent bols", "Souffle du dragon" }),
-		Glace = qi(c(110, 225, 255), c(245, 252, 255), "Givre", 3, "Gel", "Neige", { "Éclat de givre", "Paume de l'hiver", "Lac gelé", "Croissant de glace" }),
-		Murong = qi(c(70, 190, 200), c(225, 245, 245), "Ruban", 8, "Garde", nil, { "Reflet furtif", "Étoiles déplacées", "Le lac se retourne", "Onde du miroir" }),
-		Zhuge = qi(c(150, 100, 215), c(235, 220, 255), "Lumiere", 8, "Onde", nil, { "Pion avancé", "Porte de l'effroi", "Formation des huit portes", "Trait du stratège" }),
-		Kunlun = qi(c(170, 205, 240), c(250, 252, 255), "Vent", 4, "Gel", "Neige", { "Pas du nuage", "Dragon des neiges", "Tempête des hauts sommets", "Vent coupant" }),
-		Emei = qi(c(245, 180, 205), c(255, 220, 130), "Petale", 5, "Garde", "Petales", { "Aiguille de lotus", "Lotus qui s'ouvre", "Neuf lotus sur l'eau", "Pétale d'or" }),
-		Kongtong = qi(c(190, 95, 55), c(235, 200, 140), "Roche", 6, "Poids", nil, { "Première blessure", "Quatrième blessure", "Les os du monde", "Poing qui traverse" }),
-		Qingcheng = qi(c(95, 175, 120), c(220, 240, 215), "Vent", 3, "Onde", "Feuilles", { "Aiguille de pin", "Vent dans les branches", "La forêt s'éveille", "Lame de sève" }),
-		Zhongnan = qi(c(100, 125, 185), c(230, 235, 245), "Eclair", 1, "Onde", nil, { "Coup mille fois répété", "Épée du devoir", "Trois mille coups", "Trait de fer" }),
-		ForetVerte = qi(c(105, 140, 65), c(150, 105, 65), "Roche", 6, "Poids", "Feuilles", { "Coup bas", "Fendeur de troncs", "Loi de la forêt", "Hache de vent" }),
-		CoursDeau = qi(c(45, 120, 190), c(190, 230, 245), "Ruban", 4, "Onde", nil, { "Harpon", "Courant de fond", "Marée haute", "Lame d'écume" }),
-		HallMort = qi(c(120, 125, 150), c(20, 20, 28), "Fumee", 1, "Poison", nil, { "Entre deux côtes", "Trois ombres", "La lampe s'éteint", "Fil invisible" }),
-		Sang = qi(c(200, 20, 40), c(90, 5, 20), "Vapeur", 6, "Drain", "Cendres", { "Ongle rouge", "Coupe renversée", "Pluie écarlate", "Faux de sang" }),
-		Bete = qi(c(225, 140, 50), c(90, 60, 35), "Vent", 6, "Onde", "Feuilles", { "Coup de patte", "Bond du tigre", "Rugissement", "Griffe de vent" }),
-		Soleil = qi(c(255, 170, 40), c(255, 80, 30), "Flamme", 5, "Brulure", nil, { "Étincelle", "Paume de midi", "Couronne solaire", "Croissant de braise" }),
-		Potala = qi(c(185, 45, 50), c(240, 185, 70), "Lumiere", 8, "Garde", "Neige", { "Coup du vajra", "Grande main", "Roue des mantras", "Sceau volant" }),
-		Hao = qi(c(200, 70, 130), c(250, 205, 160), "Fumee", 1, "Poison", nil, { "Doigts dans la manche", "Pas du voleur", "Mille visages", "Aiguille sous l'éventail" }),
+		MontHua = qi(c(244, 114, 182), c(255, 241, 242), "Petale", 2, nil, "Petales", { "Premier bourgeon", "Branche fleurie sous le givre", "Mille pruniers en fleur", "Pétale tranchant" }),
+		Shaolin = qi(c(255, 209, 102), c(217, 119, 6), "Lumiere", 8, "Garde", nil, { "Poing droit de l'arhat", "Sceau du bronze", "La cloche résonne", "Paume à distance" }),
+		Wudang = qi(c(111, 155, 245), c(248, 250, 252), "Ruban", 4, "Garde", nil, { "Fil de soie", "Le doux vainc le dur", "Grand cercle du yin et du yang", "Ruban du ciel clair" }),
+		Tang = qi(c(168, 85, 247), c(132, 204, 22), "Vapeur", 3, "Poison", nil, { "Aiguille d'ombre", "Éventail de venin", "Brume aux cent poisons", "Vol d'aiguilles vertes" }),
+		Culte = qi(c(251, 146, 60), c(254, 243, 199), "Flamme", 7, "Brulure", "Cendres", { "Griffe du disciple noir", "Sang qui bout", "Cent mille âmes en colère", "Croissant du démon" }),
+		Namgung = qi(c(37, 99, 235), c(224, 242, 254), "Eclair", 1, "Onde", nil, { "Trait d'azur", "L'épée du souverain", "Le ciel s'effondre", "Croissant impérial" }, 1.35),
+		Peng = qi(c(239, 68, 68), c(249, 115, 22), "Roche", 6, "Poids", nil, { "Coup d'épaule du tigre", "Sabre qui fend la porte", "La montagne tombe", "Crevasse" }),
+		Mendiants = qi(c(245, 158, 11), c(146, 64, 14), "Vent", 4, "Onde", nil, { "Bâton du chien errant", "Le dragon lève la tête", "Ronde des cent bols", "Souffle du dragon" }),
+		Glace = qi(c(125, 211, 252), c(255, 255, 255), "Givre", 3, "Gel", "Neige", { "Éclat de givre", "Paume de l'hiver", "Lac gelé", "Croissant de glace" }),
+		Murong = qi(c(29, 78, 216), c(203, 213, 225), "Ruban", 8, "Garde", nil, { "Reflet furtif", "Étoiles déplacées", "Le lac se retourne", "Onde du miroir" }),
+		Zhuge = qi(c(6, 182, 212), c(253, 224, 71), "Lumiere", 8, "Onde", nil, { "Pion avancé", "Porte de l'effroi", "Formation des huit portes", "Trait du stratège" }),
+		Kunlun = qi(c(52, 211, 153), c(236, 254, 255), "Vent", 4, "Gel", "Neige", { "Pas du nuage", "Dragon des neiges", "Tempête des hauts sommets", "Vent coupant" }),
+		Emei = qi(c(251, 207, 232), c(253, 230, 138), "Petale", 5, "Garde", "Petales", { "Aiguille de lotus", "Lotus qui s'ouvre", "Neuf lotus sur l'eau", "Pétale d'or" }),
+		Kongtong = qi(c(180, 83, 9), c(245, 158, 11), "Roche", 6, "Poids", nil, { "Première blessure", "Quatrième blessure", "Les os du monde", "Poing qui traverse" }),
+		Qingcheng = qi(c(16, 185, 129), c(6, 95, 70), "Vent", 3, "Onde", "Feuilles", { "Aiguille de pin", "Vent dans les branches", "La forêt s'éveille", "Lame de sève" }),
+		Zhongnan = qi(c(56, 189, 248), c(255, 255, 255), "Eclair", 1, "Onde", nil, { "Coup mille fois répété", "Épée du devoir", "Trois mille coups", "Trait de fer" }),
+		ForetVerte = qi(c(47, 158, 91), c(120, 53, 15), "Roche", 6, "Poids", "Feuilles", { "Coup bas", "Fendeur de troncs", "Loi de la forêt", "Hache de vent" }),
+		CoursDeau = qi(c(14, 165, 233), c(240, 249, 255), "Ruban", 4, "Onde", nil, { "Harpon", "Courant de fond", "Marée haute", "Lame d'écume" }),
+		HallMort = qi(c(45, 212, 191), c(107, 114, 128), "Fumee", 1, "Poison", nil, { "Entre deux côtes", "Trois ombres", "La lampe s'éteint", "Fil invisible" }),
+		Sang = qi(c(196, 34, 34), c(31, 41, 55), "Vapeur", 6, "Drain", "Cendres", { "Ongle rouge", "Coupe renversée", "Pluie écarlate", "Faux de sang" }),
+		Bete = qi(c(217, 119, 6), c(234, 88, 12), "Vent", 6, "Onde", "Feuilles", { "Coup de patte", "Bond du tigre", "Rugissement", "Griffe de vent" }),
+		Soleil = qi(c(250, 204, 21), c(249, 115, 22), "Flamme", 5, "Brulure", nil, { "Étincelle", "Paume de midi", "Couronne solaire", "Croissant de braise" }),
+		Potala = qi(c(234, 88, 12), c(251, 191, 36), "Lumiere", 8, "Garde", "Neige", { "Coup du vajra", "Grande main", "Roue des mantras", "Sceau volant" }),
+		Hao = qi(c(156, 163, 175), c(127, 29, 29), "Fumee", 1, "Poison", nil, { "Doigts dans la manche", "Pas du voleur", "Mille visages", "Aiguille sous l'éventail" }),
 		-- Les gardes des villes et le chef de l'Alliance
 		Alliance = qi(c(235, 235, 245), c(200, 60, 50), "Lumiere", 1, "Onde", nil, { "Pique droite", "Lance du guet", "Mur de lances", "Trait du tigre blanc" }),
 	}
@@ -59,6 +60,11 @@ do
 		Geomgi = { Cost = 40, Cool = 7, Wind = 0.7, Power = 1.1, Range = 60, Speed = 70 },
 		Ultime = { Cost = 80, Cool = 28, Wind = 1.3, Power = 1.6, Range = 16, Angle = 150, Hits = 3, Break = true },
 	}
+	-- Le chef du Culte et son héritier ont leur propre Qi : rouge sang bordé de noir
+	local demon = table.clone(Config.QiAttr.Culte)
+	demon.Main, demon.Second = c(220, 38, 38), c(9, 9, 11)
+	function Config.QiLook(id, high) return id and (high and id == "Culte" and demon or Config.QiAttr[id]) or nil end
+	function Config.QiModel(model) return Config.QiLook(model:GetAttribute("Souffle"), model:GetAttribute("Haut")) end
 	-- Le Qi que porte quelqu'un : l'art qu'il a choisi, sinon celui de sa faction, sinon celui de sa famille, sinon celui de la tenue de maison qu'il a sur le dos
 	function Config.QiOf(p)
 		local id = p.art or p.faction and p.faction.Id or Config.BirthHouse(p.birth) or p.town and p.town.Outfit
@@ -66,7 +72,7 @@ do
 	end
 	-- La couleur de son propre Qi, à partir de l'état envoyé par le serveur : celle de sa maison, sinon celle que l'on a choisie
 	function Config.QiColor(s)
-		local soul = s.Soul and Config.QiAttr[s.Soul]
+		local soul = Config.QiLook(s.Soul, s.High)
 		return soul and soul.Main or Config.Colors[s.Color or 1].Color
 	end
 	-- Ce que laissent les manuels lus

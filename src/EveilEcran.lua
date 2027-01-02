@@ -200,7 +200,7 @@ function E.Effects(ctx)
 
 	local rides, posed, signs = {}, {}, {}
 	local function soul(model)
-		local q = Config.QiAttr[model:GetAttribute("Souffle") or ""]
+		local q = Config.QiModel(model)
 		return q and q.Main or Color3.fromRGB(150, 210, 240), q and q.Second or Color3.fromRGB(240, 250, 255)
 	end
 	local function sword(model)

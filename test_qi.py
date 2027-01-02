@@ -21,7 +21,9 @@ local pl=node("Player") local PLS={GetPlayers=function() return {pl} end} local 
 local game={GetService=function(_,n) return ({TweenService={Create=function(_,o,i,g) assert(o and g) return {Play=function() end} end},RunService={Heartbeat={Connect=function(_,f) beat=f end}},Workspace=WS,Players=PLS,CollectionService={GetTagged=function(_,t) return tags[t] end},Debris=Debris,UserInputService={TouchEnabled=touch,KeyboardEnabled=not touch}})[n] end}
 local Config=(function() '''+cfg()+r'''
 end)()
-local Q=(function() local script={Parent={WaitForChild=function(_,n) return n end}} local require=function(n) return n=="Qualite" and {Low=TOUCH} or Config end '''+rd('QiEcran.lua')+r'''
+Color3.fromHex=function(h) return Color3.fromRGB(tonumber(h:sub(2,3),16),tonumber(h:sub(4,5),16),tonumber(h:sub(6,7),16)) end local VFX=(function() '''+rd('VfxSectes.lua')+r'''
+end)()
+local Q=(function() local script={Parent={WaitForChild=function(_,n) return n end}} local require=function(n) return n=="Qualite" and {Low=TOUCH} or n=="VfxSectes" and VFX or Config end '''+rd('QiEcran.lua')+r'''
 end)()
 local function make(c,p,par) return node(c,p,par) end local folder=make("Folder",{Name="MurimEffets"},WS)
 local function fxPart(p) return make("Part",p,folder) end local function fade(p,s) assert(s>0) Debris:AddItem(p,s) end local arcs=0
@@ -35,7 +37,7 @@ local n=0 for id,q in Config.QiAttr do for _,full in {false,true} do local m=rig
  beat(0.6) local hand=m:FindFirstChild("RightHand") assert(#hand.ch==4,"lueur "..#hand.ch) m.at.Lame=1 beat(.6) assert(#hand.ch==3) m.at.Tortue=true beat(.6) assert(#hand.ch==0) m:Destroy() beat(.6) age(4) end end
 print("ok   "..n.." effets, pic de "..peak.." pièces, reste "..live-base) assert(live-base==0)
 fx.cast({}) fx.tech({CF=CFrame.new(0,0,0),Range=5}) fx.tech({CF=CFrame.new(9000,0,0),Range=5,Qi="Tang"}) assert(live==base) print("ok   rien au loin, rien sans maison")
-for i=1,40 do fx.tech({CF=CFrame.new(0,0,-5),Qi="Glace",Range=13,Full=true}) end print("ok   quarante techniques à la fois : "..live-base.." pièces") assert(live-base<(touch and 220 or 400)) age(5) assert(live==base)
+for i=1,40 do fx.tech({CF=CFrame.new(0,0,-5),Qi="Alliance",Range=13,Full=true}) end print("ok   quarante techniques à la fois : "..live-base.." pièces") assert(live-base<(touch and 220 or 400)) age(5) assert(live==base)
 -- l'air
 for _,d in Config.Domains do look(Config.DomainPoint(d,0,20,0)) local m0=moved for i=1,40 do age(.1) beat(.1) end local air=Config.QiAttr[d.Id].Air assert((moved-m0>20)==(air~=nil),d.Id) end
 look(V.new(9000,0,9000)) beat(.6) local m0=moved beat(.1) assert(moved==m0) for _,p in folder.ch do if p.Name=="Petale" then assert(p.CFrame.Position.Y<-400) end end print("ok   pétales seulement dans les domaines")

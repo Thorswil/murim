@@ -4,6 +4,7 @@
 local TweenService, RunService, Workspace, Players = game:GetService("TweenService"), game:GetService("RunService"), game:GetService("Workspace"), game:GetService("Players")
 local CollectionService, Debris, UserInputService = game:GetService("CollectionService"), game:GetService("Debris"), game:GetService("UserInputService")
 local Config = require(script.Parent:WaitForChild("Config"))
+local Vfx = require(script.Parent:WaitForChild("VfxSectes"))
 local Q = {}
 
 -- Le chaudron : une pilule moins chère, si l'on tient le feu
@@ -26,7 +27,8 @@ function Q.Effects(ctx)
 	local Q = require(script.Parent:WaitForChild("Qualite")) -- Q.Low : qualité légère. Les débits continus sont réduits là-bas, les gerbes ici
 	local rng = Random.new()
 	local function attr(id) return id and Config.QiAttr[id] or nil end
-	local function soulOf(model) return model and attr(model:GetAttribute("Souffle")) end
+	local function soulOf(model) return model and Config.QiModel(model) end
+	local function plain(id) return not Vfx.Get(id) and attr(id) or nil end -- les maisons de VfxSectes ont leurs propres effets de combat (VfxEcran)
 
 	------------------------------------------------------------------
 	-- La matière du Qi. at : où, r : taille, n : force (1 petit coup, 2 technique)
@@ -44,12 +46,12 @@ function Q.Effects(ctx)
 			Size = curve(0, size * 0.4, 0.4, size, 1, size * 1.3), Transparency = curve(0, 0.35, 0.6, 0.6, 1, 1),
 			Speed = NumberRange.new(speed * 0.4, speed), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, up, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-70, 70),
 		}, host)
-		emitter:Emit(Q.Low and math.ceil(count / 2) or count)
+		emitter:Emit(Q.Low and math.ceil(count / 4) or count)
 		Debris:AddItem(host, life + 0.2)
 	end
 	-- Petits éclats qui partent, tournent et retombent
 	local function chips(at, r, count, size, a, b, seconds, lift, material)
-		if Q.Low then count = math.ceil(count / 2) end
+		if Q.Low then count = math.ceil(count / 4) end
 		for i = 1, count do
 			local dir = at * CFrame.Angles(0, i / count * math.pi * 2 + rng:NextNumber(0, 0.8), 0)
 			local start = dir * CFrame.new(0, rng:NextNumber(-0.6, 1.2), -0.6) * CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), 0)
@@ -124,7 +126,7 @@ function Q.Effects(ctx)
 	-- Autour de quelqu'un qui médite
 	function fx.breath(model, root)
 		local q = soulOf(model)
-		if not q or not near(root.Position) then return end
+		if not q or model:GetAttribute("Sobre") or not near(root.Position) then return end
 		if q.Kind == "Ruban" then taiji(q, root.Position - Vector3.new(0, 2.7, 0), 9, 1.8) end
 		spill(q, CFrame.new(root.Position - Vector3.new(0, 1, 0)), 5, 1)
 	end
@@ -140,19 +142,19 @@ function Q.Effects(ctx)
 		end
 	end
 	after("slash", function(d)
-		local q = d.Model and d.Model:GetAttribute("Lame") and soulOf(d.Model)
+		local q = d.Model and d.Model:GetAttribute("Lame") and plain(d.Model:GetAttribute("Souffle"))
 		if q then spill(q, d.CF * CFrame.new(0, 0, -d.Range * 0.5), d.Range * 0.5, 1) end
 	end)
 	after("impact", function(d)
-		if d.Color or d.By and d.By:GetAttribute("Lame") then spill(soulOf(d.By), CFrame.new(d.Pos), 4, 1) end
+		if d.Color or d.By and d.By:GetAttribute("Lame") then spill(d.By and plain(d.By:GetAttribute("Souffle")), CFrame.new(d.Pos), 4, 1) end
 	end)
 	after("cast", function(d)
-		local q, root = attr(d.Qi), d.Model and d.Model:FindFirstChild("HumanoidRootPart")
+		local q, root = plain(d.Qi), d.Model and d.Model:FindFirstChild("HumanoidRootPart")
 		if not q or not root or not near(root.Position) then return end
 		if q.Kind == "Ruban" then taiji(q, root.Position - Vector3.new(0, 2.7, 0), 10, d.Time + 0.3) end
 		spill(q, root.CFrame, 5, 1)
 	end)
-	after("tech", function(d) spill(attr(d.Qi), d.CF, d.Range * 0.8, d.Full and 3 or 2) end)
+	after("tech", function(d) spill(plain(d.Qi), d.CF, d.Range * 0.8, d.Full and 3 or 2) end)
 	-- Le cercle à quitter avant que ça tombe
 	function fx.zone(d)
 		local q = attr(d.Qi)
@@ -194,10 +196,10 @@ function Q.Effects(ctx)
 		for _, item in ipairs(blades[model].Items) do item:Destroy() end
 		blades[model] = nil
 	end
-	local function kindle(model, level, soul)
-		local q = attr(soul)
+	-- La main et le bout de ce qu'elle tient, vu de la main
+	function ctx.grip(model)
 		local hand = model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")
-		if not hand then return end
+		if not hand then return nil end
 		local weapon = model:FindFirstChild("ArmeMurim")
 		local tip, far = nil, 0.7
 		for _, part in ipairs(weapon and weapon:GetChildren() or {}) do
@@ -206,9 +208,15 @@ function Q.Effects(ctx)
 				if d > far then tip, far = part, d end
 			end
 		end
-		-- Le bout de l'arme, vu de la main
-		local edge = tip and hand.CFrame:PointToObjectSpace(tip.Position) or Vector3.new(0, -0.6, 0)
-		local a = make("Attachment", { Position = edge * (tip and 0.3 or -0.5) }, hand)
+		return hand, tip and hand.CFrame:PointToObjectSpace(tip.Position) or Vector3.new(0, -0.6, 0), tip ~= nil
+	end
+	local function kindle(model, level, soul)
+		local q = Config.QiModel(model)
+		local hand, edge, tip = ctx.grip(model)
+		if not hand then return end
+		local shape = Vfx.Get(soul, model:GetAttribute("Haut"))
+		local thin = shape and shape.formeTrainee.epaisseur or 1
+		local a = make("Attachment", { Position = edge * (tip and 1 - 0.7 * math.min(1, thin) or -0.5) }, hand)
 		local b = make("Attachment", { Position = edge * 1.05 }, hand)
 		local items = { a, b, make("Trail", {
 			Attachment0 = a, Attachment1 = b, Color = ColorSequence.new(q.Main, q.Second), LightEmission = 0.7, Lifetime = level == 2 and 0.32 or 0.2, MinLength = 0.05,
@@ -233,13 +241,13 @@ function Q.Effects(ctx)
 		for _, model in ipairs(list) do
 			local level, soul = model:GetAttribute("Lame"), model:GetAttribute("Souffle")
 			local root = model:FindFirstChild("HumanoidRootPart")
-			if level and attr(soul) and root and (root.Position - eye).Magnitude < 110 and not model:GetAttribute("Tortue") then
+			if level and attr(soul) and root and (root.Position - eye).Magnitude < 110 and not model:GetAttribute("Tortue") and not model:GetAttribute("Sobre") then
 				seen[model] = true
 				local old, weapon = blades[model], model:FindFirstChild("ArmeMurim")
-				if not old or old.Level ~= level or old.Soul ~= soul or old.Weapon ~= weapon then
+				if not old or old.Level ~= level or old.High ~= model:GetAttribute("Haut") or old.Soul ~= soul or old.Weapon ~= weapon then
 					if old then clear(model) end
 					local items = kindle(model, level, soul)
-					if items then blades[model] = { Level = level, Soul = soul, Weapon = weapon, Items = items } end
+					if items then blades[model] = { Level = level, High = model:GetAttribute("Haut"), Soul = soul, Weapon = weapon, Items = items } end
 				end
 			end
 		end

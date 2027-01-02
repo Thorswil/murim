@@ -102,7 +102,7 @@ do
 	-- La couleur de son Qi : sa maison, sinon celle qu'il a choisie
 	local function qiOf(other, model)
 		if other == player then return Config.QiColor(state) end
-		local soul = Config.QiAttr[model:GetAttribute("Souffle") or ""]
+		local soul = Config.QiModel(model)
 		return soul and soul.Main or Config.Colors[other:GetAttribute("Couleur") or 1].Color
 	end
 	-- La traînée de la course : un ruban de Qi dans le dos, qui s'éteint avec elle

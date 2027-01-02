@@ -139,6 +139,7 @@ function fx.cast(d)
 	}, bb)
 	l.Rotation = -4
 	Debris:AddItem(bb, d.Time + 1.1)
+	if d.Sober then return end
 	for i = 1, d.Full and 3 or 1 do
 		local ring = fxPart({
 			Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 11 + i * 4, 11 + i * 4), Color = d.Color, Transparency = 0.55,
@@ -226,7 +227,7 @@ function fx.tech(d)
 	if not near(d.CF.Position) then return end
 	local f = Style.Build(d.Seed, 0.4, 1).Fx
 	local h, s, v = d.Color:ToHSV()
-	local second = d.Qi and Config.QiAttr[d.Qi].Second or Color3.fromHSV((h + f.Hue) % 1, s * 0.45, math.min(1, v + 0.15))
+	local second = d.Second or d.Qi and Config.QiAttr[d.Qi].Second or Color3.fromHSV((h + f.Hue) % 1, s * 0.45, math.min(1, v + 0.15))
 	-- Les coups d'une même technique alternent leur inclinaison
 	local cf = d.Index % 2 == 0 and d.CF * CFrame.Angles(0, 0, -f.Twist * 0.7) or d.CF
 	shapes[d.Shape](cf, d.Range, d.Angle, d.Color, second, f, d.Full)
@@ -312,7 +313,9 @@ end
 function fx.leap(d) -- pas léger d'un garde
 	for _, pos in ipairs({ d.From, d.To }) do if near(pos) then fx.ring(pos - Vector3.new(0, 2.4, 0), PAPER, 1, 9, 0.35) end end
 end
-require(folder:WaitForChild("QiEcran")).Effects({ fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, arc = arc, fxFolder = fxFolder, player = player })
+local inks = { fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, arc = arc, fxFolder = fxFolder, player = player }
+require(folder:WaitForChild("QiEcran")).Effects(inks)
+require(folder:WaitForChild("VfxEcran")).Start(inks) -- par-dessus : les effets propres à chaque secte
 require(folder:WaitForChild("Duel")).Start({
 	fx = fx, make = make, near = near, fxPart = fxPart, fade = fade, player = player, posing = posing, relax = relax, applyPose = applyPose, gui = gui,
 	fighters = fighters, myRoot = myRoot, ringed = ringed, tell = tell, face = faceNearest,

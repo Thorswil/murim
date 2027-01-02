@@ -120,6 +120,8 @@ function town.slow(b, seconds, element) -- element : "Gel" si c'est le froid qui
 		if Workspace:GetServerTimeNow() >= b.slowed and b.pace then b.hum.WalkSpeed, b.pace = b.pace, nil end
 	end)
 end
+town.factions = require(folder:WaitForChild("Factions"))
+function town.demonic(p) return not (p.spy and p.spy.Mole) and town.factions.Demonic(p.faction, p.line) or nil end
 -- La matière de son Qi, et la lueur de son arme en plein combat. On montre la force affichée, jamais la vraie : un souffle caché ne brille pas.
 function town.glow(e, p)
 	local c, t = p.cultivation, Workspace:GetServerTimeNow()
@@ -128,6 +130,12 @@ function town.glow(e, p)
 	local glow = not c.StealthActive and not e.sheathed and t < (e.fought or 0) + 8 and (shown >= 5 and 2 or shown >= 4 and 1) or nil
 	if e.model:GetAttribute("Souffle") ~= soul then e.model:SetAttribute("Souffle", soul) end
 	if e.model:GetAttribute("Lame") ~= glow then e.model:SetAttribute("Lame", glow) end
+	-- Haut : Qi du Démon Céleste, pour le chef et l'héritier. Sobre : souffle caché, aura masquée ou couleurs cachées, l'écran atténue ses effets
+	local high = soul == "Culte" and town.demonic(p) or nil
+	local d = p.discret or {}
+	local plain = (c.StealthActive or c.MaskedRealm and c.MaskedRealm < c.Realm or d.Tenue or d.Embleme) and true or nil
+	if e.model:GetAttribute("Haut") ~= high then e.model:SetAttribute("Haut", high) end
+	if e.model:GetAttribute("Sobre") ~= plain then e.model:SetAttribute("Sobre", plain) end
 end
 function town.blade(p, weaponId) return weaponId == "Epee" and p.town.Blades[p.town.Hold] or nil end
 local law = { guards = {}, health = {} } -- gardes, prison, recherchés : voir plus bas
@@ -578,7 +586,7 @@ local function sendState(player)
 		end
 	end
 	player:SetAttribute("Couleur", p.color)
-	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Soul = Config.QiOf(p), Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
+	stateEvent:FireClient(player, { Techs = list, Weapon = p.weapon, Color = p.color, Soul = Config.QiOf(p), High = town.demonic(p), Sect = p.sect, Seal = p.seal, Land = p.land, Build = p.build, Body = p.body, Relic = p.relic, Elixir = p.elixir,
 		Pieces = p.pieces, Size = p.size, Look = p.look, Craft = p.craft, Birth = p.birth, Now = os.time(),
 		Rep = p.rep, Mission = p.mission, Seen = p.seen, Forge = p.forge, Town = p.town, Rested = p.rested, Keys = p.keys, Slots = p.slots, Martial = town.martial(p), Arts = p.arts, Art = p.art,
 		Cult = p.cultivation, Faction = p.faction, Line = p.line, Fiefs = p.fiefs, Racket = p.racket, Passes = p.passes, Met = p.met, Spy = p.spy, Read = p.read, Arcanes = p.arcanes, Arcane = p.arcane, ArcaneAt = p.arcaneAt, Scrolls = p.scrolls, Hermits = p.hermits, Mazes = p.mazes, Quests = p.quests, Discret = p.discret, Speed = Cultivation.Speed(p.cultivation) * Config.BodyFx(p, "Move", 1), Rush = Cultivation.Rush(p.cultivation), Jump = Cultivation.Jump(p.cultivation), Veil = p.ent and p.ent.veil })
@@ -668,7 +676,7 @@ local function castTechnique(e, tech)
 	e.cast = t + r.Windup + 0.15 + 0.14 * (r.Hits - 1)
 	e.busy = e.cast
 	local soul = Config.QiOf(p)
-	local color = soul and Config.QiAttr[soul].Main or Config.Colors[p.color].Color -- l'art porté donne sa couleur au Qi
+	local color = soul and Config.QiLook(soul, town.demonic(p)).Main or Config.Colors[p.color].Color -- l'art porté donne sa couleur au Qi
 	fxEvent:FireAllClients("cast", {
 		Qi = soul,
 		Model = e.model, Name = tech.Name, Color = color, Time = r.Windup, Full = mastery.Stars >= Config.MaxStars,
@@ -688,7 +696,7 @@ local function castTechnique(e, tech)
 		for i = 1, r.Hits do
 			if e.token ~= token or not alive(e) then break end
 			fxEvent:FireAllClients("tech", {
-				CF = e.root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Qi = soul, Principle = tech.Principle,
+				Model = e.model, CF = e.root.CFrame, Range = r.Range, Angle = r.Angle, Color = color, Qi = soul, Principle = tech.Principle,
 				Seed = Style.Seed(tech.Style, player.UserId), Shape = tech.Shape, Index = i, Full = mastery.Stars >= Config.MaxStars,
 			})
 			for _, b in ipairs(findTargets(e, r.Range, r.Angle, r.Targets)) do

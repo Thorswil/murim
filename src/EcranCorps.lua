@@ -129,7 +129,7 @@ function meditation(model)
 	sitting[model] = sitting[model] or 0
 	local owner = Players:GetPlayerFromCharacter(model)
 	local index = owner == player and state.Color or (owner and owner:GetAttribute("Couleur")) or 1
-	local soul = Config.QiAttr[model:GetAttribute("Souffle") or ""] -- le Qi de la maison dont il porte l'art
+	local soul = Config.QiModel(model) -- le Qi de la maison dont il porte l'art
 	local color = soul and soul.Main or Config.Colors[index].Color
 	local at = make("Attachment", { Name = "AuraMeditation", Position = Vector3.new(0, -2.4, 0) }, root)
 	make("ParticleEmitter", {

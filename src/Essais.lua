@@ -83,6 +83,26 @@ return function(S)
 		end
 		return n .. " chantier(s) terminé(s)."
 	end
+	-- Voir les effets de chaque secte sans changer de maison : rien que l'image, sur l'écran de l'admin, aucun dégât
+	local function scene(i, e)
+		local home = Config.Domains[i]
+		local high = home == nil
+		local id = high and "Culte" or home.Id
+		local q = Config.QiLook(id, high)
+		return { Model = e.model, Qi = id, High = high, Name = high and "Démon Céleste et Lune de Sang" or home.Name, Color = q.Main, Shape = q.Shape }
+	end
+	function admin.vfx(p, player, e)
+		p.vfxAt = (p.vfxAt or 0) % (#Config.Domains + 1) + 1
+		local one = scene(p.vfxAt, e)
+		S.fxEvent:FireClient(player, "vfxTest", { one })
+		return one.Name .. " (" .. p.vfxAt .. " / " .. #Config.Domains + 1 .. ")"
+	end
+	function admin.vfxTout(_, player, e)
+		local list = {}
+		for i = 1, #Config.Domains + 1 do list[i] = scene(i, e) end
+		S.fxEvent:FireClient(player, "vfxTest", list)
+		return "Les " .. #list .. " effets à la suite, une minute et demie. Ferme le menu et regarde."
+	end
 	function admin.heal(_, _, e)
 		e.hum.Health = e.hum.MaxHealth
 		setQi(e, maxQi(e))

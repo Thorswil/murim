@@ -169,7 +169,7 @@ return function(ctx)
 			local damage = math.min(Config.DamageCap, spec.Damage * Config.ArtFx(id, "Tech"))
 			for i = 1, spec.Hits do
 				if e.token ~= token or not alive(e) then return end
-				fxEvent:FireAllClients("tech", { CF = e.root.CFrame, Range = spec.Range, Angle = spec.Angle, Color = q.Main, Qi = id, Principle = spec.Supreme and "Lourd" or "Vif", Seed = #id * 311 + i, Shape = q.Shape, Index = i, Full = spec.Supreme })
+				fxEvent:FireAllClients("tech", { Model = e.model, CF = e.root.CFrame, Range = spec.Range, Angle = spec.Angle, Color = q.Main, Qi = id, Principle = spec.Supreme and "Lourd" or "Vif", Seed = #id * 311 + i, Shape = q.Shape, Index = i, Full = spec.Supreme })
 				for _, b in ipairs(ctx.findTargets(e, spec.Range, spec.Angle, 5)) do
 					local hit = ctx.strike(e, b, damage / spec.Hits, { Break = spec.Supreme and i == spec.Hits, Knock = i == spec.Hits and 45 or 12, Stun = 0.35, Tech = true, Color = q.Main })
 					if hit and i == 1 then ctx.brain.element(e, b, id) end

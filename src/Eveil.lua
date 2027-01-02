@@ -253,7 +253,7 @@ return function(ctx)
 			end
 			for i = 1, a.Damage and a.Hits or 0 do
 				if e.token ~= token or not alive(e) then break end
-				fxEvent:FireAllClients("tech", { CF = e.root.CFrame, Range = a.Range, Angle = a.Angle, Color = color, Qi = soul, Principle = "Lourd", Seed = seed, Shape = a.Shape, Index = i, Full = true })
+				fxEvent:FireAllClients("tech", { Model = e.model, CF = e.root.CFrame, Range = a.Range, Angle = a.Angle, Color = color, Qi = soul, Principle = "Lourd", Seed = seed, Shape = a.Shape, Index = i, Full = true })
 				for _, b in ipairs(ctx.findTargets(e, a.Range, a.Angle, 10)) do
 					local damage = a.Damage / a.Hits
 					if b.player then damage = math.min(damage, b.hum.MaxHealth / (b.veil or 1) * a.Cap / a.Hits) end

@@ -16,6 +16,7 @@ return function(ctx)
 		e.cool, e.gapAt = {}, now() + 1.5
 		e.model:SetAttribute("Souffle", spec.Qi)
 		e.model:SetAttribute("Lame", tier.Aura)
+		if spec.Qi == "Culte" and e.tier == 4 then e.model:SetAttribute("Haut", true) end
 		-- Un cri de sa maison au premier échange, une fois sur deux
 		local voice = ctx.Folk and ctx.Folk.Voice and ctx.Folk.Voice[spec.Qi]
 		if voice and math.random() < (e.boss and 1 or 0.5) then ctx.pop(e, voice.Cri[math.random(1, #voice.Cri)], "info") end
@@ -105,7 +106,7 @@ return function(ctx)
 		local q = Config.QiAttr[e.soul]
 		local range = move.Range * (q.Wide and move.Angle < 360 and 1.15 or 1)
 		fxEvent:FireAllClients("tech", {
-			CF = e.root.CFrame, Range = range, Angle = move.Angle, Color = q.Main, Qi = e.soul, Principle = move.Break and "Lourd" or "Vif", Index = i, Seed = #e.soul * 311 + i, Shape = shape or q.Shape, Full = full,
+			Model = e.model, CF = e.root.CFrame, Range = range, Angle = move.Angle, Color = q.Main, Qi = e.soul, Principle = move.Break and "Lourd" or "Vif", Index = i, Seed = #e.soul * 311 + i, Shape = shape or q.Shape, Full = full,
 		})
 		local token = e.token
 		for _, b in ipairs(ctx.findTargets(e, range, move.Angle, 4)) do

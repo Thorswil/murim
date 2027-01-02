@@ -801,6 +801,8 @@ Config.AdminActions = {
 	{ Id = "naitreMarchand", Name = "Naître : enfant de marchand" },
 	{ Id = "naitreDisciple", Name = "Naître : petite secte" },
 	{ Id = "naitreFamille", Name = "Naître : grande famille" },
+	{ Id = "vfx", Name = "Effets de secte : la suivante" },
+	{ Id = "vfxTout", Name = "Effets de secte : les voir tous" },
 	{ Id = "heal", Name = "Vie et Qi au maximum" },
 	{ Id = "god", Name = "Invincible : oui / non" },
 	{ Id = "reset", Name = "Recommencer à zéro", Confirm = true },
